@@ -193,6 +193,9 @@
 ```razor
 <MudAlert Severity="Severity.Success" Dense="true">操作成功</MudAlert>
 <MudChip T="string" Color="Color.Primary" Size="Size.Small">标签</MudChip>
+<MudChipSet T="string" SelectionMode="SelectionMode.SingleSelection" @bind-SelectedValue="_single" CheckMark="true">
+    <MudChip Text="a" Value="a" />
+</MudChipSet>
 <MudChipSet T="string" SelectionMode="SelectionMode.MultiSelection" @bind-SelectedValues="_sel" CheckMark="true">
     <MudChip Text="a" Value="a" />
     <MudChip Text="b" Value="b" />
@@ -206,6 +209,7 @@
 
 - `MudAlert`：`Severity`(Normal)、`Variant`(**Text**)、`ShowCloseIcon`(false)、`NoIcon`
 - v9 Chip 重组：选择/互斥在 `MudChipSet<T>.SelectionMode` 枚举（`SingleSelection`/`MultiSelection`/`ToggleSelection`），不是 `MultiSelection` 布尔；Chip 的 `Value` 参与选中集合
+- 单选绑 `@bind-SelectedValue`（组件无 `Value` 参数，误用 `@bind-Value` 触发 MUD0002 未知参数分析器），多选绑 `@bind-SelectedValues`（v9.11 源码核对）
 - `MudBadge`：`Content`(object)、`Dot`、`Overlap`、`Max`(99)、`Bordered`
 - `MudTooltip`：`Placement`(Bottom)、`Visible` 默认 **false**（`@bind-Visible` 编程控制）
 - `MudProgressLinear`：`Value`(0-100)、`Indeterminate`、`Striped`、`BufferValue`

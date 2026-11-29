@@ -107,3 +107,11 @@ services.AddEntityFramework<LogDb>(c => c.ConnectionString = logConn).AddUnitOfW
 IBaseRepository<User, MainDb> _userRep;
 IUnitOfWork<MainDb> _mainUow;
 ```
+
+## Blazor Server 适配
+
+`AddEntityFramework<TDbContext>` 注册的 DbContext 是 **Scoped**，Blazor Server 下电路存活期间同一 Scoped 实例长期复用——不是请求级短生命周期：
+
+- **症状**：同电路上出现并发或未 `await` 的查询时抛 `InvalidOperationException: A second operation was started on this context instance before a previous operation completed.`（EF Core 同实例不支持并发）；电路上多次操作还会让变更跟踪器持续累积实体。
+- **处置**：Blazor Server 项目不在长生命周期组件上并发使用同一 DbContext；每次操作用 `IServiceScopeFactory.CreateScope()` 建独立 Scope 取仓储，用完释放；只读查询加 `AsNoTracking`。
+- 上述注册清单（「各注册了什么」）不含 `IDbContextFactory<TDbContext>`：需要 factory 模式时自行注册并在自定义 DbContext 复刻无时区时间列配置（见 postgres-time-pitfall.md）。

@@ -2,6 +2,8 @@
 
 本系列包最常见的崩溃根因。**所有 UPDATE（含"读回再整行写"）都会 500**。
 
+> 默认口径：非用户显式指定，时间列一律 `timestamp without time zone`，三层一致（含手写迁移列）；`timestamptz` 仅用户显式指定时允许。
+
 ## 症状
 
 写库时抛异常：
@@ -30,6 +32,16 @@ Npgsql **默认把 `DateTime` 映射为 `timestamptz`（带时区）**。带时�
 | DDL 层 | 实际列类型无时区 | 迁移脚本/建表用 `timestamp without time zone` |
 
 > **关键**：EF Core 按模型推断列类型，不是按实际 DDL。只改 DDL 不改模型，参数仍按 `timestamptz` 发送 → 依旧崩。模型层必须配 `IsUnTimeZoneDateTime()`。
+
+## 扩展方法 API 速查（2026-11-29 锁定版本反射核实）
+
+| 扩展 | 位置 | 行为 |
+|---|---|---|
+| `ToUnspecifiedDateTime()` | `Azrng.Core.Extension.DateTimeExtension` | `SpecifyKind(DateTimeKind.Unspecified)`，刻度不变、**不做时区换算**——不破坏 UTC 墙钟存储约定，存量赋值点可安全批量改写 |
+| `IsUnTimeZoneDateTime<T>()` | `Azrng.EFCore.Extensions.PropertyBuilderExtensions` | 唯一签名 `IsUnTimeZoneDateTime<T>(this PropertyBuilder<T> propertyBuilder, bool isPgsql = true)`（泛型 `PropertyBuilder<T>`，含 `DateTime?`）；`true` → `SetColumnType("timestamp without time zone")`，`false` → no-op |
+
+- **无参调用默认 `isPgsql = true`：无条件生效、不查 `EfCoreGlobalConfig.DbType`**——与基类内置的显式传 `IsUnTimeZoneDateTime(EfCoreGlobalConfig.DbType == PostgresSql)`（路径条件，见场景 1 警告）是两种行为，手写无参调用在任何构建路径（含设计期）都生效。
+- 与场景 2 `SetColumnType` 批量循环的取舍：模型级 `IMutableProperty`（`OnModelCreating` 内批量覆盖全部 DateTime / DateTime?，不依赖配置类）vs `PropertyBuilder<T>`（单属性，写在 `EntityTypeConfiguration` 内）；单属性两者等价，批量只能 `SetColumnType`。
 
 ## 诊断步骤
 
@@ -68,7 +80,7 @@ protected override void OnModelCreating(ModelBuilder modelBuilder)
     const string t = "timestamp without time zone";
     foreach (var et in modelBuilder.Model.GetEntityTypes())
         foreach (var p in et.GetProperties().Where(p => p.ClrType == typeof(DateTime) || p.ClrType == typeof(DateTime?)))   // 可空列必须同时匹配，漏掉 DateTime? 会留在 timestamptz
-            p.SetColumnType(t);   // 等价 IsUnTimeZoneDateTime（该扩展只接受 PropertyBuilder<T>）
+            p.SetColumnType(t);   // 模型级 IMutableProperty 批量只能 SetColumnType；单属性等价 IsUnTimeZoneDateTime()（见「扩展方法 API 速查」）
 }
 ```
 赋值改无时区：`CreatedAt = DateTime.UtcNow.ToUnspecifiedDateTime();`

@@ -642,7 +642,7 @@ app.Run();
 <PackageReference Include="DotNetEnv" />
 ```
 
-将 `.env` 放在仓库根目录并加入根 `.gitignore`；可提交不含敏感值的 `.env.example`。加载必须发生在 `WebApplication.CreateBuilder(args)` 之前，不能放到 `Startup.RegisterServices` 之后，否则默认配置链可能已经完成构建。
+将 `.env` 放在仓库根目录并加入根 `.gitignore`；可提交不含敏感值的 `.env.example`。加载必须发生在 `WebApplication.CreateBuilder(args)` 之前，不能放到 `Startup.RegisterServices` 之后，否则默认配置链可能已经完成构建。`TraversePath()` 从工作目录向上逐级搜索 `.env`：走查 / 独立实例目录中启动程序时，先在实例工作目录放本地 `.env`（哪怕只含注释行）阻断向上命中仓库根的开发配置。
 
 ```csharp
 // Service/Startup.cs

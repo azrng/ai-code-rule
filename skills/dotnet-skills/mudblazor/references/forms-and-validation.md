@@ -62,6 +62,8 @@
 
 `For` 必须是**属性访问表达式**（`For="() => _model.Email"`）；`[Compare]` 等需要模型上下文的特性依赖表达式 Model，裸 new 对象当 Model 时此类特性不生效。
 
+**`Validation` 直传方法组触发 CS8974**：`Validation` 参数类型是 `object?`，Razor 把裸方法组（`Validation="ValidateName"`）编译为方法组到 `object?` 的转换报 CS8974。改 lambda `Validation="@(v => ValidateName(v))"`，或用显式委托字段（如 `private Func<string, IEnumerable<string?>> _validate = ValidateName;` 后 `Validation="@_validate"`）（v9.11 源码核对）。
+
 ### 陷阱
 
 - **MudForm 内禁用 `ButtonType.Submit` 按钮**（官方 FormPage.razor 明确警告）；MudForm 没有 `OnValidSubmit`，提交逻辑自己写（按钮 `OnClick` → `ValidateAsync()` → 判 `IsValid`）
@@ -191,6 +193,7 @@ if (confirmed is true) { /* 执行删除 */ }
 ### 陷阱
 
 - **`MudDialog.Close()` 不触发校验**：必须先 `await _form.ValidateAsync()` 判 `IsValid` 再 Close（Dialog 内 MudForm 的 `SuppressImplicitSubmission=true` 已防 Enter 误关）
+- `<MudDialog>` 组件标签没有 `CloseButton` 参数：右上角 X 由 `ShowAsync` 的 `DialogOptions.CloseButton = true` 或 `MudDialogProvider` 全局默认控制（见上方 DialogOptions 表），写在对话框内容组件标签上无效（v9.11 源码核对）
 - 缺 `MudDialogProvider` 时 `ShowAsync` 记错误日志并阻塞 5 秒后失败——页面对话框不弹出先查 Provider
 - `IDialogService` 是 **Scoped**：不要用 Singleton 持有或转发到后台线程
 - `dialog.Result` 是 `Task`：必须 await；取消时 `result.Canceled=true` 且 `Data` 为 null，解引用前判断

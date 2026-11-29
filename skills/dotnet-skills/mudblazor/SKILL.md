@@ -39,11 +39,14 @@ MudBlazor 开发指南，提供在 .NET Blazor 项目中使用 MudBlazor 组件�
 - 按钮/输入外观没有 `Fill` 参数：一律 `Variant` 枚举（`Text` / `Filled` / `Outlined`）
 - `MudTextField` 默认 Enter/失焦才更新绑定值：搜索框需 `Immediate="true"` 或 `DebounceInterval="300"`
 - `MudSelect` 单选绑 `@bind-Value`、多选绑 `@bind-SelectedValues` + `MultiSelection="true"`；**不存在 `SelectedItem` 参数**
+- `MudChipSet` 单选绑 `@bind-SelectedValue` + `SelectionMode.SingleSelection`，多选绑 `@bind-SelectedValues`；组件无 `Value` 参数，误用 `@bind-Value` 触发 MUD0002 未知参数分析器报错（v9.11 源码核对）
 - **`MudDatePicker`（v9 锚定版本）是非泛型类**（继承 `MudPicker<DateTime?>`）：用户输入的实际绑定参数是 `Date` / `DateChanged`，写 `@bind-Date="_date"`（`DateTime?`）；绑 `@bind-Value` 不报编译错、不告警，但用户输入**静默丢失**（`MudTextField` 等的 bind-Value 惯例在此失效）。不支持 `DateOnly` 泛型（源码 0 命中）。凡「绑了 Value 却收不到用户输入」的静默失效，优先核对组件主参数名
 - `MudDataGrid` 的 `Items` / `ServerData` / `VirtualizeServerData` 三者互斥，同时设置抛 `InvalidOperationException`；`ServerData` 签名是双参 `(GridState<T> state, CancellationToken token)`，过滤排序需自己执行
 - `TemplateColumn` 内容必须包在 `<CellTemplate>` 内（`context.Item` 取数据），直接放子内容触发 MUD0002 分析器警告且不渲染
 - Dialog 全部是异步 API：`ShowAsync<T>()` / `ShowMessageBoxAsync()`；**同步 `Show()` 在 v9 已移除**；`MudDialog.Close()` 不会触发表单校验，先 `await _form.ValidateAsync()` 再判断 `IsValid`
 - `MudForm.Validate()` 已过时：用 `ValidateAsync()`；MudForm 内禁用 `ButtonType.Submit` 按钮
+- `Validation` 直传方法组触发 CS8974（`Validation` 参数类型是 `object?`，方法组无法转换）：改 lambda `Validation="@(v => Validate(v))"` 或显式委托字段（v9.11 源码核对）
+- `<MudDialog>` 组件标签没有 `CloseButton` 参数：右上角关闭按钮由 `ShowAsync` 传入的 `DialogOptions { CloseButton = true }`（或 `MudDialogProvider` 全局默认）开启，写在对话框组件标签上无效（v9.11 源码核对）
 - Dialog/Snackbar 服务要求布局挂载 `<MudDialogProvider />` `<MudSnackbarProvider />`（+ `MudPopoverProvider`），缺失时 `ShowAsync` 阻塞 5 秒后静默失败；Provider 必须与调用方同一交互渲染模式，静态 SSR 不可用
 - Snackbar 去重：全局 `Configuration.PreventDuplicates=true`，同消息显示中被拒显；动作按钮文字是 `SnackbarOptions.Action`（不存在 `CloseButtonText`）
 - `MudLayout` 内 Provider 顺序：`MudThemeProvider` / `MudPopoverProvider` / `MudDialogProvider` / `MudSnackbarProvider` 放在 `<MudLayout>` **之上**
@@ -51,7 +54,8 @@ MudBlazor 开发指南，提供在 .NET Blazor 项目中使用 MudBlazor 组件�
 - `MudTabs` 激活方法是 `ActivatePanelAsync()`（不是 `ActivatePanel`）
 - 修改默认抽屉宽度用 `MudTheme.LayoutProperties.DrawerWidthLeft/Right`（默认 240px），不是 `Width` 参数（裸容器时才用）
 - `MudHidden Breakpoint="Breakpoint.Lg"` 语义是「LG 及以上不渲染」（可用 `Invert` 反转），不是 CSS 隐藏
-- v9 `MudChart` 是泛型组件：`<MudChart T="double" ChartType="..." ChartSeries="..." ChartLabels="..." />`，数据是 `List<ChartSeries<double>>`（`Data = new double[]{...}`）；旧版非泛型 `ChartSeries[]` + `XAxisLabels`/`InputData` 写法已不存在
+- v9 `MudChart` 是泛型组件：`<MudChart T="double" ChartType="..." ChartSeries="..." ChartLabels="..." />`，数据是 `List<ChartSeries<double>>`（`Data = new double[]{...}`）；旧版非泛型 `ChartSeries[]` + `XAxisLabels`/`InputData` 写法已不存在；`YAxisTicks` 是**刻度间距**且默认 20——计数类小值域数据（值域 < 20）轴刻度只有 0 一档有意义的网格线，图形贴底难辨，按数据域显式设置（v9.11 源码核对）
+- `MudTimelineItem.DotStyle` 已过时（CS0618），改用 `DotClass`（v9.11 源码核对）
 - `DialogParameters<T>` 的集合初始化器 `{ { x => x.P, v } }` 与逐个 `Add(x => x.P, v)` 都可用（泛型 `Add` 来自 `DialogParametersGeneric.cs`）；真正会失败的是**模型类型不同源**：页面与对话框各自嵌套定义同名 record 时类型标识不一致，lambda 无法转换，回退到 `Add(string, object?)` 报 CS1660（"无法将 lambda 转换为 string"）。模型放独立 `Models/` 文件共用
 - 对话框传参模型放独立 Models/ 文件共用；页面注入 `HttpClient` 需在 Program.cs 自行 `AddScoped<HttpClient>()`（Web App 模板不自动提供）
 
@@ -76,6 +80,8 @@ MudBlazor 开发指南，提供在 .NET Blazor 项目中使用 MudBlazor 组件�
 | `MudDatePicker` 的 `@bind-Value` / `MudDatePicker<DateOnly>` | 非泛型，`@bind-Date`（`DateTime?`）；绑 Value 静默丢输入，无 DateOnly 泛型 |
 | `MudFileUpload` 的 `FileTypes` | `Accept=".pdf,.png"` |
 | `ChipSet` 的 `MultiSelection="true"` 布尔 | `SelectionMode="SelectionMode.MultiSelection"` 枚举 |
+| `MudChipSet` 单选的 `@bind-Value` | `@bind-SelectedValue`（+ `SelectedValueChanged`），误用触发 MUD0002 |
+| `MudDialog` 标签上的 `CloseButton` | 组件无此参数；`DialogOptions.CloseButton = true`（或 Provider 全局默认） |
 | `MudFormItem` / `Spacers`（MudForm 上） | 不存在；间距用 `Spacing`，嵌套直接用 `MudForm` |
 | Snackbar 的 `CloseButtonText` / `RenderMode` / `MaximumDuplicatedSnackbars` | `SnackbarOptions.Action` / `SnackbarVariant` / `PreventDuplicates`+`key` |
 | `MudMessageBox` 同步 `Show()` | `ShowAsync()` 返回 `bool?` |
