@@ -3,4 +3,4 @@
 - Clean Architecture 分层架构：
   - `API`（表现层）→ `Application`（应用层）→ `Domain`（领域层）← `Infrastructure`（基础设施层）
 - ORM：Entity Framework Core
-- 测试框架：xUnit + Moq
+- 测试框架：xUnit；隔离依赖优先手写 Fake，确需动态替身再引 Moq

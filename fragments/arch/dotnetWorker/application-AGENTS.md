@@ -166,7 +166,7 @@ project-root/
 <!-- include: shared/common/general-requirements.md -->
 
 ### 测试分类
-- 测试框架：xUnit + Moq
+- 测试框架：xUnit；隔离依赖优先手写 Fake，确需动态替身再引 Moq
 - Service 测试：验证业务逻辑分支，使用 mock 隔离依赖
 - Worker 测试：直接调用 `ExecuteAsync` 传入 `CancellationTokenSource`，验证取消响应、退避重试、防重入；不启动真实宿主
 - 取消令牌测试是必测项：停止信号到达后 `ExecuteAsync` 必须及时返回且不记录错误级日志

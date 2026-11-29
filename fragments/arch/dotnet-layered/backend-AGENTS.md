@@ -241,7 +241,7 @@ src/
 <!-- include: shared/backend/server-side-authorization.md -->
 
 ### 后端测试
-- 测试框架：xUnit + Moq
+- 测试框架：xUnit；隔离依赖优先手写 Fake，确需动态替身再引 Moq
 - Controller 测试：验证状态码、响应结构、参数校验
 - Application 测试：验证业务流程编排逻辑
 - Domain 测试：验证核心业务规则，使用 mock 隔离外部依赖

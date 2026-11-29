@@ -18,7 +18,7 @@ dependencies: [agents-root]
 - Clean Architecture 分层架构：
   - `Web`（Blazor Server 表现层，如需独立 API 再加 `API` 层）→ `Application`（应用层）→ `Domain`（领域层）← `Infrastructure`（基础设施层）
 - ORM：Entity Framework Core（可选）
-- 测试框架：xUnit + Moq
+- 测试框架：xUnit；隔离依赖优先手写 Fake，确需动态替身再引 Moq
 
 <!-- include: shared/backend/core-libs.md -->
 - Blazor 项目中数据库、`Azrng.SqlMigration` 迁移与 Redis 缓存为可选能力，按项目实际启用
@@ -134,7 +134,8 @@ Web (Blazor Server) → Application → Domain ← Infrastructure
 - 使用 `Azrng.SqlMigration` 进行数据库脚本迁移，不使用 EF Core Code-First Migrations。
 - 迁移脚本放在宿主项目下 `Web/MigrationSql/` 目录（项目根下、`wwwroot` 之外），文件名按 `版本号.sql` 或 `版本号.txt` 命名（如 `1.0.0.sql`、`1.1.0.txt`），不含描述文字——去掉版本前缀与扩展名后的剩余部分会被整体解析为版本号；按版本号顺序执行。
 - **迁移脚本目录红线：不得位于 `wwwroot/` 或任何静态服务根之下**——`UseStaticFiles` 默认装配在认证 / 授权之前且无路径限制，`wwwroot` 内任意文件可被匿名 `GET` 直接下载（含全库表结构、种子数据与口令哈希）；`wwwroot` 只放前端静态资源，禁止把 `MigrationSql/` 挪入 `wwwroot` 换发布默认集。
-- **发布产物必含声明**：`Microsoft.NET.Sdk.Web` 默认发布集只含 `wwwroot/**` 与配置文件，非 `wwwroot` 目录的 `.sql` 不进 build / publish 产物——发布环境迁移会静默失效（读不到脚本）。`Web.csproj` 必须显式声明 `<Content Include="MigrationSql/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />`；运行期脚本根按 `ContentRootPath` 相对解析。
+- **发布产物必含声明**：`None` 项的 `.sql` 标 `CopyToOutputDirectory` 后是否进 build / publish 产物取决于 SDK 隐式行为，不保证可移植（`net10.0` 实测会隐式带上，其他 SDK 版本 / 配置不保证），不可依赖——显式 `Content` 声明才可移植。发布环境迁移读不到脚本会静默失效，`Web.csproj` 必须显式声明 `<Content Include="MigrationSql/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />`；运行期脚本根按 `ContentRootPath` 相对解析。
+- **空库引导**：迁移链须含空库引导能力——全新空库从零可启动：所需 schema（含迁移版本日志表所在 schema）在迁移包创建版本日志表之前就位，迁移包启动即建日志表时由部署初始化（compose init / 建库脚本）创建，不能依赖首个迁移脚本（否则空库启动即 `3F000`）；首个脚本（或基线脚本）建基表，增量脚本只做增量、不承担建基表职责（否则空库跑链全绿但基表缺失，启动即 `42P01`）；以全新空库真实启动 smoke 验收，不只是跑通迁移链。
 - 通过 `AddSqlMigrationService(...).AddAutoMigration()` 在应用启动时自动执行未应用的脚本；已执行版本由包自动记录在版本日志表，不重复执行，无需手工维护版本表。
 - 已应用的脚本不可修改；结构调整必须新增更高版本号的脚本。
 - 涉及数据的高风险结构变更，建议同步准备回滚脚本并在文档中说明恢复方式。

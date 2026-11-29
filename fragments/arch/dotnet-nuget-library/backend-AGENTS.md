@@ -148,7 +148,7 @@ dependencies: [agents-root]
 <!-- include: shared/backend/logging-rules.md -->
 
 ### 逐包测试
-- 测试框架：xUnit + Moq；测试放对应 `test/<包名>.Test`，不跨包混放
+- 测试框架：xUnit；隔离依赖优先手写 Fake，确需动态替身再引 Moq；测试放对应 `test/<包名>.Test`，不跨包混放
 - 单元测试 mock 外部依赖（网络、时间、文件系统），不真实调用第三方服务；测试数据最小化、可读、可重复执行
 - 涉及真实外部差异的包（数据库方言、消息代理语义、缓存行为、HTTP 行为）：用环境变量门控连真实实例，未设置即跳过对应用例并在输出中说明跳过原因；环境变量命名沿用仓库既有前缀（见 `infra-AGENTS.md`「环境变量」）
 - 内存 Provider 只覆盖基础行为；PostgreSQL 时间语义、JSON 映射、SQL 方言差异必须连真实库验证，InMemory 无法暴露此类差异

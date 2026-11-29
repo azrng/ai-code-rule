@@ -210,7 +210,7 @@ project-root/
 <!-- include: shared/common/general-requirements.md -->
 
 ### 测试分类
-- 测试框架：xUnit + Moq
+- 测试框架：xUnit；隔离依赖优先手写 Fake，确需动态替身再引 Moq
 - Service 测试：验证业务逻辑分支，使用 mock 隔离依赖
 - Command 测试：验证参数解析、退出码、输出结果
 - 集成测试：验证完整命令行执行流程
