@@ -148,7 +148,6 @@ class Failure<T> extends Result<T> {
 - DTO / Model 组织：实体契约由 drift 表定义与生成类承载（`lib/data/database/`）；视图 DTO 放 `lib/data/models/`，按业务域分文件。
 - 触发拆分的信号：职责混杂、同文件出现多个主类、字段持续堆叠、跨多个不相关业务。
 - 允许例外：仅服务当前文件的私有辅助类型、freezed 生成的联合类型成员、测试 fixture。
-- 反模式：一个 `models.dart` 堆放所有实体 / DTO；把多个不相关 Provider 或 Service 塞进同一文件。
 <!-- include: shared/application/comment-discipline.md -->
 
 ---

@@ -188,7 +188,6 @@ src/
 - DTO 目录组织：应用层 DTO 放 `IApplication/{业务域}Manager/Dto/`，Request 与 Response 各自独立文件；跨业务域通用 DTO 放 Core 层对应目录，不合并到 `Dtos.cs`。**通用 = 被多个业务域复用**（公共枚举 / 常量 / 跨域包装）；单业务域的 DTO 即使接口、实现、控制器三方都在用也放 `IApplication/{业务域}Manager/Dto/`——跨层使用是应用层 DTO 的常态，不构成放 Core 的判据。
 - 触发拆分的信号：职责混杂、同文件出现多个主类型、参数或字段持续堆叠、方法跨多个不相关业务时，应主动拆分。
 - 允许例外：`private` / `internal` 且只服务当前文件的小辅助类型、与主类型强绑定的局部 mapping extension、测试文件中只服务当前测试类的小型 fixture。
-- 反模式：`Dtos.cs` 长期堆放十几个 Request / Response；把 Controller 专用 request 内联写在 Controller 文件里；跨层把多个不相关类型塞进同一文件。
 
 <!-- include: shared/application/kiss.md -->
 

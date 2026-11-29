@@ -69,6 +69,8 @@ dependencies: [agents-root]
 - 同一份数据只保留一个主要事实来源，避免页面本地状态、全局状态、缓存层互相打架
 - 写操作成功后必须刷新受影响视图，禁止出现“提交成功但页面没更新”的伪完成状态
 
+<!-- include: shared/frontend/component-rules.md -->
+
 <!-- include: shared/frontend/component-behavior.md -->
 
 ### 请求与前端数据获取规则

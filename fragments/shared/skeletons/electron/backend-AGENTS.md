@@ -162,7 +162,6 @@ IPC Handler / Event（ipcMain.handle / webContents.send）
 - 类型目录组织：放 `types/`，按业务域或类型分子目录，一类一文件，不合并到 `types.ts`。
 - 触发拆分的信号：职责混杂、同文件出现多个主类型、参数或字段持续堆叠、方法跨多个不相关业务时，应主动拆分。
 - 允许例外：模块内部且只服务当前文件的小辅助类型、与主类型强绑定的局部 mapping 工具、测试文件中只服务当前测试用例的小型 fixture。
-- 反模式：`types.ts` 长期堆放多个领域类型；把 Handler 专用 request 类型内联写在 handler 注册文件里；IPC 协议类型与业务模型混在同一文件。
 
 <!-- include: shared/application/kiss.md -->
 

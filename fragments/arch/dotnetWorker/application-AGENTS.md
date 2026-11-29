@@ -100,7 +100,6 @@ project-root/
 ### 代码组织规范
 - 一个文件只放一个主类型：Worker、Service 接口与实现、DTO、Options、枚举等，默认一个类一个文件，文件名与类名一致。
 - 触发拆分的信号：职责混杂、同文件出现多个主类型、`ExecuteAsync` 内流程持续堆叠时，应把业务规则下沉到 Service，Worker 只留调度骨架。
-- 反模式：把重试、数据转换、外部调用全部内联在 `ExecuteAsync` 里。
 
 <!-- include: shared/application/kiss.md -->
 

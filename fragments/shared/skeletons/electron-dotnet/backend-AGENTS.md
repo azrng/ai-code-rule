@@ -165,7 +165,6 @@ IPC Handler / Event（JSON-RPC method）
 - DTO / Model 目录组织：放 `Models/`，按业务域或类型分子目录，DTO 一类一文件，不合并到 `Dtos.cs`。
 - 触发拆分的信号：职责混杂、同文件出现多个主类型、参数或字段持续堆叠、方法跨多个不相关业务时，应主动拆分。
 - 允许例外：`private` / `internal` 且只服务当前文件的小辅助类型、与主类型强绑定的局部 mapping extension、测试文件中只服务当前测试类的小型 fixture。
-- 反模式：`Models.cs` 长期堆放多个 DTO / Model；把 IPC Handler 专用 request 内联写在 Handler 文件里；JSON-RPC 协议类型与业务模型混在同一文件。
 
 <!-- include: shared/application/kiss.md -->
 

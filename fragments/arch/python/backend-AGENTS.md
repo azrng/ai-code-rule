@@ -257,7 +257,6 @@ FastAPI 自带 Swagger UI 和 ReDoc，确保：
 - 数据契约（请求 / 响应 / DTO / Schema）按业务域分文件定义（`schemas/requests/`、`schemas/responses/`），不合并到一个 `models.py` / `schemas.py`。
 - 触发拆分的信号：单文件出现多个主类、函数或字段持续堆叠、模块跨多个不相关业务。
 - 允许例外：紧耦合的常量、Protocol 接口分组、测试 fixture。
-- 反模式：一个 `models.py` 堆放所有 ORM 模型；一个 `schemas.py` 堆放所有请求 / 响应；把多个不相关 Service 塞进同一文件。
 <!-- include: shared/application/comment-discipline.md -->
 
 ---

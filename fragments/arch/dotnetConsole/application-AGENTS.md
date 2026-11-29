@@ -132,7 +132,6 @@ project-root/
 - DTO 目录组织：输入 / 输出 DTO 放 `Models/DTOs/`，一类一文件，不合并到 `Dtos.cs`。
 - 触发拆分的信号：职责混杂、同文件出现多个主类型、参数或字段持续堆叠、方法跨多个不相关业务时，应主动拆分。
 - 允许例外：`private` / `internal` 且只服务当前文件的小辅助类型、与主类型强绑定的局部 mapping extension、测试文件中只服务当前测试类的小型 fixture。
-- 反模式：`Dtos.cs` 长期堆放多个输入 / 输出模型；把命令专用参数内联写在 Command 文件里。
 
 <!-- include: shared/application/kiss.md -->
 
