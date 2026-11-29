@@ -33,15 +33,29 @@ Npgsql **默认把 `DateTime` 映射为 `timestamptz`（带时区）**。带时�
 
 > **关键**：EF Core 按模型推断列类型，不是按实际 DDL。只改 DDL 不改模型，参数仍按 `timestamptz` 发送 → 依旧崩。模型层必须配 `IsUnTimeZoneDateTime()`。
 
+> **第 4 点——EF 表达式树内禁用 `ToUnspecifiedDateTime()`**：查询 lambda 内写 `DateTime.UtcNow.ToUnspecifiedDateTime()` 在 Npgsql 下抛翻译失败（could not be translated），裸 `DateTime.UtcNow` 反而可翻译（Npgsql 译为 `now() AT TIME ZONE 'UTC'`）。`Where`/`Select`/`OrderBy` 等表达式树中使用时间，先在查询外取局部变量（`var now = DateTime.UtcNow.ToUnspecifiedDateTime();`）再在 lambda 内引用。SQLite 单测验证不到该限制（provider 翻译路径不同、全部通过），仅真 PG（Npgsql 翻译层）复现。
+
 ## 扩展方法 API 速查（2026-11-29 锁定版本反射核实）
 
 | 扩展 | 位置 | 行为 |
 |---|---|---|
-| `ToUnspecifiedDateTime()` | `Azrng.Core.Extension.DateTimeExtension` | `SpecifyKind(DateTimeKind.Unspecified)`，刻度不变、**不做时区换算**——不破坏 UTC 墙钟存储约定，存量赋值点可安全批量改写 |
+| `ToUnspecifiedDateTime()` | `Azrng.Core.Extension.DateTimeExtension` | `SpecifyKind(DateTimeKind.Unspecified)`，刻度不变、**不做时区换算**——不破坏 UTC 墙钟存储约定，存量赋值点可安全批量改写；**EF 查询表达式树内不可调用**（见三层一致性要求第 4 点） |
 | `IsUnTimeZoneDateTime<T>()` | `Azrng.EFCore.Extensions.PropertyBuilderExtensions` | 唯一签名 `IsUnTimeZoneDateTime<T>(this PropertyBuilder<T> propertyBuilder, bool isPgsql = true)`（泛型 `PropertyBuilder<T>`，含 `DateTime?`）；`true` → `SetColumnType("timestamp without time zone")`，`false` → no-op |
 
 - **无参调用默认 `isPgsql = true`：无条件生效、不查 `EfCoreGlobalConfig.DbType`**——与基类内置的显式传 `IsUnTimeZoneDateTime(EfCoreGlobalConfig.DbType == PostgresSql)`（路径条件，见场景 1 警告）是两种行为，手写无参调用在任何构建路径（含设计期）都生效。
 - 与场景 2 `SetColumnType` 批量循环的取舍：模型级 `IMutableProperty`（`OnModelCreating` 内批量覆盖全部 DateTime / DateTime?，不依赖配置类）vs `PropertyBuilder<T>`（单属性，写在 `EntityTypeConfiguration` 内）；单属性两者等价，批量只能 `SetColumnType`。
+
+## 墙钟约定选型
+
+无时区列存的是墙钟值，写入源有两种合法约定，项目级拍板选一种、全项目统一，**互切不是改一行的事**：
+
+| 约定 | 写入 | 优势 | 代价与约束 |
+|---|---|---|---|
+| UTC 墙钟 | `DateTime.UtcNow.ToUnspecifiedDateTime()` | 对部署时区免疫；天然支持多时区用户 | UI 展示须按用户时区换算（易催生 `AddHours(8)` 类硬编码） |
+| 服务器本地墙钟 | `DateTime.Now.ToUnspecifiedDateTime()` | DB 直查即所见，单时区部署 UI 零换算 | 正确性押在所有部署环境 TZ 一致且无夏令时（Docker 容器默认 UTC 是头号坑，须强制 `TZ=Asia/Shanghai`） |
+
+- 选本地墙钟的先决条件：服务器固定单一时区、无夏令时、全部部署环境（含容器）显式钉 TZ。
+- 两种约定互切须同步做：写入点全量改写、换算出口层（`ConvertTimeFromUtc`/`ConvertTimeToUtc`）重做、UI 硬编码换算清理、**存量数据时区平移迁移**（如 UTC→上海 +8h）、定时任务时间语义（如 Quartz next_run）与 UI 显示语义切换——按一次数据迁移立项，不做渐进混存。
 
 ## 诊断步骤
 
@@ -106,3 +120,5 @@ EF 模型配了无时区后，与现有库列类型不一致仍会冲突。需�
 - ❌ 只改 DDL 不改模型：EF 按模型发参数，依旧 timestamptz。
 - ❌ 实体时间混用 `DateTime.UtcNow`（Utc）与 `DateTime.Now`（Local）：列类型单一，混用易错。统一无时区。
 - ❌ 给无时区列传 `Kind=Utc` 值：无时区列虽不校验 Kind，但语义乱；坚持 `ToUnspecifiedDateTime()`。
+- ❌ EF 查询 lambda 内调用 `ToUnspecifiedDateTime()`：Npgsql 翻译失败（could not be translated），先在查询外取局部变量（见三层一致性要求第 4 点）。
+- ❌ 项目内混用两种墙钟约定（写入点一半 UtcNow 一半 Now）：无时区列不校验 Kind，混存只有靠全量审计才能发现——选一种约定全项目统一（见「墙钟约定选型」）。

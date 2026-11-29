@@ -14,6 +14,13 @@ RULE-20261129-FEEDBACK3 规则批（3.29.0，14f7eca）拍板「只落规则批�
   - 新增「扩展方法 API 速查」（2026-11-29 锁定版本反射核实）：`ToUnspecifiedDateTime()`（Azrng.Core.Extension.DateTimeExtension，SpecifyKind(Unspecified) 刻度不变不做时区换算，存量赋值点可安全批量改写）；`IsUnTimeZoneDateTime<T>(this PropertyBuilder<T>, bool isPgsql = true)`（Azrng.EFCore.Extensions.PropertyBuilderExtensions，true→SetColumnType 无时区、false→no-op）；**无参默认 true 无条件生效、不查 `EfCoreGlobalConfig.DbType`**，与基类显式 bool 路径条件行为区分；与场景 2 `SetColumnType` 批量循环等价关系与适用差异（模型级 IMutableProperty vs PropertyBuilder）。
   - 场景 2 注释精化：`SetColumnType` 批量只能模型级 IMutableProperty，单属性等价 `IsUnTimeZoneDateTime()`。
 
+### 1a. azrng-efcore 补遗（同批追加，两条新反馈）
+
+用户复核「是否已处理」发现的漏项（[2026-11-29] 两条，首条 API 速查已随本批落，另两条未落）：
+
+- **EF 表达式树内禁用 `ToUnspecifiedDateTime()`**：三层一致性要求补第 4 点——查询 lambda 内调用 Npgsql 抛 could not be translated（裸 `UtcNow` 反而可翻译），表达式树内用时间先查询外取局部变量；SQLite 单测验证不到（provider 翻译路径不同），仅真 PG E2E 复现（目标项目 6 处提升局部变量经 companion_e2e 回归通过）。API 速查表 `ToUnspecifiedDateTime` 行、反模式节、SKILL.md 高频陷阱三层列表各补指针/条目。
+- **墙钟约定选型**：postgres-time-pitfall.md 新增小节——UTC 墙钟（`UtcNow`：部署时区免疫、多时区用户友好，UI 须按用户时区换算）vs 服务器本地墙钟（`Now`：DB 直查即所见、UI 零换算，押全部部署环境 TZ 一致且无夏令时，Docker 默认 UTC 须强制 `TZ=Asia/Shanghai`）两约定并列 + 互切成本清单（写入点改写、换算出口层重做、UI 硬编码清理、存量数据平移、定时任务语义切换）；不设技能默认，项目级拍板选一种全项目统一；反模式补「混用两种墙钟约定」条。SKILL.md description 补命中词（ToUnspecifiedDateTime、墙钟约定、EF 表达式树、could not be translated）。
+
 ### 2. mudblazor（3 文件，v9.11 源码核对）
 本地源码 `D:\SourceCode\blazor\mudblazor\MudBlazor`（v9.11.0-166-g2b17a8295，2026-11-10）逐条核对，5 条全部证实，标注「v9.11 源码核对」：
 - ChipSet 单选绑 `@bind-SelectedValue` + `SelectedValueChanged`（MudChipSet.razor.cs:249-260）；组件无 `Value` 参数，误用触发 MUD0002（`MudComponentUnknownParametersAnalyzer`，未知参数分析器）。

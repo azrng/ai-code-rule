@@ -1,6 +1,6 @@
 ---
 name: azrng-efcore
-description: "Guide for using the Azrng Common.EFCore family of NuGet packages to operate databases in .NET apps. Use when installing or injecting the EFCore provider (PostgreSQL, MySQL, SQLite, SQLServer, InMemory), defining entities on the Identity base classes, calling IBaseRepository / IUnitOfWork, creating custom repositories on BaseRepository<T>, choosing raw-SQL alternatives (Common.Dapper IDapperRepository, Azrng.DynamicSqlBuilder + Azrng.JSqlParser for runtime-configurable SQL), configuring SQL migrations with distributed migration locks, diagnosing PostgreSQL timestamp errors, or running the DbContext under Blazor Server (circuit-scoped lifetime, 'A second operation was started' errors, per-operation scopes). Keywords: Common.EFCore, IBaseRepository, IUnitOfWork, DbContext, 仓储, 自定义仓储, BaseRepository, IScopedDependency, Dapper, IDapperRepository, DynamicSqlBuilder, JSqlParser, 动态SQL, 原生SQL, 迁移, 迁移锁, LockProvider, Blazor Server, 电路, second operation."
+description: "Guide for using the Azrng Common.EFCore family of NuGet packages to operate databases in .NET apps. Use when installing or injecting the EFCore provider (PostgreSQL, MySQL, SQLite, SQLServer, InMemory), defining entities on the Identity base classes, calling IBaseRepository / IUnitOfWork, creating custom repositories on BaseRepository<T>, choosing raw-SQL alternatives (Common.Dapper IDapperRepository, Azrng.DynamicSqlBuilder + Azrng.JSqlParser for runtime-configurable SQL), configuring SQL migrations with distributed migration locks, diagnosing PostgreSQL timestamp errors, or running the DbContext under Blazor Server (circuit-scoped lifetime, 'A second operation was started' errors, per-operation scopes). Keywords: Common.EFCore, IBaseRepository, IUnitOfWork, DbContext, 仓储, 自定义仓储, BaseRepository, IScopedDependency, Dapper, IDapperRepository, DynamicSqlBuilder, JSqlParser, 动态SQL, 原生SQL, 迁移, 迁移锁, LockProvider, Blazor Server, 电路, second operation, ToUnspecifiedDateTime, IsUnTimeZoneDateTime, 墙钟约定, EF 表达式树, could not be translated."
 ---
 
 # Azrng EFCore (Common.EFCore) 数据访问指南
@@ -308,6 +308,7 @@ builder.Services.AddSqlMigrationService("default", config =>
 1. 模型层：`builder.Property(x => x.CreateTime).IsUnTimeZoneDateTime();`
 2. 赋值层：`DateTime.Now.ToUnspecifiedDateTime()`
 3. DDL 层：迁移脚本列用 `timestamp without time zone`
+4. EF 查询表达式树内禁用 `ToUnspecifiedDateTime()`：Npgsql 不可翻译（could not be translated），先在查询外取局部变量再引用；SQLite 单测验证不到，仅真 PG 复现
 
 诊断与完整修复步骤见 references/postgres-time-pitfall.md。
 
