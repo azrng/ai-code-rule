@@ -128,7 +128,7 @@ src/
 - 通过构造函数注入 IApplication 层的服务接口。
 - Controller action 直接返回 `Task<T>` 并一行转发 AppService；不写 `Ok()`，不手动构造 `ResultModel`，统一包装由全局过滤器与异常中间件完成（见 `统一响应格式`）。
 - DI 注册、中间件配置、Swagger 配置等都在此层完成。
-- `Service` 项目按需引用 `DotNetEnv`，用于本地开发时加载仓库根目录 `.env`；`Program.cs` 在 `WebApplication.CreateBuilder(args)` 之前调用 `Env.NoClobber().TraversePath().Load()`，再进入 `Startup` 装配。`.env` 必须加入根 `.gitignore`，敏感值不得提交，`.env.example` 只保留键名或非敏感示例值。
+- `Service` 项目按需引用 `DotNetEnv`，用于本地开发时加载仓库根目录 `.env`；`Program.cs` 在 `WebApplication.CreateBuilder(args)` 之前调用 `Env.NoClobber().TraversePath().Load()`，再进入 `Startup` 装配。`.env` 必须加入根 `.gitignore`，敏感值不得提交，`.env.example` 只保留键名或非敏感示例值。走查 / 独立实例目录必须先放置本地 `.env`（哪怕只有注释行）阻断 `TraversePath` 向上搜索，否则会一路命中仓库根的开发配置，隔离语义被击穿。
 - 禁止在 Controller、AppService、DomainService、Repository、Entity、DTO、Startup 等所有 C# 类中使用主构造函数（Primary Constructor），统一使用显式构造函数 + `private readonly` 字段。
 - Controller action 与公共业务方法统一语句块体 + 显式 `return`，禁止表达式体成员写法（`=> ...` 单行转发）；纯只读属性 getter 可豁免。
 - 授权默认拒绝用全局兜底实现：`services.AddAuthorization(options => options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())`，业务端点不逐个挂 `[Authorize]`（逐点标注属「默认放开、显式收紧」，新增端点漏标即静默匿名）；匿名例外端点（登录、健康探针）显式 `[AllowAnonymous]`，整控制器均无鉴权需求时标注上移到控制器类级。

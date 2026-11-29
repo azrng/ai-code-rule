@@ -3,4 +3,4 @@
 - 优先复用项目已有组件、布局、样式变量与交互模式
 - 禁止 inline style，禁止硬编码颜色、间距、圆角、阴影、断点
 
-如果仓库已经有真实实现，以现有代码为准，不要强行重构或替换技术栈。
+<!-- include: shared/application/tech-choice.md -->

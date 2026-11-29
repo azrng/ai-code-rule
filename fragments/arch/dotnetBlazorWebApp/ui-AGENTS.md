@@ -27,6 +27,8 @@ dependencies: [agents-root]
 
 <!-- include: shared/ui/spec-lock.md -->
 
+<!-- include: shared/application/tech-choice.md -->
+
 ---
 
 ## 阶段 1 — 界面与交互实现
@@ -156,6 +158,7 @@ Blazor Web App 属编译型 UI 栈，默认沉淀型真栈原型：页面直接�
 
 - 影响行为的改动应优先补充或更新测试；未补测试时必须说明原因和风险。
 - 使用 bUnit 或项目既有组件测试方案验证参数、渲染输出、事件和关键状态。
+- bUnit 经反射直调私有 / 异步方法不经过 Blazor 事件管线，不会自动触发重渲染：断言 `Markup` 前显式触发 `StateHasChanged`（`InvokeAsync` 包裹）或改走真实 DOM 事件；服务链正确但 `Markup` 仍是旧帧时先查这条。
 - Static SSR 至少验证首个请求 HTML、普通导航或表单行为，以及无交互运行时条件下的可用性。
 - Interactive Server 至少验证 Circuit 建立、断线提示、重连失败路径、幂等提交和服务器端授权。
 - Interactive WebAssembly 至少验证客户端下载、API 失败、认证过期、无服务器专属 DI 依赖和客户端不含秘密。
