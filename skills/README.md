@@ -54,7 +54,7 @@ GitHub：https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 
 #### apple-design
 
-Apple 人机界面指南（HIG）评审技能：内嵌 123 页官方 HIG 参考，评审与改进 iOS / macOS / 跨平台界面（Flutter、React Native、Tauri、Electron、SwiftUI、UIKit、AppKit），按 HIG 锚点引用逐条打回，覆盖无障碍、字体层级、颜色、布局、导航、深色模式、Liquid Glass 与视觉一致性；支持截图、Figma、线框与源码输入，输出可执行的修改建议。评审路线与 hallmark / design-taste-frontend 的自有屋规构建路线口径不同，按需点名使用。
+Apple 人机界面指南（HIG）评审技能：内嵌 123 页官方 HIG 参考，评审与改进 iOS / macOS / 跨平台界面（Flutter、React Native、Tauri、Electron、SwiftUI、UIKit、AppKit），按 HIG 锚点引用逐条打回，覆盖无障碍、字体层级、颜色、布局、导航、深色模式、Liquid Glass 与视觉一致性；支持截图、Figma、线框与源码输入，输出可执行的修改建议。评审路线与 hallmark / design-taste-frontend 的自有屋规构建路线口径不同：mobile 形态（flutter / maui）默认预选，web / desktop 按需点名使用。
 
 GitHub：https://github.com/dickwu/apple-design-skill
 
