@@ -1,7 +1,7 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.31.0",
+    "version": "3.31.1",
     "last_updated": "2026-12-04"
   },
   "schema_version": 3,
@@ -42,6 +42,7 @@
     { "id": "frontend-design", "group": "前端 / UI", "when": { "form": ["web", "desktop"] } },
     { "id": "design-taste-frontend", "group": "前端 / UI" },
     { "id": "ui-ux-pro-max", "group": "前端 / UI", "when": { "form": ["web", "desktop"] } },
+    { "id": "apple-design", "group": "前端 / UI" },
     { "id": "hallmark", "group": "前端 / UI", "when": { "form": ["web", "desktop", "static"] } },
     { "id": "design-mobile-apps", "group": "前端 / UI", "when": { "form": "mobile" } },
     { "id": "redesign-existing-projects", "group": "前端 / UI" },
@@ -4278,7 +4279,7 @@
           "output": "infra-AGENTS.md",
           "feature": "infra",
           "sources": [
-            "arch/reactLinkdotNet-ai/infra-head.md",
+            "arch/reactLinkdotNet-ai/infra-head-none.md",
             "arch/reactLinkdotNet-ai/infra-ports-none.md",
             "arch/reactLinkdotNet-ai/infra-tail-none.md"
           ]

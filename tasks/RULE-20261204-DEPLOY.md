@@ -2,7 +2,7 @@
 
 ## 起因
 
-companion 目标项目部署讨论拍板新增部署拓扑选择（记忆 dotnet-single-container-deploy-option）：前后端分离组合（react/vue × dotnet/python，含 AI 变体）新增 deploy-topology 维度三取值——multi-container（分容器，缺省）/ single-container（合并单容器）/ none（非容器化），multi 取值补 arm64 双 Dockerfile 口径。设计对比稿 `doc/部署拓扑对比.html`，实施计划 `.deveco/plans/1796368812071-eager-otter.md`。升 3.30.0 → 3.31.0。
+companion 目标项目部署讨论拍板新增部署拓扑选择（记忆 dotnet-single-container-deploy-option）：前后端分离组合（react/vue × dotnet/python，含 AI 变体）新增 deploy-topology 维度三取值——multi-container（分容器，缺省）/ single-container（合并单容器）/ none（非容器化），multi 取值补 arm64 双 Dockerfile 口径。设计对比稿 `doc/部署拓扑对比.html`（实施计划为本地 IDE 工件 `.deveco/plans/1796368812071-eager-otter.md`，不入库）。升 3.30.0 → 3.31.0。
 
 ## 变更明细
 
@@ -16,7 +16,7 @@ companion 目标项目部署讨论拍板新增部署拓扑选择（记忆 dotnet
 - ai infra 拆三段：infra-head（拓扑中性，front matter 保留）/ infra-ports ×3 / infra-tail ×3，原 infra-AGENTS.md 删除。多源拼接第 2+ 源不得携带 front matter（校验器规则），tail 首行 `---` 分隔线移至 ports 末尾，拼接字节等价。
 - web-dotnet 骨架 6 变体（head/ports/tail × single-container/none）+ 4 组非 ai ports 变体（reactLinkdotNet / vueLinkdotNet / reactLinkPython / vueLinkPython）。
 - shared 新片段：infra/docker-multi-arch.md（arm64 双 Dockerfile 口径）、infra/pre-commit-regression-no-docker.md（非容器化预提交回归）。
-- 目录树中性化 7 文件 9 行：树内 Dockerfile / docker-compose.yml 行改「部署文件 # 按 infra-AGENTS.md 部署拓扑生成」，消除树与拓扑取值的矛盾（reactLinkdotNet/vueLinkdotNet frontend+backend、backend-single-AGENTS、python backend、ai frontend+backend）。
+- 目录树中性化 7 文件 9 行：树内 Dockerfile / docker-compose.yml 行改「部署文件 # 按 infra-AGENTS.md 部署拓扑生成」，消除树与拓扑取值的矛盾（reactLinkdotNet frontend+backend、vueLinkdotNet frontend 两行、backend-single-AGENTS、python backend、ai frontend+backend；vueLinkdotNet backend 树本无部署文件行未触碰）。
 
 ### 3. manifest
 
@@ -46,4 +46,15 @@ companion 目标项目部署讨论拍板新增部署拓扑选择（记忆 dotnet
 
 ## 待启动（批次 2，见 TASK.md RULE-20261204-DEPLOY-T2 行）
 
-同进程 web（blazor 族）与 backend-only（python / dotnet）的 none 拓扑变体；检测器 Dockerfile / compose 文件证据探测评估；升 3.31.0 → 3.32.0。
+同进程 web（blazor 族）与 backend-only（python / dotnet）的 none 拓扑变体；检测器 Dockerfile / compose 文件证据探测评估；升 3.31.1 → 3.32.0（3.31.1 已由下方审查补遗占用）。
+
+## 审查补遗（3.31.1，2026-12-04）
+
+提交后独立审查发现 3 条提示级问题，随 3.31.1 修复（仅片段与 manifest 数据，无引擎改动）：
+
+1. **ai head 中性化深度对齐 web-dotnet**：原 `infra-head.md` 声明拓扑中性但保留 `shared/infra/advisory-docker.md` include，「Dockerfile、Compose」等字眼随 none 产物落地。新增 `arch/reactLinkdotNet-ai/infra-head-none.md`（advisory 改行内并去 Docker 字眼，适用范围仍保留 Docker 议题词，与 web-dotnet `infra-head-none.md` 同深度），`web-backend-react-single-ai-none` 组件 infra sources 首段改指该文件；multi / single-container 继续共享原 head 不变。
+2. **5 组 none ports 表补 Redis 行**：reactLinkdotNet / vueLinkdotNet / reactLinkPython / vueLinkPython / reactLinkdotNet-ai 的 `infra-ports-none.md` 各补「缓存（Redis，启用时）| 6379」，与各自 multi / single-container 表对齐（ai none 表既已列 PostgreSQL 可选，Redis 启用时同理应列）。
+3. **档案修正**：起因节 `.deveco` 实施计划标注本地 IDE 工件不入库（原为死链）；目录树中性化枚举更正为实际触面（vueLinkdotNet 为 frontend 的 Dockerfile + 根 compose 两行，backend 树本无部署文件行未触碰）。
+4. **apple-design 技能登记（顺带承接）**：2c561fb 新增 `skills/ui-skills/apple-design`（Apple HIG 设计审查）但未在 manifest skills 节点登记——实测技能集必须全部登记（SkillCatalogTests「恰好归属一组 / 兜底组仅含构造孤儿」两断言），登记为「前端 / UI」组、条件缺省恒不预选仅分组展示（与 design-taste-frontend 同款，不与 hallmark / taste 屋规预选打架）；skills/README.md「前端、UI 与浏览器」节同步补条目（参照 73dfbc5 先例）；该提交未升版，随本补遗 3.31.1 一并生效。
+
+验证：变更前后全量 emit 归一化（去版本戳）diff 仅 7 个 none 样例的 `infra-AGENTS.md`（6 个补 Redis 行，ai none 另换 head）；基线随 3.31.1 版本戳全量轮换刷新（changed 316 = 版本戳集、added 0 / removed 0、yaml 0 变更）；299 测试全绿；`--check` 54 样例 + 54 技能；`--audit` 0 发现。
