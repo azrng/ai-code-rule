@@ -366,3 +366,4 @@ app/RuleAssembler/obj/
 .workflow/profile-validation
 .zcode
 build
+.deveco
