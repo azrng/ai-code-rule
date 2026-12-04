@@ -77,7 +77,7 @@ frontend/
 │   ├── App.tsx
 │   └── main.tsx
 ├── components.json        # shadcn 配置
-├── Dockerfile
+├── 部署文件                # 按 infra-AGENTS.md 部署拓扑生成
 ├── package.json
 ├── vite.config.ts
 └── tsconfig.json

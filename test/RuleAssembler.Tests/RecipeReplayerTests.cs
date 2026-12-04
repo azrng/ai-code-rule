@@ -104,6 +104,31 @@ public sealed class RecipeReplayerTests : IDisposable
     }
 
     [Fact]
+    public void 旧配方缺规则升版新增维度_按缺省值补全后重放成功()
+    {
+        // 规则升版新增 wizard 维度（如 deploy-topology）后，旧配方 selection 不含该维度：
+        // 记录时未问即缺省语义，重放按 wizard steps 的 absent 值补全，不得报「证据不足」阻断升级
+        var (record, json) = BuildRecipe("reactLinkdotNet");
+        var recipe = RecipeRecordFromJson(json);
+        Assert.True(recipe.Selection!.Remove("deploy-topology"));
+        var oldJson = JsonSerializer.Serialize(recipe, new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        });
+
+        var result = _replayer.Replay(oldJson, _tempDir);
+
+        // 补全后解析出与配方一致的同名组件集，产物与组合渲染同口径
+        Assert.Equal(record.ComponentIds, result.Plan.ComponentIds);
+        var expectedFiles = RenderCase("reactLinkdotNet");
+        Assert.Equal(expectedFiles.Select(file => file.Output), result.Files.Select(file => file.Output));
+        // 回写配方携带补全后的维度与缺省值
+        Assert.Equal("multi-container", result.Record.Selection!["deploy-topology"]);
+        Assert.Contains(result.Notes, note => note.Contains("deploy-topology", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void 本地已定制设计系统技术栈不匹配_保留且告警()
     {
         // 实测踩坑场景：项目从 React 组合切到 Blazor 组合后，本地留存的旧技术栈基线不得被静默保留

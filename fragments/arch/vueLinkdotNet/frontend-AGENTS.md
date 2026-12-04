@@ -53,14 +53,14 @@ project-root/
 │   │   │   └── element-theme.ts  # Element Plus 主题配置
 │   │   ├── App.vue
 │   │   └── main.ts
-│   ├── Dockerfile
+│   ├── 部署文件            # 按 infra-AGENTS.md 部署拓扑生成
 │   ├── package.json
 │   ├── vite.config.ts
 │   └── tsconfig.json
 ├── doc/
 │   ├── design/
 │   └── requirement.md
-├── docker-compose.yml
+├── 部署文件               # 按 infra-AGENTS.md 部署拓扑生成
 ├── .env.example
 ├── .gitignore
 ├── AGENTS.md

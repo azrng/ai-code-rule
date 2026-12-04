@@ -129,8 +129,7 @@ project/
 ├── .env.example                # 环境变量示例
 ├── pyproject.toml              # 项目配置（PEP 621）
 ├── uv.lock                    # uv 锁文件（自动生成）
-├── Dockerfile                  # Docker 构建
-├── docker-compose.yml          # 容器编排
+├── 部署文件                    # 按 infra-AGENTS.md 部署拓扑生成
 ├── AGENTS.md                   # AI 代理规则
 ├── CLAUDE.md                   # Claude 指针
 ├── GEMINI.md                   # Gemini 指针

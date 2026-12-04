@@ -1,8 +1,8 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.30.0",
-    "last_updated": "2026-11-29"
+    "version": "3.31.0",
+    "last_updated": "2026-12-04"
   },
   "schema_version": 3,
   "line_ending": "LF",
@@ -392,6 +392,11 @@
         "trait": "ai-capability",
         "question": "是否需要 AI Agent 能力模块？",
         "absent": "no"
+      },
+      {
+        "trait": "deploy-topology",
+        "question": "部署拓扑用哪种？",
+        "absent": "multi-container"
       }
     ],
     "options": {
@@ -559,6 +564,20 @@
         "no": {
           "label": "不需要",
           "desc": "常规项目规则"
+        }
+      },
+      "deploy-topology": {
+        "multi-container": {
+          "label": "分容器部署",
+          "desc": "前端与后端各自容器，frontend/ 与 backend/ 各一个 Dockerfile + Docker Compose"
+        },
+        "single-container": {
+          "label": "合并单容器",
+          "desc": "仓库级单多阶段 Dockerfile，前端构建产物并入后端镜像，同一进程同端口供静态与 API"
+        },
+        "none": {
+          "label": "不生成 Docker 部署文件",
+          "desc": "产物不含 Dockerfile / Compose 与容器化验证，按 dotnet publish / systemd / IIS 口径交付"
         }
       }
     }
@@ -1668,7 +1687,8 @@
         "backend": "dotnet",
         "shell": "none",
         "frontend": "react",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
       },
       "slots": {
         "wb-dev_-4": "设计文档   →   界面与功能实现   →   业务与数据实现   →   联调与交付",
@@ -1715,6 +1735,120 @@
       "designSystemSource": "arch/reactLinkdotNet/design-system.yaml"
     },
     {
+      "id": "web-frontend-react-single-container",
+      "kind": "frontend",
+      "label": "React 前端（.NET 分离·合并单容器）",
+      "desc": "Web 前后端分离 React 的界面组件（reactLinkdotNet，合并单容器部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "shell": "none",
+        "frontend": "react",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      },
+      "slots": {
+        "wb-dev_-4": "设计文档   →   界面与功能实现   →   业务与数据实现   →   联调与交付",
+        "wb-dev_-5": "（用户确认）    （界面实现角色）      （业务实现角色）       （协作联调角色）",
+        "wb-unde-0": "- 涉及前端时，已查看相关页面、组件、路由、状态管理、样式资源、设计 token 和现有交互模式"
+      },
+      "root": {
+        "subrule-index": [
+          "| 文件 | 适用范围 | 何时阅读 |",
+          "| --- | --- | --- |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "{{slot:wb-subr-be}}",
+          {
+            "when": [
+              {
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "features": [
+                  "doc",
+                  "design-system"
+                ]
+              },
+              {
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+                "features": [
+                  "doc"
+                ]
+              }
+            ]
+          },
+          {
+            "line": "| `infra-AGENTS.md` | Docker、端口、环境变量、构建打包链路 | 涉及部署、容器化、环境变量或交付链路时 |",
+            "features": [
+              "infra"
+            ]
+          }
+        ]
+      },
+      "files": [
+        {
+          "source": "arch/reactLinkdotNet/frontend-AGENTS.md",
+          "output": "frontend-AGENTS.md"
+        }
+      ],
+      "designSystemSource": "arch/reactLinkdotNet/design-system-single-container.yaml"
+    },
+    {
+      "id": "web-frontend-react-none",
+      "kind": "frontend",
+      "label": "React 前端（.NET 分离·非容器化）",
+      "desc": "Web 前后端分离 React 的界面组件（reactLinkdotNet，非容器化部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "shell": "none",
+        "frontend": "react",
+        "ai-capability": "no",
+        "deploy-topology": "none"
+      },
+      "slots": {
+        "wb-dev_-4": "设计文档   →   界面与功能实现   →   业务与数据实现   →   联调与交付",
+        "wb-dev_-5": "（用户确认）    （界面实现角色）      （业务实现角色）       （协作联调角色）",
+        "wb-unde-0": "- 涉及前端时，已查看相关页面、组件、路由、状态管理、样式资源、设计 token 和现有交互模式"
+      },
+      "root": {
+        "subrule-index": [
+          "| 文件 | 适用范围 | 何时阅读 |",
+          "| --- | --- | --- |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "{{slot:wb-subr-be}}",
+          {
+            "when": [
+              {
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "features": [
+                  "doc",
+                  "design-system"
+                ]
+              },
+              {
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+                "features": [
+                  "doc"
+                ]
+              }
+            ]
+          },
+          {
+            "line": "| `infra-AGENTS.md` | Docker、端口、环境变量、构建打包链路 | 涉及部署、容器化、环境变量或交付链路时 |",
+            "features": [
+              "infra"
+            ]
+          }
+        ]
+      },
+      "files": [
+        {
+          "source": "arch/reactLinkdotNet/frontend-AGENTS.md",
+          "output": "frontend-AGENTS.md"
+        }
+      ],
+      "designSystemSource": "arch/reactLinkdotNet/design-system-none.yaml"
+    },
+    {
       "id": "web-frontend-vue",
       "kind": "frontend",
       "label": "Vue 3 前端（.NET 分离）",
@@ -1724,7 +1858,8 @@
         "backend": "dotnet",
         "shell": "none",
         "frontend": "vue",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
       },
       "slots": {
         "wb-dev_-4": "设计文档   →   前端实现        →   后端实现         →   联调与交付",
@@ -1761,6 +1896,100 @@
       "designSystemSource": "arch/vueLinkdotNet/design-system.yaml"
     },
     {
+      "id": "web-frontend-vue-single-container",
+      "kind": "frontend",
+      "label": "Vue 3 前端（.NET 分离·合并单容器）",
+      "desc": "Web 前后端分离 Vue 3 的界面组件（vueLinkdotNet，合并单容器部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "shell": "none",
+        "frontend": "vue",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      },
+      "slots": {
+        "wb-dev_-4": "设计文档   →   前端实现        →   后端实现         →   联调与交付",
+        "wb-dev_-5": "（用户确认）    （前端实现角色）      （后端实现角色）       （协作联调角色）",
+        "wb-unde-0": "- 涉及前端时，已查看相关页面、组件、路由、状态管理、样式资源和现有交互模式"
+      },
+      "root": {
+        "subrule-index": [
+          "| 文件 | 适用范围 | 何时阅读 |",
+          "| --- | --- | --- |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "{{slot:wb-subr-be}}",
+          {
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+            "features": [
+              "doc"
+            ]
+          },
+          {
+            "line": "| `infra-AGENTS.md` | Docker、端口、环境变量、构建打包链路 | 涉及部署、容器化、环境变量或交付链路时 |",
+            "features": [
+              "infra"
+            ]
+          }
+        ],
+        "contract-error-line": "阶段 1 输出的前端契约、schema、DTO 或字段说明在阶段 2 发现缺口时，应先回到契约变更流程，修改 schema / DTO 后同步前端、服务、数据访问映射、测试和相关文档，再继续实现；不得绕过契约直接补临时字段"
+      },
+      "files": [
+        {
+          "source": "arch/vueLinkdotNet/frontend-AGENTS.md",
+          "output": "frontend-AGENTS.md"
+        }
+      ],
+      "designSystemSource": "arch/vueLinkdotNet/design-system-single-container.yaml"
+    },
+    {
+      "id": "web-frontend-vue-none",
+      "kind": "frontend",
+      "label": "Vue 3 前端（.NET 分离·非容器化）",
+      "desc": "Web 前后端分离 Vue 3 的界面组件（vueLinkdotNet，非容器化部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "shell": "none",
+        "frontend": "vue",
+        "ai-capability": "no",
+        "deploy-topology": "none"
+      },
+      "slots": {
+        "wb-dev_-4": "设计文档   →   前端实现        →   后端实现         →   联调与交付",
+        "wb-dev_-5": "（用户确认）    （前端实现角色）      （后端实现角色）       （协作联调角色）",
+        "wb-unde-0": "- 涉及前端时，已查看相关页面、组件、路由、状态管理、样式资源和现有交互模式"
+      },
+      "root": {
+        "subrule-index": [
+          "| 文件 | 适用范围 | 何时阅读 |",
+          "| --- | --- | --- |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "{{slot:wb-subr-be}}",
+          {
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+            "features": [
+              "doc"
+            ]
+          },
+          {
+            "line": "| `infra-AGENTS.md` | Docker、端口、环境变量、构建打包链路 | 涉及部署、容器化、环境变量或交付链路时 |",
+            "features": [
+              "infra"
+            ]
+          }
+        ],
+        "contract-error-line": "阶段 1 输出的前端契约、schema、DTO 或字段说明在阶段 2 发现缺口时，应先回到契约变更流程，修改 schema / DTO 后同步前端、服务、数据访问映射、测试和相关文档，再继续实现；不得绕过契约直接补临时字段"
+      },
+      "files": [
+        {
+          "source": "arch/vueLinkdotNet/frontend-AGENTS.md",
+          "output": "frontend-AGENTS.md"
+        }
+      ],
+      "designSystemSource": "arch/vueLinkdotNet/design-system-none.yaml"
+    },
+    {
       "id": "web-backend-react",
       "kind": "backend",
       "label": ".NET 后端（React 分离变体）",
@@ -1771,7 +2000,8 @@
         "shell": "none",
         "frontend": "react",
         "arch-style": "layered",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
       },
       "slots": {
         "wb-unde-1": "- 涉及后端时，已查看相关 Controller、Service、Repository、DTO / 类型定义、调用方和现有测试",
@@ -1800,6 +2030,86 @@
       ]
     },
     {
+      "id": "web-backend-react-single-container",
+      "kind": "backend",
+      "label": ".NET 后端（React 分离变体·合并单容器）",
+      "desc": "Web 前后端分离 .NET 后端组件（reactLinkdotNet，合并单容器部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "shell": "none",
+        "frontend": "react",
+        "arch-style": "layered",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      },
+      "slots": {
+        "wb-unde-1": "- 涉及后端时，已查看相关 Controller、Service、Repository、DTO / 类型定义、调用方和现有测试",
+        "wb-sc-search_n": "页面、组件、Controller、Service、Repository、DTO / 类型定义和测试实现",
+        "wb-subr-be": "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、服务、Repository 或桥接逻辑时 |"
+      },
+      "files": [
+        {
+          "source": "arch/reactLinkdotNet/backend-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/reactLinkdotNet/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "shared/skeletons/web-dotnet/infra-head-single-container.md",
+            "arch/reactLinkdotNet/infra-ports-single-container.md",
+            "shared/skeletons/web-dotnet/infra-tail-single-container.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-backend-react-none",
+      "kind": "backend",
+      "label": ".NET 后端（React 分离变体·非容器化）",
+      "desc": "Web 前后端分离 .NET 后端组件（reactLinkdotNet，非容器化部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "shell": "none",
+        "frontend": "react",
+        "arch-style": "layered",
+        "ai-capability": "no",
+        "deploy-topology": "none"
+      },
+      "slots": {
+        "wb-unde-1": "- 涉及后端时，已查看相关 Controller、Service、Repository、DTO / 类型定义、调用方和现有测试",
+        "wb-sc-search_n": "页面、组件、Controller、Service、Repository、DTO / 类型定义和测试实现",
+        "wb-subr-be": "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、服务、Repository 或桥接逻辑时 |"
+      },
+      "files": [
+        {
+          "source": "arch/reactLinkdotNet/backend-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/reactLinkdotNet/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "shared/skeletons/web-dotnet/infra-head-none.md",
+            "arch/reactLinkdotNet/infra-ports-none.md",
+            "shared/skeletons/web-dotnet/infra-tail-none.md"
+          ]
+        }
+      ]
+    },
+    {
       "id": "web-backend-vue",
       "kind": "backend",
       "label": ".NET 后端（Vue 分离变体）",
@@ -1810,7 +2120,8 @@
         "shell": "none",
         "frontend": "vue",
         "arch-style": "layered",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
       },
       "slots": {
         "wb-unde-1": "- 涉及后端时，已查看相关 Controller、Service、Repository、DTO、调用方和现有测试",
@@ -1839,6 +2150,86 @@
       ]
     },
     {
+      "id": "web-backend-vue-single-container",
+      "kind": "backend",
+      "label": ".NET 后端（Vue 分离变体·合并单容器）",
+      "desc": "Web 前后端分离 .NET 后端组件（vueLinkdotNet，合并单容器部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "shell": "none",
+        "frontend": "vue",
+        "arch-style": "layered",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      },
+      "slots": {
+        "wb-unde-1": "- 涉及后端时，已查看相关 Controller、Service、Repository、DTO、调用方和现有测试",
+        "wb-sc-search_n": "页面、组件、Controller、Service、DTO 和测试实现",
+        "wb-subr-be": "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、服务、Repository 或桥接逻辑时 |"
+      },
+      "files": [
+        {
+          "source": "arch/vueLinkdotNet/backend-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/reactLinkdotNet/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "shared/skeletons/web-dotnet/infra-head-single-container.md",
+            "arch/vueLinkdotNet/infra-ports-single-container.md",
+            "shared/skeletons/web-dotnet/infra-tail-single-container.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-backend-vue-none",
+      "kind": "backend",
+      "label": ".NET 后端（Vue 分离变体·非容器化）",
+      "desc": "Web 前后端分离 .NET 后端组件（vueLinkdotNet，非容器化部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "shell": "none",
+        "frontend": "vue",
+        "arch-style": "layered",
+        "ai-capability": "no",
+        "deploy-topology": "none"
+      },
+      "slots": {
+        "wb-unde-1": "- 涉及后端时，已查看相关 Controller、Service、Repository、DTO、调用方和现有测试",
+        "wb-sc-search_n": "页面、组件、Controller、Service、DTO 和测试实现",
+        "wb-subr-be": "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、服务、Repository 或桥接逻辑时 |"
+      },
+      "files": [
+        {
+          "source": "arch/vueLinkdotNet/backend-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/reactLinkdotNet/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "shared/skeletons/web-dotnet/infra-head-none.md",
+            "arch/vueLinkdotNet/infra-ports-none.md",
+            "shared/skeletons/web-dotnet/infra-tail-none.md"
+          ]
+        }
+      ]
+    },
+    {
       "id": "web-backend-react-single",
       "kind": "backend",
       "label": ".NET 单项目后端（React 分离变体）",
@@ -1849,7 +2240,8 @@
         "shell": "none",
         "frontend": "react",
         "arch-style": "single",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
       },
       "slots": {
         "wb-unde-1": "- 涉及后端时，已查看相关 Controller、Service、Repository、DTO / 类型定义、调用方和现有测试",
@@ -1879,6 +2271,88 @@
       ]
     },
     {
+      "id": "web-backend-react-single-single-container",
+      "kind": "backend",
+      "label": ".NET 单项目后端（React 分离变体·合并单容器）",
+      "desc": "Web 前后端分离 + .NET 单项目整洁架构的后端组件（reactLinkdotNetSingle，合并单容器部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "shell": "none",
+        "frontend": "react",
+        "arch-style": "single",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      },
+      "slots": {
+        "wb-unde-1": "- 涉及后端时，已查看相关 Controller、Service、Repository、DTO / 类型定义、调用方和现有测试",
+        "wb-sc-search_n": "页面、组件、Controller、Service、Repository、DTO / 类型定义和测试实现",
+        "wb-subr-be": "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、服务、Repository 或桥接逻辑时 |"
+      },
+      "family": "web-fullstack",
+      "files": [
+        {
+          "source": "shared/skeletons/web-dotnet/backend-single-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/reactLinkdotNet/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "shared/skeletons/web-dotnet/infra-head-single-container.md",
+            "arch/reactLinkdotNet/infra-ports-single-container.md",
+            "shared/skeletons/web-dotnet/infra-tail-single-container.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-backend-react-single-none",
+      "kind": "backend",
+      "label": ".NET 单项目后端（React 分离变体·非容器化）",
+      "desc": "Web 前后端分离 + .NET 单项目整洁架构的后端组件（reactLinkdotNetSingle，非容器化部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "shell": "none",
+        "frontend": "react",
+        "arch-style": "single",
+        "ai-capability": "no",
+        "deploy-topology": "none"
+      },
+      "slots": {
+        "wb-unde-1": "- 涉及后端时，已查看相关 Controller、Service、Repository、DTO / 类型定义、调用方和现有测试",
+        "wb-sc-search_n": "页面、组件、Controller、Service、Repository、DTO / 类型定义和测试实现",
+        "wb-subr-be": "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、服务、Repository 或桥接逻辑时 |"
+      },
+      "family": "web-fullstack",
+      "files": [
+        {
+          "source": "shared/skeletons/web-dotnet/backend-single-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/reactLinkdotNet/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "shared/skeletons/web-dotnet/infra-head-none.md",
+            "arch/reactLinkdotNet/infra-ports-none.md",
+            "shared/skeletons/web-dotnet/infra-tail-none.md"
+          ]
+        }
+      ]
+    },
+    {
       "id": "web-backend-vue-single",
       "kind": "backend",
       "label": ".NET 单项目后端（Vue 分离变体）",
@@ -1889,7 +2363,8 @@
         "shell": "none",
         "frontend": "vue",
         "arch-style": "single",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
       },
       "slots": {
         "wb-unde-1": "- 涉及后端时，已查看相关 Controller、Service、Repository、DTO、调用方和现有测试",
@@ -1914,6 +2389,88 @@
             "shared/skeletons/web-dotnet/infra-head.md",
             "arch/vueLinkdotNet/infra-ports.md",
             "shared/skeletons/web-dotnet/infra-tail.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-backend-vue-single-single-container",
+      "kind": "backend",
+      "label": ".NET 单项目后端（Vue 分离变体·合并单容器）",
+      "desc": "Web 前后端分离 + .NET 单项目整洁架构的后端组件（vueLinkdotNetSingle，合并单容器部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "shell": "none",
+        "frontend": "vue",
+        "arch-style": "single",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      },
+      "slots": {
+        "wb-unde-1": "- 涉及后端时，已查看相关 Controller、Service、Repository、DTO、调用方和现有测试",
+        "wb-sc-search_n": "页面、组件、Controller、Service、DTO 和测试实现",
+        "wb-subr-be": "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、服务、Repository 或桥接逻辑时 |"
+      },
+      "family": "web-fullstack",
+      "files": [
+        {
+          "source": "shared/skeletons/web-dotnet/backend-single-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/reactLinkdotNet/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "shared/skeletons/web-dotnet/infra-head-single-container.md",
+            "arch/vueLinkdotNet/infra-ports-single-container.md",
+            "shared/skeletons/web-dotnet/infra-tail-single-container.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-backend-vue-single-none",
+      "kind": "backend",
+      "label": ".NET 单项目后端（Vue 分离变体·非容器化）",
+      "desc": "Web 前后端分离 + .NET 单项目整洁架构的后端组件（vueLinkdotNetSingle，非容器化部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "shell": "none",
+        "frontend": "vue",
+        "arch-style": "single",
+        "ai-capability": "no",
+        "deploy-topology": "none"
+      },
+      "slots": {
+        "wb-unde-1": "- 涉及后端时，已查看相关 Controller、Service、Repository、DTO、调用方和现有测试",
+        "wb-sc-search_n": "页面、组件、Controller、Service、DTO 和测试实现",
+        "wb-subr-be": "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、服务、Repository 或桥接逻辑时 |"
+      },
+      "family": "web-fullstack",
+      "files": [
+        {
+          "source": "shared/skeletons/web-dotnet/backend-single-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/reactLinkdotNet/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "shared/skeletons/web-dotnet/infra-head-none.md",
+            "arch/vueLinkdotNet/infra-ports-none.md",
+            "shared/skeletons/web-dotnet/infra-tail-none.md"
           ]
         }
       ]
@@ -1983,7 +2540,8 @@
         "backend": "python",
         "shell": "none",
         "frontend": "react",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
       },
       "slots": {
         "wb-dev_-4": "设计文档   →   界面与功能实现   →   业务与数据实现   →   联调与交付",
@@ -2030,6 +2588,120 @@
       "designSystemSource": "arch/reactLinkdotNet/design-system.yaml"
     },
     {
+      "id": "web-frontend-python-react-single-container",
+      "kind": "frontend",
+      "label": "React 前端（FastAPI 分离·合并单容器）",
+      "desc": "Web 前后端分离 Python 的界面组件（reactLinkPython，合并单容器部署）",
+      "when": {
+        "form": "web",
+        "backend": "python",
+        "shell": "none",
+        "frontend": "react",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      },
+      "slots": {
+        "wb-dev_-4": "设计文档   →   界面与功能实现   →   业务与数据实现   →   联调与交付",
+        "wb-dev_-5": "（用户确认）    （界面实现角色）      （业务实现角色）       （协作联调角色）",
+        "wb-unde-0": "- 涉及前端时，已查看相关页面、组件、路由、状态管理、样式资源、设计 token 和现有交互模式"
+      },
+      "root": {
+        "subrule-index": [
+          "| 文件 | 适用范围 | 何时阅读 |",
+          "| --- | --- | --- |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "{{slot:wb-subr-be}}",
+          {
+            "when": [
+              {
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "features": [
+                  "doc",
+                  "design-system"
+                ]
+              },
+              {
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+                "features": [
+                  "doc"
+                ]
+              }
+            ]
+          },
+          {
+            "line": "| `infra-AGENTS.md` | Docker、端口、环境变量、构建打包链路 | 涉及部署、容器化、环境变量或交付链路时 |",
+            "features": [
+              "infra"
+            ]
+          }
+        ]
+      },
+      "files": [
+        {
+          "source": "arch/reactLinkdotNet/frontend-AGENTS.md",
+          "output": "frontend-AGENTS.md"
+        }
+      ],
+      "designSystemSource": "arch/reactLinkdotNet/design-system-single-container.yaml"
+    },
+    {
+      "id": "web-frontend-python-react-none",
+      "kind": "frontend",
+      "label": "React 前端（FastAPI 分离·非容器化）",
+      "desc": "Web 前后端分离 Python 的界面组件（reactLinkPython，非容器化部署）",
+      "when": {
+        "form": "web",
+        "backend": "python",
+        "shell": "none",
+        "frontend": "react",
+        "ai-capability": "no",
+        "deploy-topology": "none"
+      },
+      "slots": {
+        "wb-dev_-4": "设计文档   →   界面与功能实现   →   业务与数据实现   →   联调与交付",
+        "wb-dev_-5": "（用户确认）    （界面实现角色）      （业务实现角色）       （协作联调角色）",
+        "wb-unde-0": "- 涉及前端时，已查看相关页面、组件、路由、状态管理、样式资源、设计 token 和现有交互模式"
+      },
+      "root": {
+        "subrule-index": [
+          "| 文件 | 适用范围 | 何时阅读 |",
+          "| --- | --- | --- |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "{{slot:wb-subr-be}}",
+          {
+            "when": [
+              {
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "features": [
+                  "doc",
+                  "design-system"
+                ]
+              },
+              {
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+                "features": [
+                  "doc"
+                ]
+              }
+            ]
+          },
+          {
+            "line": "| `infra-AGENTS.md` | Docker、端口、环境变量、构建打包链路 | 涉及部署、容器化、环境变量或交付链路时 |",
+            "features": [
+              "infra"
+            ]
+          }
+        ]
+      },
+      "files": [
+        {
+          "source": "arch/reactLinkdotNet/frontend-AGENTS.md",
+          "output": "frontend-AGENTS.md"
+        }
+      ],
+      "designSystemSource": "arch/reactLinkdotNet/design-system-none.yaml"
+    },
+    {
       "id": "web-frontend-python-vue",
       "kind": "frontend",
       "label": "Vue 3 前端（FastAPI 分离）",
@@ -2039,7 +2711,8 @@
         "backend": "python",
         "shell": "none",
         "frontend": "vue",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
       },
       "slots": {
         "wb-dev_-4": "设计文档   →   前端实现        →   后端实现         →   联调与交付",
@@ -2076,6 +2749,100 @@
       "designSystemSource": "arch/vueLinkdotNet/design-system.yaml"
     },
     {
+      "id": "web-frontend-python-vue-single-container",
+      "kind": "frontend",
+      "label": "Vue 3 前端（FastAPI 分离·合并单容器）",
+      "desc": "Web 前后端分离 Python 的界面组件（vueLinkPython，合并单容器部署）",
+      "when": {
+        "form": "web",
+        "backend": "python",
+        "shell": "none",
+        "frontend": "vue",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      },
+      "slots": {
+        "wb-dev_-4": "设计文档   →   前端实现        →   后端实现         →   联调与交付",
+        "wb-dev_-5": "（用户确认）    （前端实现角色）      （后端实现角色）       （协作联调角色）",
+        "wb-unde-0": "- 涉及前端时，已查看相关页面、组件、路由、状态管理、样式资源和现有交互模式"
+      },
+      "root": {
+        "subrule-index": [
+          "| 文件 | 适用范围 | 何时阅读 |",
+          "| --- | --- | --- |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "{{slot:wb-subr-be}}",
+          {
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+            "features": [
+              "doc"
+            ]
+          },
+          {
+            "line": "| `infra-AGENTS.md` | Docker、端口、环境变量、构建打包链路 | 涉及部署、容器化、环境变量或交付链路时 |",
+            "features": [
+              "infra"
+            ]
+          }
+        ],
+        "contract-error-line": "阶段 1 输出的前端契约、schema、DTO 或字段说明在阶段 2 发现缺口时，应先回到契约变更流程，修改 schema / DTO 后同步前端、服务、数据访问映射、测试和相关文档，再继续实现；不得绕过契约直接补临时字段"
+      },
+      "files": [
+        {
+          "source": "arch/vueLinkdotNet/frontend-AGENTS.md",
+          "output": "frontend-AGENTS.md"
+        }
+      ],
+      "designSystemSource": "arch/vueLinkdotNet/design-system-single-container.yaml"
+    },
+    {
+      "id": "web-frontend-python-vue-none",
+      "kind": "frontend",
+      "label": "Vue 3 前端（FastAPI 分离·非容器化）",
+      "desc": "Web 前后端分离 Python 的界面组件（vueLinkPython，非容器化部署）",
+      "when": {
+        "form": "web",
+        "backend": "python",
+        "shell": "none",
+        "frontend": "vue",
+        "ai-capability": "no",
+        "deploy-topology": "none"
+      },
+      "slots": {
+        "wb-dev_-4": "设计文档   →   前端实现        →   后端实现         →   联调与交付",
+        "wb-dev_-5": "（用户确认）    （前端实现角色）      （后端实现角色）       （协作联调角色）",
+        "wb-unde-0": "- 涉及前端时，已查看相关页面、组件、路由、状态管理、样式资源和现有交互模式"
+      },
+      "root": {
+        "subrule-index": [
+          "| 文件 | 适用范围 | 何时阅读 |",
+          "| --- | --- | --- |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "{{slot:wb-subr-be}}",
+          {
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+            "features": [
+              "doc"
+            ]
+          },
+          {
+            "line": "| `infra-AGENTS.md` | Docker、端口、环境变量、构建打包链路 | 涉及部署、容器化、环境变量或交付链路时 |",
+            "features": [
+              "infra"
+            ]
+          }
+        ],
+        "contract-error-line": "阶段 1 输出的前端契约、schema、DTO 或字段说明在阶段 2 发现缺口时，应先回到契约变更流程，修改 schema / DTO 后同步前端、服务、数据访问映射、测试和相关文档，再继续实现；不得绕过契约直接补临时字段"
+      },
+      "files": [
+        {
+          "source": "arch/vueLinkdotNet/frontend-AGENTS.md",
+          "output": "frontend-AGENTS.md"
+        }
+      ],
+      "designSystemSource": "arch/vueLinkdotNet/design-system-none.yaml"
+    },
+    {
       "id": "web-backend-python-react",
       "kind": "backend",
       "label": "FastAPI 后端（React 分离变体）",
@@ -2085,7 +2852,8 @@
         "backend": "python",
         "shell": "none",
         "frontend": "react",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
       },
       "family": "web-fullstack",
       "slots": {
@@ -2117,6 +2885,90 @@
       ]
     },
     {
+      "id": "web-backend-python-react-single-container",
+      "kind": "backend",
+      "label": "FastAPI 后端（React 分离变体·合并单容器）",
+      "desc": "Web 前后端分离 Python 后端组件（reactLinkPython，合并单容器部署）",
+      "when": {
+        "form": "web",
+        "backend": "python",
+        "shell": "none",
+        "frontend": "react",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      },
+      "family": "web-fullstack",
+      "slots": {
+        "wb-unde-1": "- 涉及后端时，已查看相关 API 路由、服务、Pydantic schema、SQLAlchemy 模型、调用方和现有测试",
+        "wb-sc-search_n": "页面、组件、API 路由、Pydantic schema、SQLAlchemy 模型和测试实现",
+        "wb-subr-be": "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、路由、Pydantic schema 或数据模型时 |",
+        "py-stage-title": "阶段 2 — 后端实现",
+        "py-stage-entry": "前端页面已完成，接口需求已明确"
+      },
+      "files": [
+        {
+          "source": "arch/python/backend-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/python/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "shared/skeletons/web-dotnet/infra-head-single-container.md",
+            "arch/reactLinkPython/infra-ports-single-container.md",
+            "shared/skeletons/web-dotnet/infra-tail-single-container.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-backend-python-react-none",
+      "kind": "backend",
+      "label": "FastAPI 后端（React 分离变体·非容器化）",
+      "desc": "Web 前后端分离 Python 后端组件（reactLinkPython，非容器化部署）",
+      "when": {
+        "form": "web",
+        "backend": "python",
+        "shell": "none",
+        "frontend": "react",
+        "ai-capability": "no",
+        "deploy-topology": "none"
+      },
+      "family": "web-fullstack",
+      "slots": {
+        "wb-unde-1": "- 涉及后端时，已查看相关 API 路由、服务、Pydantic schema、SQLAlchemy 模型、调用方和现有测试",
+        "wb-sc-search_n": "页面、组件、API 路由、Pydantic schema、SQLAlchemy 模型和测试实现",
+        "wb-subr-be": "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、路由、Pydantic schema 或数据模型时 |",
+        "py-stage-title": "阶段 2 — 后端实现",
+        "py-stage-entry": "前端页面已完成，接口需求已明确"
+      },
+      "files": [
+        {
+          "source": "arch/python/backend-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/python/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "shared/skeletons/web-dotnet/infra-head-none.md",
+            "arch/reactLinkPython/infra-ports-none.md",
+            "shared/skeletons/web-dotnet/infra-tail-none.md"
+          ]
+        }
+      ]
+    },
+    {
       "id": "web-backend-python-vue",
       "kind": "backend",
       "label": "FastAPI 后端（Vue 分离变体）",
@@ -2126,7 +2978,8 @@
         "backend": "python",
         "shell": "none",
         "frontend": "vue",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
       },
       "family": "web-fullstack",
       "slots": {
@@ -2153,6 +3006,90 @@
             "shared/skeletons/web-dotnet/infra-head.md",
             "arch/vueLinkPython/infra-ports.md",
             "shared/skeletons/web-dotnet/infra-tail.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-backend-python-vue-single-container",
+      "kind": "backend",
+      "label": "FastAPI 后端（Vue 分离变体·合并单容器）",
+      "desc": "Web 前后端分离 Python 后端组件（vueLinkPython，合并单容器部署）",
+      "when": {
+        "form": "web",
+        "backend": "python",
+        "shell": "none",
+        "frontend": "vue",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      },
+      "family": "web-fullstack",
+      "slots": {
+        "wb-unde-1": "- 涉及后端时，已查看相关 API 路由、服务、Pydantic schema、SQLAlchemy 模型、调用方和现有测试",
+        "wb-sc-search_n": "页面、组件、API 路由、Pydantic schema、SQLAlchemy 模型和测试实现",
+        "wb-subr-be": "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、路由、Pydantic schema 或数据模型时 |",
+        "py-stage-title": "阶段 2 — 后端实现",
+        "py-stage-entry": "前端页面已完成，接口需求已明确"
+      },
+      "files": [
+        {
+          "source": "arch/python/backend-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/python/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "shared/skeletons/web-dotnet/infra-head-single-container.md",
+            "arch/vueLinkPython/infra-ports-single-container.md",
+            "shared/skeletons/web-dotnet/infra-tail-single-container.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-backend-python-vue-none",
+      "kind": "backend",
+      "label": "FastAPI 后端（Vue 分离变体·非容器化）",
+      "desc": "Web 前后端分离 Python 后端组件（vueLinkPython，非容器化部署）",
+      "when": {
+        "form": "web",
+        "backend": "python",
+        "shell": "none",
+        "frontend": "vue",
+        "ai-capability": "no",
+        "deploy-topology": "none"
+      },
+      "family": "web-fullstack",
+      "slots": {
+        "wb-unde-1": "- 涉及后端时，已查看相关 API 路由、服务、Pydantic schema、SQLAlchemy 模型、调用方和现有测试",
+        "wb-sc-search_n": "页面、组件、API 路由、Pydantic schema、SQLAlchemy 模型和测试实现",
+        "wb-subr-be": "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、路由、Pydantic schema 或数据模型时 |",
+        "py-stage-title": "阶段 2 — 后端实现",
+        "py-stage-entry": "前端页面已完成，接口需求已明确"
+      },
+      "files": [
+        {
+          "source": "arch/python/backend-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/python/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "shared/skeletons/web-dotnet/infra-head-none.md",
+            "arch/vueLinkPython/infra-ports-none.md",
+            "shared/skeletons/web-dotnet/infra-tail-none.md"
           ]
         }
       ]
@@ -3156,7 +4093,8 @@
         "shell": "none",
         "arch-style": "single",
         "blazor-flavor": "none",
-        "ai-capability": "yes"
+        "ai-capability": "yes",
+        "deploy-topology": "multi-container"
       },
       "root": {
         "extra-sections": [
@@ -3173,6 +4111,64 @@
       "designSystemSource": "arch/reactLinkdotNet-ai/design-system.yaml"
     },
     {
+      "id": "web-frontend-react-ai-single-container",
+      "kind": "frontend",
+      "label": "React + Tailwind/shadcn AI 前端（合并单容器）",
+      "desc": "React + .NET + AI 组合的专用前端规则与设计系统（合并单容器部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "yes",
+        "deploy-topology": "single-container"
+      },
+      "root": {
+        "extra-sections": [
+          "## 技术栈总览（速查）\n\n| 层次 | 选择 | 第一版作用 |\n| --- | --- | --- |\n| 后端框架 | .NET + ASP.NET Core | 暴露 Agent 与业务接口 |\n| 后端架构 | 单项目整洁架构（1 个 .csproj，文件夹按依赖方向分层） | 少仪式、快试错，可演进为多工程 |\n| 模型调用 | `Microsoft.Extensions.AI`（`IChatClient`）+ `Microsoft.Extensions.AI.OpenAI`（OpenAI 兼容） | 统一模型调用，便于替换 / mock |\n| Agent | Microsoft Agent Framework（包 `Microsoft.Agents.AI.*`，`AIAgent` / `ChatClientAgent`） | 组织工具、Skills、运行时（核心） |\n| ORM | EF Core | 数据访问 |\n| 数据库 | SQLite 默认，PostgreSQL 可选 | 零依赖起步，按需升级 |\n| 缓存 | 无（Redis 可选，非默认） | MVP 不强加基础设施 |\n| 前端 | React + TypeScript + Vite | 承接交互与状态展示 |\n| UI | Tailwind CSS 4 + shadcn/ui | 快速形成统一视觉与组件 |\n| 图标 / 图表 | lucide-react / recharts（图表仅实际需要时引入） | 统一基础视觉 |\n| 部署 | Docker（仓库级单 Dockerfile，前端产物并入后端镜像） | 合并单容器交付 |\n\n> 各层细节与规则见对应子规则文件；AI 相关全部以 `ai-AGENTS.md` 为准。",
+          "## AI 产品选型理念（贯穿全规则）\n\n- 选最稳的起点：第一版优先降低不确定性，不堆 K8s / 微服务 / 向量库 / 复杂权限等基础设施。\n- 核心先闭环：`IChatClient` + 最小 Agent 跑通\"输入 → 运行 → 展示 → 确认\"，向量库、记忆、多 Agent、MCP 等一律按需引入；核心 vs 可选清单见 `ai-AGENTS.md`。\n- AI Coding 友好且可演进：结构边界清晰、反馈循环短、抽象不过度；SQLite 可迁 PostgreSQL、单 Agent 可拆多 Agent、单项目可拆多工程。"
+        ]
+      },
+      "files": [
+        {
+          "source": "arch/reactLinkdotNet-ai/frontend-AGENTS.md",
+          "output": "frontend-AGENTS.md"
+        }
+      ],
+      "designSystemSource": "arch/reactLinkdotNet-ai/design-system-single-container.yaml"
+    },
+    {
+      "id": "web-frontend-react-ai-none",
+      "kind": "frontend",
+      "label": "React + Tailwind/shadcn AI 前端（非容器化）",
+      "desc": "React + .NET + AI 组合的专用前端规则与设计系统（非容器化部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "yes",
+        "deploy-topology": "none"
+      },
+      "root": {
+        "extra-sections": [
+          "## 技术栈总览（速查）\n\n| 层次 | 选择 | 第一版作用 |\n| --- | --- | --- |\n| 后端框架 | .NET + ASP.NET Core | 暴露 Agent 与业务接口 |\n| 后端架构 | 单项目整洁架构（1 个 .csproj，文件夹按依赖方向分层） | 少仪式、快试错，可演进为多工程 |\n| 模型调用 | `Microsoft.Extensions.AI`（`IChatClient`）+ `Microsoft.Extensions.AI.OpenAI`（OpenAI 兼容） | 统一模型调用，便于替换 / mock |\n| Agent | Microsoft Agent Framework（包 `Microsoft.Agents.AI.*`，`AIAgent` / `ChatClientAgent`） | 组织工具、Skills、运行时（核心） |\n| ORM | EF Core | 数据访问 |\n| 数据库 | SQLite 默认，PostgreSQL 可选 | 零依赖起步，按需升级 |\n| 缓存 | 无（Redis 可选，非默认） | MVP 不强加基础设施 |\n| 前端 | React + TypeScript + Vite | 承接交互与状态展示 |\n| UI | Tailwind CSS 4 + shadcn/ui | 快速形成统一视觉与组件 |\n| 图标 / 图表 | lucide-react / recharts（图表仅实际需要时引入） | 统一基础视觉 |\n| 部署 | dotnet publish（非容器化） | 本机 / 服务器进程交付 |\n\n> 各层细节与规则见对应子规则文件；AI 相关全部以 `ai-AGENTS.md` 为准。",
+          "## AI 产品选型理念（贯穿全规则）\n\n- 选最稳的起点：第一版优先降低不确定性，不堆 K8s / 微服务 / 向量库 / 复杂权限等基础设施。\n- 核心先闭环：`IChatClient` + 最小 Agent 跑通\"输入 → 运行 → 展示 → 确认\"，向量库、记忆、多 Agent、MCP 等一律按需引入；核心 vs 可选清单见 `ai-AGENTS.md`。\n- AI Coding 友好且可演进：结构边界清晰、反馈循环短、抽象不过度；SQLite 可迁 PostgreSQL、单 Agent 可拆多 Agent、单项目可拆多工程。"
+        ]
+      },
+      "files": [
+        {
+          "source": "arch/reactLinkdotNet-ai/frontend-AGENTS.md",
+          "output": "frontend-AGENTS.md"
+        }
+      ],
+      "designSystemSource": "arch/reactLinkdotNet-ai/design-system-none.yaml"
+    },
+    {
       "id": "web-backend-react-single-ai",
       "kind": "backend",
       "label": ".NET 单项目 AI 后端",
@@ -3184,7 +4180,8 @@
         "shell": "none",
         "arch-style": "single",
         "blazor-flavor": "none",
-        "ai-capability": "yes"
+        "ai-capability": "yes",
+        "deploy-topology": "multi-container"
       },
       "slots": {
         "wdnai-search-nouns": "页面、组件、端点、Service、Repository、Agent、工具、DTO / 类型定义和测试实现"
@@ -3200,10 +4197,91 @@
           "feature": "doc"
         },
         {
-          "source": "arch/reactLinkdotNet-ai/infra-AGENTS.md",
           "output": "infra-AGENTS.md",
           "feature": "infra",
-          "merge": "replace"
+          "sources": [
+            "arch/reactLinkdotNet-ai/infra-head.md",
+            "arch/reactLinkdotNet-ai/infra-ports.md",
+            "arch/reactLinkdotNet-ai/infra-tail.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-backend-react-single-ai-single-container",
+      "kind": "backend",
+      "label": ".NET 单项目 AI 后端（合并单容器）",
+      "desc": "React + .NET + AI 组合的单项目整洁架构后端输出（合并单容器部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "yes",
+        "deploy-topology": "single-container"
+      },
+      "slots": {
+        "wdnai-search-nouns": "页面、组件、端点、Service、Repository、Agent、工具、DTO / 类型定义和测试实现"
+      },
+      "files": [
+        {
+          "source": "arch/reactLinkdotNet-ai/backend-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/reactLinkdotNet-ai/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "arch/reactLinkdotNet-ai/infra-head.md",
+            "arch/reactLinkdotNet-ai/infra-ports-single-container.md",
+            "arch/reactLinkdotNet-ai/infra-tail-single-container.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-backend-react-single-ai-none",
+      "kind": "backend",
+      "label": ".NET 单项目 AI 后端（非容器化）",
+      "desc": "React + .NET + AI 组合的单项目整洁架构后端输出（非容器化部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "yes",
+        "deploy-topology": "none"
+      },
+      "slots": {
+        "wdnai-search-nouns": "页面、组件、端点、Service、Repository、Agent、工具、DTO / 类型定义和测试实现"
+      },
+      "files": [
+        {
+          "source": "arch/reactLinkdotNet-ai/backend-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/reactLinkdotNet-ai/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "arch/reactLinkdotNet-ai/infra-head.md",
+            "arch/reactLinkdotNet-ai/infra-ports-none.md",
+            "arch/reactLinkdotNet-ai/infra-tail-none.md"
+          ]
         }
       ]
     },
@@ -4184,6 +5262,54 @@
       "forbid": {
         "frontend": "none"
       }
+    },
+    {
+      "when": {
+        "deploy-topology": "single-container"
+      },
+      "require": {
+        "form": "web"
+      }
+    },
+    {
+      "when": {
+        "deploy-topology": "single-container"
+      },
+      "forbid": {
+        "frontend": "blazor"
+      }
+    },
+    {
+      "when": {
+        "deploy-topology": "single-container"
+      },
+      "forbid": {
+        "backend": "node"
+      }
+    },
+    {
+      "when": {
+        "deploy-topology": "none"
+      },
+      "require": {
+        "form": "web"
+      }
+    },
+    {
+      "when": {
+        "deploy-topology": "none"
+      },
+      "forbid": {
+        "frontend": "blazor"
+      }
+    },
+    {
+      "when": {
+        "deploy-topology": "none"
+      },
+      "forbid": {
+        "backend": "node"
+      }
     }
   ],
   "compatibilityCases": [
@@ -4259,7 +5385,40 @@
         "shell": "none",
         "arch-style": "layered",
         "blazor-flavor": "none",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
+      }
+    },
+    {
+      "profile": "reactLinkdotNet-single-container",
+      "label": "React + .NET 合并单容器",
+      "desc": "React SPA 构建产物并入 ASP.NET Core 镜像，仓库级单 Dockerfile 同进程伺服",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "layered",
+        "blazor-flavor": "none",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      }
+    },
+    {
+      "profile": "reactLinkdotNet-none",
+      "label": "React + .NET 非容器化",
+      "desc": "不生成 Docker 部署文件，按 dotnet publish 口径交付",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "layered",
+        "blazor-flavor": "none",
+        "ai-capability": "no",
+        "deploy-topology": "none"
       }
     },
     {
@@ -4274,7 +5433,40 @@
         "shell": "none",
         "arch-style": "layered",
         "blazor-flavor": "none",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
+      }
+    },
+    {
+      "profile": "vueLinkdotNet-single-container",
+      "label": "Vue + .NET 合并单容器",
+      "desc": "Vue 3 SPA 构建产物并入 ASP.NET Core 镜像，仓库级单 Dockerfile 同进程伺服",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "vue",
+        "shell": "none",
+        "arch-style": "layered",
+        "blazor-flavor": "none",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      }
+    },
+    {
+      "profile": "vueLinkdotNet-none",
+      "label": "Vue + .NET 非容器化",
+      "desc": "不生成 Docker 部署文件，按 dotnet publish 口径交付",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "vue",
+        "shell": "none",
+        "arch-style": "layered",
+        "blazor-flavor": "none",
+        "ai-capability": "no",
+        "deploy-topology": "none"
       }
     },
     {
@@ -4289,7 +5481,40 @@
         "shell": "none",
         "arch-style": "single",
         "blazor-flavor": "none",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
+      }
+    },
+    {
+      "profile": "reactLinkdotNetSingle-single-container",
+      "label": "React + .NET 合并单容器（单项目后端）",
+      "desc": "React SPA 构建产物并入单项目 ASP.NET Core 镜像，仓库级单 Dockerfile 同进程伺服",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      }
+    },
+    {
+      "profile": "reactLinkdotNetSingle-none",
+      "label": "React + .NET 非容器化（单项目后端）",
+      "desc": "单项目后端不生成 Docker 部署文件，按 dotnet publish 口径交付",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "no",
+        "deploy-topology": "none"
       }
     },
     {
@@ -4304,7 +5529,40 @@
         "shell": "none",
         "arch-style": "single",
         "blazor-flavor": "none",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
+      }
+    },
+    {
+      "profile": "vueLinkdotNetSingle-single-container",
+      "label": "Vue + .NET 合并单容器（单项目后端）",
+      "desc": "Vue 3 SPA 构建产物并入单项目 ASP.NET Core 镜像，仓库级单 Dockerfile 同进程伺服",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "vue",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      }
+    },
+    {
+      "profile": "vueLinkdotNetSingle-none",
+      "label": "Vue + .NET 非容器化（单项目后端）",
+      "desc": "单项目后端不生成 Docker 部署文件，按 dotnet publish 口径交付",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "vue",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "no",
+        "deploy-topology": "none"
       }
     },
     {
@@ -4319,7 +5577,40 @@
         "shell": "none",
         "arch-style": "single",
         "blazor-flavor": "none",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
+      }
+    },
+    {
+      "profile": "reactLinkPython-single-container",
+      "label": "React + Python 合并单容器",
+      "desc": "React SPA 构建产物并入 FastAPI 镜像，仓库级单 Dockerfile 同进程伺服",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "python",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      }
+    },
+    {
+      "profile": "reactLinkPython-none",
+      "label": "React + Python 非容器化",
+      "desc": "不生成 Docker 部署文件，按本机进程口径交付",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "python",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "no",
+        "deploy-topology": "none"
       }
     },
     {
@@ -4334,7 +5625,40 @@
         "shell": "none",
         "arch-style": "single",
         "blazor-flavor": "none",
-        "ai-capability": "no"
+        "ai-capability": "no",
+        "deploy-topology": "multi-container"
+      }
+    },
+    {
+      "profile": "vueLinkPython-single-container",
+      "label": "Vue + Python 合并单容器",
+      "desc": "Vue 3 SPA 构建产物并入 FastAPI 镜像，仓库级单 Dockerfile 同进程伺服",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "python",
+        "frontend": "vue",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "no",
+        "deploy-topology": "single-container"
+      }
+    },
+    {
+      "profile": "vueLinkPython-none",
+      "label": "Vue + Python 非容器化",
+      "desc": "不生成 Docker 部署文件，按本机进程口径交付",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "python",
+        "frontend": "vue",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "no",
+        "deploy-topology": "none"
       }
     },
     {
@@ -4349,7 +5673,40 @@
         "shell": "none",
         "arch-style": "single",
         "blazor-flavor": "none",
-        "ai-capability": "yes"
+        "ai-capability": "yes",
+        "deploy-topology": "multi-container"
+      }
+    },
+    {
+      "profile": "reactLinkdotNet-ai-single-container",
+      "label": "React + .NET + AI 合并单容器",
+      "desc": "AI 全栈组合前端产物并入后端镜像，仓库级单 Dockerfile 同进程伺服",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "yes",
+        "deploy-topology": "single-container"
+      }
+    },
+    {
+      "profile": "reactLinkdotNet-ai-none",
+      "label": "React + .NET + AI 非容器化",
+      "desc": "AI 全栈组合不生成 Docker 部署文件，按 dotnet publish 口径交付",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "yes",
+        "deploy-topology": "none"
       }
     },
     {

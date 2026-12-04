@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>部署拓扑对比：分容器 vs 合并单容器</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; background: #0f1117; color: #d7dae0; padding: 32px; line-height: 1.6; }
+  h1 { font-size: 22px; margin-bottom: 6px; color: #fff; }
+  .sub { color: #8b93a1; font-size: 13px; margin-bottom: 28px; }
+  .cols { display: flex; gap: 20px; align-items: stretch; }
+  .col { flex: 1; background: #161a23; border: 1px solid #262c3a; border-radius: 10px; padding: 18px; }
+  .col h2 { font-size: 16px; margin-bottom: 4px; }
+  .col .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; display: inline-block; margin-bottom: 12px; }
+  .cur .tag { background: #1d2a1d; color: #7ec87e; border: 1px solid #2f4a2f; }
+  .new .tag { background: #2a231d; color: #e0a878; border: 1px solid #4a3a2f; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 12px; background: #0c0e14; border: 1px solid #232936; border-radius: 8px; padding: 12px; overflow-x: auto; margin: 10px 0; color: #b6bdc9; }
+  .k { color: #7ec87e; } .c { color: #5b6472; } .h { color: #e0a878; } .r { color: #e07a7a; } .b { color: #7ab8e0; }
+  .step { display: flex; gap: 10px; margin: 10px 0; align-items: flex-start; }
+  .step .n { min-width: 22px; height: 22px; border-radius: 50%; background: #2a3145; color: #9fb0d0; font-size: 12px; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .step .t { font-size: 13px; }
+  .arrow { text-align: center; color: #4a5265; font-size: 18px; margin: 2px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 24px 0 8px; font-size: 13px; }
+  th, td { border: 1px solid #262c3a; padding: 8px 12px; text-align: left; vertical-align: top; }
+  th { background: #1a1f2b; color: #aeb7c6; font-weight: 600; }
+  td.dim { color: #8b93a1; width: 20%; }
+  .same { color: #7ec87e; } .diff { color: #e0a878; font-weight: 600; }
+  .note { background: #161a23; border: 1px solid #262c3a; border-left: 3px solid #7ab8e0; border-radius: 8px; padding: 12px 16px; font-size: 13px; margin-top: 20px; }
+  .note b { color: #7ab8e0; }
+  .legend { font-size: 12px; color: #8b93a1; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<h1>部署拓扑对比：分容器（现状）vs 合并单容器（备选）</h1>
+<div class="sub">web 骨架组合（react/vue × dotnet/python）· 源码目录两种模式完全一致，差异全部在构建接线与部署文件归属</div>
+
+<div class="cols">
+  <div class="col cur">
+    <h2>分容器部署（现状默认）</h2>
+    <span class="tag">infra-AGENTS.md 现行口径</span>
+    <div class="step"><div class="n">1</div><div class="t"><b>frontend/Dockerfile</b>：node 阶段构建 → nginx 镜像伺服 dist，自带 nginx.conf SPA fallback</div></div>
+    <div class="step"><div class="n">2</div><div class="t"><b>backend/Dockerfile</b>：dotnet publish → aspnet 运行时，只回 API</div></div>
+    <div class="step"><div class="n">3</div><div class="t"><b>docker-compose.yml</b>：frontend + backend + db 三个服务</div></div>
+    <pre>frontend/
+├── src/ ...
+├── <span class="k">Dockerfile</span>          <span class="c"># node build → nginx</span>
+└── <span class="k">nginx.conf</span>          <span class="c"># SPA fallback 在这里</span>
+
+backend/
+├── src/YourProject/ ...
+├── <span class="k">Dockerfile</span>          <span class="c"># 只管 dotnet publish</span>
+└── backend.sln
+
+docker-compose.yml      <span class="c"># 3 服务</span></pre>
+    <div class="arrow">↓</div>
+    <pre>端口：前端 <span class="b">3000</span> │ 后端 <span class="b">8080</span> │ PG <span class="b">5432</span>
+API 基址：<span class="h">VITE_API_BASE_URL=http://localhost:8080</span>
+          <span class="c"># 绝对地址，跨源，需要 CORS</span>
+SPA fallback：<span class="h">nginx.conf</span>（前端容器内）</pre>
+  </div>
+
+  <div class="col new">
+    <h2>合并单容器部署（备选）</h2>
+    <span class="tag">拟新增口径</span>
+    <div class="step"><div class="n">1</div><div class="t"><b>frontend/ 不再有生产 Dockerfile</b>：源码不动，dist 变成被后端镜像消费的构建产物</div></div>
+    <div class="step"><div class="n">2</div><div class="t"><b>单个多阶段 Dockerfile</b>（仓库根或 backend/）：阶段一 node 构建 dist → 阶段二 dotnet publish 后 <span class="k">COPY --from=fe dist → wwwroot/</span></div></div>
+    <div class="step"><div class="n">3</div><div class="t"><b>Program.cs 增加两行</b>：UseStaticFiles + <span class="k">MapFallbackToFile("index.html")</span>，SPA fallback 从 nginx 移交 Kestrel</div></div>
+    <div class="step"><div class="n">4</div><div class="t"><b>docker-compose.yml</b>：app + db 两个服务</div></div>
+    <pre>frontend/
+├── src/ ...
+└── <span class="r">（无生产 Dockerfile / nginx.conf）</span>
+
+backend/
+├── src/YourProject/
+│   ├── <span class="k">wwwroot/</span>        <span class="c"># 构建时收编 dist</span>
+│   └── Program.cs    <span class="c"># +StaticFiles +MapFallbackToFile</span>
+└── backend.sln
+
+<span class="k">Dockerfile</span>             <span class="c"># 多阶段：node build fe → dotnet publish + copy dist</span>
+docker-compose.yml      <span class="c"># 2 服务</span></pre>
+    <div class="arrow">↓</div>
+    <pre>端口：app <span class="b">8080</span> │ PG <span class="b">5432</span>
+API 基址：<span class="h">相对路径（同源）</span>
+          <span class="c"># 无 CORS、无跨源 cookie 问题</span>
+SPA fallback：<span class="h">MapFallbackToFile</span>（Kestrel 进程内）</pre>
+  </div>
+</div>
+
+<table>
+  <tr><th style="width:20%">维度</th><th>分容器（现状）</th><th>合并单容器（备选）</th></tr>
+  <tr><td class="dim">源码目录 <span class="same">frontend/ + backend/</span></td><td colspan="2" class="same">完全一致，不随部署模式变化</td></tr>
+  <tr><td class="dim">Dockerfile 归属</td><td class="diff">frontend/ + backend/ 各一个</td><td class="diff">单仓库级多阶段 Dockerfile（node 阶段 + dotnet 阶段）</td></tr>
+  <tr><td class="dim">前端构建产物去向</td><td>前端镜像内 nginx html 目录</td><td>后端 publish 输出的 <b>wwwroot/</b>（或 PublishSingleFile 打包）</td></tr>
+  <tr><td class="dim">SPA fallback 位置</td><td>nginx.conf（基础设施层）</td><td>Program.cs MapFallbackToFile（<b>后端代码变更</b>）</td></tr>
+  <tr><td class="dim">API 基址语义</td><td>绝对地址 + CORS</td><td>同源相对路径，CORS 可删</td></tr>
+  <tr><td class="dim">Compose 服务 / 端口表</td><td>3 服务：3000 / 8080 / 5432</td><td>2 服务：8080 / 5432</td></tr>
+  <tr><td class="dim">design-system.yaml（唯一事实源）</td><td colspan="2">端口与 API 基址字段两种模式取值不同，切换模式 = 同步改此文件 + infra-ports.md</td></tr>
+</table>
+
+<div class="note">
+  <b>落位含义：</b>合并模式不止改 infra 一个平面——它会传导到 backend-AGENTS（Program.cs 中间件）、frontend-AGENTS（Dockerfile 与 API 基址口径）、infra-ports.md（端口表）与 design-system.yaml（事实源取值）。若做成共享片段，挂载面与 web-dotnet 骨架 infra-tail 对齐（react/vue × dotnet 五个组合同吃一份）。
+</div>
+<h1 style="margin-top:40px">wizard 落位：deploy-topology 维度设计</h1>
+<div class="sub">absent = multi-container · 存量兼容样例不带此维度 → 按缺省解析 → 现有产物零漂移</div>
+
+<table>
+  <tr><th style="width:22%">决策点</th><th>方案</th></tr>
+  <tr>
+    <td class="dim">问答位置</td>
+    <td><pre style="margin:0">形态 form=web ──▶ 前端 react/vue ──▶ 后端 dotnet/python ──▶ <span class="h">部署拓扑？</span>
+                                                        ├── 分容器部署（默认，缺省即此）→ <span class="b">两个 Dockerfile</span>（frontend/ + backend/ 各一）
+                                                        ├── 合并单容器 → <span class="b">单 Dockerfile</span>（仓库级多阶段）
+                                                        └── 不生成 Docker 部署文件 → <span class="b">无 Dockerfile / Compose</span>
+form=web 同进程（blazor / next / nuxt）、form=backend-only（api）──▶ <span class="h">multi-container / none 两选</span>（single-container 被剪枝）
+form=daemon ──▶ <span class="c">不问，语义恒 none</span>（dotnetWorker 现行口径 = Windows 服务 / 自包含发布，无 Docker；容器 worker 需求出现再议）
+form=desktop / mobile / library / static / general ... ──▶ <span class="c">问答剪枝跳过此步（无容器化部署概念）</span></pre></td>
+  </tr>
+  <tr>
+    <td class="dim">constraints 钳制</td>
+    <td><pre style="margin:0">when deploy-topology = single-container
+  require: form = web, backend ∈ {dotnet, python}, frontend ∈ {react, vue}   <span class="c"># 前后端分离组合（Python 同批做）</span>
+when deploy-topology = none
+  require: form ∈ {web, backend-only}                                        <span class="c"># api 与 web 都可选；桌面端不适用；daemon 恒 none 不问</span>
+
+覆盖面：react/vue × dotnet/python 全组合 + reactLinkdotNet-ai（infra 单源文件单独改）一并纳入</pre></td>
+  </tr>
+  <tr>
+    <td class="dim">产物传导面（single-container 取值）</td>
+    <td>infra 装配（Dockerfile 归属 / Compose 服务数）· backend Program.cs（MapFallbackToFile）· frontend（去生产 Dockerfile）· infra-ports 端口表 · design-system.yaml 事实源取值</td>
+  </tr>
+  <tr>
+    <td class="dim">「不生成 Docker」取值</td>
+    <td>已拍板纳入：选此取值时产物不生成 Dockerfile / Compose / 容器化验证门控，infra 保留 dotnet publish 交付口径与端口约定；适用面 = api 与 web（含同进程 web 组合），桌面端不适用</td>
+  </tr>
+  <tr>
+    <td class="dim">x86 / arm64</td>
+    <td>已拍板：两份文件——<b>Dockerfile</b>（x86_64）+ <b>Dockerfile.arm64v8</b>，差异行 = 基础镜像 tag（参考 mcp_server 私仓 arch-tag 模式：<code>3.13-slim</code> / <code>3.13-slim-arm64</code>，builder 与 runtime 两处 FROM）；验证口径：镜像文件只负责生成，本机有 Docker 只验证本机架构那份，本机无 Docker 只生成不验证；防漂移条款：两份除架构差异行外逐行一致，修改任一份必须同步另一份</td>
+  </tr>
+  <tr>
+    <td class="dim">落地工作量</td>
+    <td>wizard.steps + options ──▶ 组件（single-container 变体装配）──▶ 约束 ──▶ 兼容样例 1-2 个（label / desc / family）──▶ --check 决策树仿真 ──▶ emit 基线刷新 + 升版（版本戳轮换全部产物）</td>
+  </tr>
+</table>
+
+<div class="legend">生成讨论用图 · 2026-12-04 · doc/部署拓扑对比.html</div>
+
+</body>
+</html>

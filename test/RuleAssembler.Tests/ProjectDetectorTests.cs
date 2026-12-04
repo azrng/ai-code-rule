@@ -34,7 +34,7 @@ public sealed class ProjectDetectorTests : IDisposable
     }
 
     [Fact]
-    public void Detect_WebReactLayeredBackend_RecommendsReactLinkdotNet()
+    public void Detect_WebReactLayeredBackend_AwaitsDeployTopologyChoice()
     {
         File.WriteAllText(
             Path.Combine(_root, "package.json"),
@@ -51,9 +51,15 @@ public sealed class ProjectDetectorTests : IDisposable
         var result = new ProjectDetector(_manifest).Detect(_root);
 
         Assert.NotNull(result);
-        // 3 个 csproj 的 Web 工程按分层收敛；arch-style 证据在检测阶段即确认
-        Assert.Equal("reactLinkdotNet", result!.SampleProfileId);
-        Assert.Equal("layered", result.BuildSampleAnswers()["arch-style"]);
+        // 3 个 csproj 的 Web 工程按分层收敛；arch-style 证据在检测阶段即确认；
+        // 部署拓扑是用户选择而非文件证据，经典 / 单容器 / 非容器化三候选待确认
+        Assert.False(result!.Converged);
+        Assert.Equal("layered", result.Confirmed["arch-style"]);
+        Assert.Contains("deploy-topology", result.Unconfirmed);
+        Assert.Equal(3, result.Candidates.Count);
+        Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkdotNet");
+        Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkdotNet-single-container");
+        Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkdotNet-none");
     }
 
     [Fact]
@@ -76,7 +82,7 @@ public sealed class ProjectDetectorTests : IDisposable
     }
 
     [Fact]
-    public void Detect_ReactSpaWithFastapi_RecommendsReactLinkPython()
+    public void Detect_ReactSpaWithFastapi_AwaitsDeployTopologyChoice()
     {
         File.WriteAllText(
             Path.Combine(_root, "package.json"),
@@ -88,11 +94,15 @@ public sealed class ProjectDetectorTests : IDisposable
         var result = new ProjectDetector(_manifest).Detect(_root);
 
         Assert.NotNull(result);
-        // 前端工程 + Python 后端工程：web+python 组合此前无法收敛，现直接命中分离组合；
-        // 回答组合的 arch-style 取兼容样例口径（single），与组件问答一致
-        Assert.Equal("reactLinkPython", result!.SampleProfileId);
-        Assert.Equal("python", result.BuildSampleAnswers()["backend"]);
-        Assert.Equal("single", result.BuildSampleAnswers()["arch-style"]);
+        // 前端工程 + Python 后端工程：web+python 组合直接命中分离组合；
+        // 部署拓扑是用户选择而非文件证据，经典 / 单容器 / 非容器化三候选待确认
+        Assert.False(result!.Converged);
+        Assert.Contains("deploy-topology", result.Unconfirmed);
+        Assert.Equal(3, result.Candidates.Count);
+        Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkPython");
+        Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkPython-single-container");
+        Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkPython-none");
+        Assert.Equal("python", result.Confirmed["backend"]);
     }
 
     [Fact]
@@ -390,8 +400,9 @@ public sealed class ProjectDetectorTests : IDisposable
         Assert.Contains("backend", result.Unconfirmed);
         Assert.Equal("web", result.Confirmed["form"]);
         Assert.Equal("react", result.Confirmed["frontend"]);
-        // 候选包含纯前端组合（含 AI 变体）后，「无后端」才能作为补答选项出现
-        Assert.Equal(7, result.Candidates.Count);
+        // 候选包含纯前端组合（含 AI 变体）后，「无后端」才能作为补答选项出现；
+        // 分离组合另含部署拓扑变体（单容器 / 非容器化）
+        Assert.Equal(15, result.Candidates.Count);
         Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactOnly");
         Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactOnly-ai");
         Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkdotNet");
@@ -399,6 +410,8 @@ public sealed class ProjectDetectorTests : IDisposable
         Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkPython");
         Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkdotNet-ai");
         Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "nextFullstack");
+        Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkdotNet-single-container");
+        Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkPython-none");
     }
 
     [Fact]

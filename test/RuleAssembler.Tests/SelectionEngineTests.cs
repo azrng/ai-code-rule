@@ -220,6 +220,11 @@ public class SelectionEngineTests
         Assert.Equal("ai-capability", ai!.Trait);
         selection.Dimensions["ai-capability"] = "yes";
 
+        // 部署拓扑三取值均可解析，显式提问；选分容器部署落经典 AI 样例
+        var topology = engine.NextQuestion(selection);
+        Assert.Equal("deploy-topology", topology!.Trait);
+        selection.Dimensions["deploy-topology"] = "multi-container";
+
         Assert.Null(engine.NextQuestion(selection));
         var planner = new CompositionPlanner(manifest);
         var plan = planner.Plan(selection);
@@ -255,6 +260,10 @@ public class SelectionEngineTests
         Assert.Equal("ai-capability", ai!.Trait);
         selection.Dimensions["ai-capability"] = "no";
 
+        var topology = engine.NextQuestion(selection);
+        Assert.Equal("deploy-topology", topology!.Trait);
+        selection.Dimensions["deploy-topology"] = "multi-container";
+
         Assert.Null(engine.NextQuestion(selection));
         var matches = SelectionEngine.MatchCompatibilityCases(manifest, selection);
         Assert.Equal(new[] { "reactLinkdotNetSingle" }, matches);
@@ -283,6 +292,13 @@ public class SelectionEngineTests
         Assert.Equal("backend", backend!.Trait);
         Assert.Contains(backend.Options, option => option.Value == "python");
         selection.Dimensions["backend"] = "python";
+
+        // 部署拓扑三取值均可解析，显式提问；选分容器部署落经典样例
+        var topology = engine.NextQuestion(selection);
+        Assert.Equal("deploy-topology", topology!.Trait);
+        Assert.Contains(topology.Options, option => option.Value == "single-container");
+        Assert.Contains(topology.Options, option => option.Value == "none");
+        selection.Dimensions["deploy-topology"] = "multi-container";
 
         // shell / blazor-flavor / ai-capability 唯一，自动推导；arch-style 无组件引用，不问不猜
         var derived = new List<(string Trait, string Value)>();
@@ -329,7 +345,7 @@ public class SelectionEngineTests
     }
 
     [Fact]
-    public void 全路径仿真_每条交互路径可解析且唯一映射_34样例可达()
+    public void 全路径仿真_每条交互路径可解析且唯一映射_54样例可达()
     {
         var manifest = LoadManifest();
         var engine = CreateEngine(manifest);

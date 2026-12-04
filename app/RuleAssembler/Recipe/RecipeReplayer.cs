@@ -151,6 +151,20 @@ internal sealed class RecipeReplayer
         {
             Dimensions = new Dictionary<string, string>(dimensions, StringComparer.Ordinal)
         };
+
+        // 旧配方兼容：配方记录后规则新增的维度（如 deploy-topology）不在 selection 里，
+        // 记录时未问即缺省语义，按 wizard steps 的 absent 值补全后再解析，
+        // 否则组件 when 锚定新维度会把旧配方重放判成「证据不足」，阻断 --recipe / --upgrade 升级
+        var filledDimensions = new List<string>();
+        foreach (var step in _manifest.Wizard.Steps)
+        {
+            if (step.Absent.Length > 0 && !selection.Dimensions.ContainsKey(step.Trait))
+            {
+                selection.Dimensions[step.Trait] = step.Absent;
+                filledDimensions.Add($"{step.Trait}={step.Absent}");
+            }
+        }
+
         var plan = new CompositionPlanner(_manifest).Plan(selection);
 
         // 组件集合是配方结构一致性的锚点：当前 manifest 解析不出同一组件集，说明组合已演进
@@ -170,6 +184,11 @@ internal sealed class RecipeReplayer
         var files = _renderer.Plan(_manifest, plan, features);
 
         var notes = new List<string>();
+        if (filledDimensions.Count > 0)
+        {
+            notes.Add($"配方未记录以下维度（记录时未问即缺省），重放已按缺省值补全：{string.Join("、", filledDimensions)}");
+        }
+
         if (!string.IsNullOrWhiteSpace(recipe.ManifestVersion)
             && !recipe.ManifestVersion.Equals(_manifest.Vars.Version, StringComparison.Ordinal))
         {

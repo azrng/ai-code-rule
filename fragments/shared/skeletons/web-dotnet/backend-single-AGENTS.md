@@ -59,7 +59,7 @@ backend/
 ├── tests/
 │   ├── YourProject.UnitTests/
 │   └── YourProject.IntegrationTests/
-├── Dockerfile
+├── 部署文件                # 按 infra-AGENTS.md 部署拓扑生成
 └── backend.sln
 ```
 
