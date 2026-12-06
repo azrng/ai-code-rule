@@ -1,5 +1,5 @@
-- 前端 API 请求统一指向 `http://localhost:8080`，通过环境变量 `VITE_API_BASE_URL` 配置，不允许硬编码。
-- 端口与 API 基址的唯一事实来源是 `design-system.yaml`，两处修改必须同步。
+- 前端 API 基址通过环境变量配置（基线变量 `VITE_API_BASE_URL`，指向后端服务），变量名与取值以 `design-system.yaml` `api_base_url` 为准，不允许硬编码
+<!-- include: shared/infra/ports-source-of-truth.md -->
 
 ---
 

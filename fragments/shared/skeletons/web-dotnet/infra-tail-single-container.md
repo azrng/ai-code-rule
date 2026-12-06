@@ -1,14 +1,14 @@
 - Redis 仅在项目实际启用 `Common.Cache.Redis` 时才纳入 Compose 编排，并同样补充健康检查或启动等待策略。
-- 前端 API 请求开发环境指向 `http://localhost:8080`，通过环境变量 `VITE_API_BASE_URL` 配置；生产构建后由后端同进程同端口供静态与 API，前端请求走同源相对路径，不允许硬编码。
-- 端口与 API 基址的唯一事实来源是 `design-system.yaml`，两处修改必须同步。
+- 前端 API 基址：开发环境按 `design-system.yaml` `api_base_url` 配置（基线变量 `VITE_API_BASE_URL`）；生产构建后由后端同进程同端口供静态与 API，请求走同源相对路径，生产构建未注入开发用变量时请求层按空基址处理，不允许硬编码
+<!-- include: shared/infra/ports-source-of-truth.md -->
 
 ---
 
 ## 单容器装配规则
 
 - 仓库只保留一份多阶段 `Dockerfile`：builder 阶段构建前端，产物复制进后端运行镜像，不维护前端独立镜像
-- 容器内单端口（后端监听端口）同时服务静态资源与 API，`EXPOSE` 与 Compose 映射只保留该端口
-- 前端构建参数（如 `VITE_API_BASE_URL`）在镜像构建阶段注入，不在运行时依赖外部前端环境变量
+- 容器内单端口（后端监听端口）同时服务静态资源与 API，`EXPOSE` 与 Compose 映射只保留该端口；端口取值以 `design-system.yaml` `default_ports.backend` 为准（基线值见「默认端口」表），应用监听、`EXPOSE` 与映射三处一致
+- 镜像构建阶段不注入绝对 API 地址（生产请求走同源相对路径）；项目请求层确需基址配置时，配置方式与取值以 `design-system.yaml` `api_base_url` 为准——构建期变量在镜像构建阶段传入，运行时环境变量改变不了已构建的前端产物
 
 ---
 

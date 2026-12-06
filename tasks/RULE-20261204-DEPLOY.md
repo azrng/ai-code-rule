@@ -46,7 +46,7 @@ companion 目标项目部署讨论拍板新增部署拓扑选择（记忆 dotnet
 
 ## 待启动（批次 2，见 TASK.md RULE-20261204-DEPLOY-T2 行）
 
-同进程 web（blazor 族）与 backend-only（python / dotnet）的 none 拓扑变体；检测器 Dockerfile / compose 文件证据探测评估；升 3.31.1 → 3.32.0（3.31.1 已由下方审查补遗占用）。
+同进程 web（blazor 族）与 backend-only（python / dotnet）的 none 拓扑变体；检测器 Dockerfile / compose 文件证据探测评估；升 3.32.0 → 3.33.0（3.31.1 已由下方审查补遗占用，3.32.0 已由 RULE-20261206-FEEDBACK4 占用）。
 
 ## 审查补遗（3.31.1，2026-12-04）
 

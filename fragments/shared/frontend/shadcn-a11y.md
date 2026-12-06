@@ -1,0 +1,1 @@
+- 表单控件必须有可访问名称：`Label` 用 `htmlFor` 指向控件 `id`，`SelectTrigger` 等无原生标签的触发器用 `id` 配对 `Label` 或补 `aria-label`；placeholder 不充当标签

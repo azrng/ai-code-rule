@@ -1,8 +1,8 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.31.1",
-    "last_updated": "2026-12-04"
+    "version": "3.32.0",
+    "last_updated": "2026-12-06"
   },
   "schema_version": 3,
   "line_ending": "LF",
@@ -2584,7 +2584,7 @@
           "output": "frontend-AGENTS.md"
         }
       ],
-      "designSystemSource": "arch/reactLinkdotNet/design-system.yaml"
+      "designSystemSource": "arch/reactLinkPython/design-system.yaml"
     },
     {
       "id": "web-frontend-python-react-single-container",
@@ -2641,7 +2641,7 @@
           "output": "frontend-AGENTS.md"
         }
       ],
-      "designSystemSource": "arch/reactLinkdotNet/design-system-single-container.yaml"
+      "designSystemSource": "arch/reactLinkPython/design-system-single-container.yaml"
     },
     {
       "id": "web-frontend-python-react-none",
@@ -2698,7 +2698,7 @@
           "output": "frontend-AGENTS.md"
         }
       ],
-      "designSystemSource": "arch/reactLinkdotNet/design-system-none.yaml"
+      "designSystemSource": "arch/reactLinkPython/design-system-none.yaml"
     },
     {
       "id": "web-frontend-python-vue",
@@ -2745,7 +2745,7 @@
           "output": "frontend-AGENTS.md"
         }
       ],
-      "designSystemSource": "arch/vueLinkdotNet/design-system.yaml"
+      "designSystemSource": "arch/vueLinkPython/design-system.yaml"
     },
     {
       "id": "web-frontend-python-vue-single-container",
@@ -2792,7 +2792,7 @@
           "output": "frontend-AGENTS.md"
         }
       ],
-      "designSystemSource": "arch/vueLinkdotNet/design-system-single-container.yaml"
+      "designSystemSource": "arch/vueLinkPython/design-system-single-container.yaml"
     },
     {
       "id": "web-frontend-python-vue-none",
@@ -2839,7 +2839,7 @@
           "output": "frontend-AGENTS.md"
         }
       ],
-      "designSystemSource": "arch/vueLinkdotNet/design-system-none.yaml"
+      "designSystemSource": "arch/vueLinkPython/design-system-none.yaml"
     },
     {
       "id": "web-backend-python-react",

@@ -39,6 +39,7 @@ dependencies: [agents-root]
 ### 关于 shadcn/ui 的工作方式（重要）
 - shadcn/ui **不是依赖包**，而是把组件源码"复制进"项目（`src/components/ui/`），由项目持有与定制
 - 新增组件优先用 CLI（`npx shadcn@latest add <component>`）拉取到本地，再按需定制；不要手写已被 shadcn 覆盖的基础组件
+<!-- include: shared/frontend/shadcn-a11y.md -->
 - 复制进来的组件仍受本规则与 `design-system.yaml` 约束（颜色用 token、尺寸用 Tailwind 工具类）
 
 <!-- include: shared/application/tech-choice.md -->
