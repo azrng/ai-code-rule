@@ -222,7 +222,7 @@ shadcn_tailwind:
     - "Tailwind 调色板（primary/success/warning/error/info/gray）在 globals.css 的 @theme 注册，供需要具体色阶的场景使用"
     - "组件优先用 shadcn 语义类（bg-primary text-primary-foreground），需要色阶时用调色板类（bg-primary-500）"
     - "暗色模式通过 .dark 类切换 CSS 变量，不另建第二套颜色"
-    - "组件变体统一用 class-variance-authority，类名合并统一用 cn()（clsx + tailwind-merge）"
+    - "组件变体统一用 class-variance-authority，类名合并统一用 cn()（上游 cn 包）"
   token_mapping:
     primary: "tokens.colors.primary.500 (#1677FF)"
     success: "tokens.colors.success.500"

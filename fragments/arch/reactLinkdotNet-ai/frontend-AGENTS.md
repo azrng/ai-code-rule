@@ -26,7 +26,7 @@ dependencies: [agents-root]
 - React Router 6（路由管理）
 - Zustand（全局状态管理：用户信息、权限、通知、Agent 会话等跨组件共享状态）
 - Axios（HTTP 客户端）
-- class-variance-authority + clsx + tailwind-merge（shadcn 标配的变体与类名合并工具）
+- class-variance-authority + `cn` 包（shadcn 标配的变体与类名合并工具）
 
 ### 设计系统
 <!-- include: shared/ui/design-system-liveness.md -->
@@ -39,6 +39,7 @@ dependencies: [agents-root]
 ### 关于 shadcn/ui 的工作方式（重要）
 - shadcn/ui **不是依赖包**，而是把组件源码"复制进"项目（`src/components/ui/`），由项目持有与定制
 - 新增组件优先用 CLI（`npx shadcn@latest add <component>`）拉取到本地，再按需定制；不要手写已被 shadcn 覆盖的基础组件
+<!-- include: shared/frontend/shadcn-cli.md -->
 <!-- include: shared/frontend/shadcn-a11y.md -->
 - 复制进来的组件仍受本规则与 `design-system.yaml` 约束（颜色用 token、尺寸用 Tailwind 工具类）
 
@@ -127,7 +128,7 @@ frontend/
 
 ### 样式规则
 - 唯一样式引擎为 Tailwind CSS；颜色、间距、圆角、阴影统一使用 Tailwind 工具类或 shadcn CSS 变量，禁止硬编码
-- 组件变体统一用 `class-variance-authority`（shadcn 标配），类名合并统一用 `cn()`（clsx + tailwind-merge）
+- 组件变体统一用 `class-variance-authority`（shadcn 标配），类名合并统一用 `cn()`（上游 `cn` 包）
 - 自定义样式使用 Tailwind 工具类为主；确需全局或复杂样式时用 CSS Modules 或 `globals.css`，变量来自 `design-system.yaml`
 - 禁止 inline style 硬编码颜色值（如 `style={{ color: '#1677ff' }}`）
 - 暗色模式通过 shadcn 的 `dark` 类与 CSS 变量切换，不另建一套颜色

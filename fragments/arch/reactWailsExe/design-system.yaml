@@ -285,7 +285,7 @@ tailwind_shadcn:
   usage_rules:
     - "主题定制统一通过 globals.css 的 @theme 与 shadcn CSS 变量配置，不新建 tailwind.config.js"
     - "基础组件优先用 shadcn/ui（CLI 拉取到 src/components/ui/）后按需定制，不手写已被覆盖的基础组件"
-    - "组件变体统一用 class-variance-authority，类名合并统一用 cn()（clsx + tailwind-merge）"
+    - "组件变体统一用 class-variance-authority，类名合并统一用 cn()（上游 cn 包）"
     - "间距统一使用 Tailwind 间距工具类（p-* / gap-* / m-*）"
     - "禁止使用 style={{}} 硬编码样式"
 

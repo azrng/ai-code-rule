@@ -102,7 +102,7 @@ project-root/
 
 ### 样式规则
 - 唯一样式引擎为 Tailwind CSS 4；颜色、间距、圆角、阴影统一使用 Tailwind 工具类或 shadcn CSS 变量，禁止硬编码
-- 组件变体统一用 `class-variance-authority`，类名合并统一用 `cn()`（clsx + tailwind-merge）
+- 组件变体统一用 `class-variance-authority`，类名合并统一用 `cn()`（上游 `cn` 包）
 - 确需全局或复杂样式时写进 `globals.css`，变量来自 `design-system.yaml`
 - 禁止 inline style，禁止硬编码颜色值（如 `#1677ff`）
 - 主题定制统一通过 `globals.css` 的 `@theme` token 与 shadcn CSS 变量配置

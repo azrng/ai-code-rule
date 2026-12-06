@@ -58,6 +58,8 @@
 
 处理结果随 3.32.0 发布生效；目标项目 `--upgrade`（或重新生成）后获得新条款，`.ai-rule-feedback.md` 对应 3 条可删除。注意两点：① 本地手改过的 `infra-AGENTS.md` 默认保留旧版，需 `--force` 或手工合并；② 已定制的 `design-system.yaml` 不会被覆盖，条目 2 的生产基址口径需自行在该文件 `api_base_url.rule` 写明「生产走同源相对路径」。
 
+补充（RULE-20261206-FEEDBACK5）：3.32.0 未单独发布，本批条款随 3.33.0 一并生效。
+
 ## 例行收口
 
 - TASK.md 最近完成表按规则滚动到 5 条：淘汰 RULE-20261120-DSYAML、RULE-20261120-WORKER、RULE-20261125-FEEDBACK 三行并删除对应档案（结论已在各自提交 9eb46ac / 42049c6 / ef6a2de 与规则正文）。

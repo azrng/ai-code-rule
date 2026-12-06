@@ -16,7 +16,7 @@ meta:
   tech_stack:
     styling: "Tailwind CSS 4 + shadcn CSS 变量（唯一样式引擎）"
     components: "shadcn/ui（复制式组件，落在 src/components/ui/，基于 Radix UI）"
-    variants: "class-variance-authority + clsx + tailwind-merge（shadcn 标配）"
+    variants: "class-variance-authority + cn 包（shadcn 标配）"
     icons: "lucide-react（唯一图标库，尺寸 16-24px）"
     charts: "recharts（shadcn 原生图表方案，仅实际需要时引入，默认不安装）"
     state_global: "Zustand（跨组件全局状态，含 Agent 会话与消息流）"

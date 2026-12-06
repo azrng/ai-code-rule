@@ -1,0 +1,2 @@
+- CLI 拉取后核对 diff：`package.json` 与 lockfile 的新增依赖只应是组件声明的真实依赖，文件落位与导入路径符合 `components.json` 别名；出现无关改动才回退
+- `cn` 来自上游 `cn` 包（2026-09 起替代本地 `clsx` + `tailwind-merge` helper），`shadcn add` 自动安装该依赖属预期，不回退；存量项目的本地 `cn` helper 是标准 `twMerge(clsx(...))` 时改为 `export { cn } from "cn"`（或执行 `npx shadcn@latest migrate cn`），有定制（自定义 merge 配置）时保留并注明，同一项目只保留一套实现
