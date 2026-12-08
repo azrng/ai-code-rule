@@ -1,8 +1,8 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.33.0",
-    "last_updated": "2026-12-06"
+    "version": "3.34.0",
+    "last_updated": "2026-12-08"
   },
   "schema_version": 3,
   "line_ending": "LF",
@@ -596,7 +596,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及 Electron 渲染进程界面实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及 Electron 渲染进程界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:el-subr-3}}",
           {
             "when": [
@@ -991,7 +991,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、数据层、AI 交互展示、前端 smoke test | 涉及界面实现、交互或数据来源时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、数据层、AI 交互展示、前端 smoke test | 涉及界面实现、交互或数据来源时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "| `ai-AGENTS.md` | 模型调用封装、密钥安全、流式、Prompt、会话管理 | 涉及任何 AI / 模型 / 流式交互时 |",
           {
             "line": "| `doc-AGENTS.md` | 设计文档、数据口径、AI 产品交互补充 | 涉及阶段 0、文档维护或 AI 交互设计时 |",
@@ -1190,7 +1190,7 @@
       },
       "slots": {
         "fs-search-nouns": "页面、组件、路由、状态管理、请求封装、mock / 本地存储实现和测试实现",
-        "fs-subr-frontend": "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、数据层、前端 smoke test | 涉及界面实现、交互或数据来源时 |",
+        "fs-subr-frontend": "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、数据层、前端 smoke test | 涉及界面实现、交互或数据来源时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
         "fs-target-frontend": "- `frontend-AGENTS.md`：页面、布局、组件、路由、状态、样式、数据层与前端测试",
         "fs-understanding-frontend": "- 涉及页面或交互时，已查看相关页面、组件、路由、状态管理、样式资源、设计 token 和现有交互模式"
       },
@@ -1229,7 +1229,7 @@
       },
       "slots": {
         "fs-search-nouns": "页面、组件、路由、状态管理、请求封装、mock / 本地存储实现和测试实现",
-        "fs-subr-frontend": "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、数据层、前端 smoke test | 涉及界面实现、交互或数据来源时 |",
+        "fs-subr-frontend": "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、数据层、前端 smoke test | 涉及界面实现、交互或数据来源时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
         "fs-target-frontend": "- `frontend-AGENTS.md`：页面、布局、组件、路由、状态、样式、数据层与前端测试",
         "fs-understanding-frontend": "- 涉及页面或交互时，已查看相关页面、组件、路由、状态管理、样式资源、设计 token 和现有交互模式"
       },
@@ -1268,7 +1268,7 @@
       },
       "slots": {
         "fs-search-nouns": "页面、组件、路由、状态管理、请求封装、mock / 本地存储实现和测试实现",
-        "fs-subr-frontend": "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、数据层、前端 smoke test | 涉及界面实现、交互或数据来源时 |",
+        "fs-subr-frontend": "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、数据层、前端 smoke test | 涉及界面实现、交互或数据来源时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
         "fs-target-frontend": "- `frontend-AGENTS.md`：页面、布局、组件、路由、状态、样式、数据层与前端测试",
         "fs-understanding-frontend": "- 涉及页面或交互时，已查看相关页面、组件、路由、状态管理、样式资源、设计 token 和现有交互模式"
       },
@@ -1375,7 +1375,7 @@
         "frontend": "react"
       },
       "slots": {
-        "wl-subr-2": "| `frontend-AGENTS.md` | 界面、页面、视图、表单、交互、样式、前端 smoke test | 涉及任何用户界面或客户端交互时 |",
+        "wl-subr-2": "| `frontend-AGENTS.md` | 界面、页面、视图、表单、交互、样式、前端 smoke test | 涉及任何用户界面或客户端交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
         "wl-subr-3": "| `backend-AGENTS.md` | 服务逻辑、接口、数据访问、鉴权、缓存、异常处理、后端测试 | 涉及业务服务、接口、任务处理或数据持久化时 |",
         "wl-subr-4": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护、设计系统时 |",
         "wl-subr-5": "| `infra-AGENTS.md` | 启动方式、环境变量、打包、部署链路 | 涉及运行环境、构建、发布、部署时 |",
@@ -1412,7 +1412,7 @@
         "frontend": "vue"
       },
       "slots": {
-        "wl-subr-2": "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+        "wl-subr-2": "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
         "wl-subr-3": "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、服务、Repository 或桥接逻辑时 |",
         "wl-subr-4": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
         "wl-subr-5": "| `infra-AGENTS.md` | Docker、端口、环境变量、构建打包链路 | 涉及部署、容器化、环境变量或交付链路时 |",
@@ -1556,7 +1556,7 @@
         "frontend": "react"
       },
       "slots": {
-        "tr-subr-2": "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及 React 界面实现与交互时 |"
+        "tr-subr-2": "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及 React 界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |"
       },
       "files": [
         {
@@ -1578,7 +1578,7 @@
         "frontend": "vue"
       },
       "slots": {
-        "tr-subr-2": "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及 Vue 界面实现与交互时 |"
+        "tr-subr-2": "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及 Vue 界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |"
       },
       "files": [
         {
@@ -1698,7 +1698,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
             "when": [
@@ -1755,7 +1755,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
             "when": [
@@ -1812,7 +1812,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
             "when": [
@@ -1869,7 +1869,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
             "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
@@ -1916,7 +1916,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
             "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
@@ -1963,7 +1963,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
             "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
@@ -2551,7 +2551,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
             "when": [
@@ -2608,7 +2608,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
             "when": [
@@ -2665,7 +2665,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
             "when": [
@@ -2722,7 +2722,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
             "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
@@ -2769,7 +2769,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
             "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
@@ -2816,7 +2816,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
             "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
@@ -3112,7 +3112,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `ui-AGENTS.md` | 视图、布局、导航、样式、交互、界面 smoke test | 涉及界面实现与交互时 |",
+          "| `ui-AGENTS.md` | 视图、布局、导航、样式、交互、界面 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "| `application-AGENTS.md` | ViewModel、Service、命令、状态流转、应用层测试 | 涉及业务编排、命令逻辑或应用层实现时 |",
           {
             "line": "| `infrastructure-AGENTS.md` | Repository、数据访问、依赖注入、配置、构建发布链路 | 涉及数据库、仓储、配置、打包或交付时 |",
@@ -3190,7 +3190,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `ui-AGENTS.md` | 视图、布局、导航、样式、交互、界面 smoke test | 涉及界面实现与交互时 |",
+          "| `ui-AGENTS.md` | 视图、布局、导航、样式、交互、界面 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "| `application-AGENTS.md` | ViewModel、Service、命令、状态流转、应用层测试 | 涉及业务编排、命令逻辑或应用层实现时 |",
           {
             "line": "| `infrastructure-AGENTS.md` | Repository、数据访问、依赖注入、配置、构建发布链路 | 涉及数据库、仓储、配置、打包或交付时 |",
@@ -3256,7 +3256,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `ui-AGENTS.md` | 窗体、控件、托盘与消息循环、主题样式、交互、界面 smoke test | 涉及界面或托盘交互实现时 |",
+          "| `ui-AGENTS.md` | 窗体、控件、托盘与消息循环、主题样式、交互、界面 smoke test | 涉及界面或托盘交互实现时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "| `application-AGENTS.md` | ViewModel、Service、命令、状态流转、应用层测试 | 涉及业务编排、命令逻辑或应用层实现时 |",
           {
             "line": "| `infrastructure-AGENTS.md` | Repository、数据访问、依赖注入、配置、构建发布链路 | 涉及数据库、仓储、配置、打包或交付时 |",
@@ -3807,7 +3807,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及 Next.js 页面与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及 Next.js 页面与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "| `backend-AGENTS.md` | 服务端逻辑、数据库、鉴权、缓存、异常处理、服务端测试 | 涉及 Route Handler、Server Action、Prisma、Service 时 |",
           {
             "when": [
@@ -3899,7 +3899,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及 Nuxt 页面与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及 Nuxt 页面与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "| `backend-AGENTS.md` | 服务端逻辑、数据库、鉴权、缓存、异常处理、服务端测试 | 涉及 Server Route、Prisma、Service 时 |",
           {
             "when": [
@@ -3989,7 +3989,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "| `backend-AGENTS.md` | 单项目整洁架构、服务端逻辑、数据访问、异常处理、服务端测试 | 涉及接口、服务、Repository 或桥接逻辑时 |",
           "| `ai-AGENTS.md` | 模型调用、Agent、工具 / Skills、Prompt、流式、向量与记忆等可选能力 | 涉及任何 AI / Agent / 模型对接时 |",
           {
@@ -4315,7 +4315,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `ui-AGENTS.md` | Razor 页面、布局、组件、交互、样式、界面 smoke test | 涉及界面实现与交互时 |",
+          "| `ui-AGENTS.md` | Razor 页面、布局、组件、交互、样式、界面 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "| `backend-AGENTS.md` | 服务、数据访问、鉴权、状态流转、服务端测试 | 涉及服务实现、数据链路或后端逻辑时 |",
           {
             "line": "| `ai-AGENTS.md` | 模型调用、Agent、工具 / Skills、Prompt、流式、向量与记忆等可选能力 | 涉及任何 AI / Agent / 模型对接时 |",
@@ -4427,7 +4427,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `ui-AGENTS.md` | Razor Components、渲染模式、预渲染、状态、断线恢复、JS interop 与界面测试 | 涉及页面、组件或交互执行位置时 |",
+          "| `ui-AGENTS.md` | Razor Components、渲染模式、预渲染、状态、断线恢复、JS interop 与界面测试 | 涉及页面、组件或交互执行位置时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "| `backend-AGENTS.md` | 服务、数据访问、业务逻辑、鉴权与后端测试 | 涉及服务端实现、API 或安全边界时 |",
           {
             "line": "| `ai-AGENTS.md` | 模型调用、Agent、工具 / Skills、Prompt、流式、向量与记忆等可选能力 | 涉及任何 AI / Agent / 模型对接时 |",
@@ -4541,7 +4541,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `ui-AGENTS.md` | 页面、布局、导航、样式、交互、移动端适配、界面 smoke test | 涉及界面实现与交互时 |",
+          "| `ui-AGENTS.md` | 页面、布局、导航、样式、交互、移动端适配、界面 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "| `application-AGENTS.md` | ViewModel、Service、命令、状态流转、应用层测试 | 涉及业务编排、命令逻辑或应用层实现时 |",
           {
             "line": "| `infrastructure-AGENTS.md` | Repository、数据访问、依赖注入、平台服务、配置、构建发布链路 | 涉及数据库、仓储、配置、打包或交付时 |",
@@ -4638,7 +4638,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `ui-AGENTS.md` | 页面、布局、导航、样式、交互、动效、移动端适配、界面 smoke test | 涉及界面实现与交互时 |",
+          "| `ui-AGENTS.md` | 页面、布局、导航、样式、交互、动效、移动端适配、界面 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "| `application-AGENTS.md` | Riverpod Provider、Service、状态流转、应用层测试 | 涉及业务编排、状态管理或应用层实现时 |",
           "| `backend-AGENTS.md` | Repository、数据访问、依赖注入、平台服务、配置、构建发布链路 | 涉及数据库、仓储、配置、打包或交付时 |",
           {
@@ -4732,7 +4732,7 @@
       },
       "slots": {
         "fs-search-nouns": "页面、视图、组件、路由、状态管理、请求封装和测试实现",
-        "fs-subr-frontend": "| `frontend-AGENTS.md` | 页面、视图、表单、交互、样式、数据层、前端 smoke test | 涉及任何用户界面、客户端交互或数据来源时 |",
+        "fs-subr-frontend": "| `frontend-AGENTS.md` | 页面、视图、表单、交互、样式、数据层、前端 smoke test | 涉及任何用户界面、客户端交互或数据来源时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
         "fs-target-frontend": "- `frontend-AGENTS.md`：页面、视图、组件、交互、样式、数据层与前端测试",
         "fs-understanding-frontend": "- 涉及页面或交互时，已查看相关页面、视图、组件、样式资源、设计 token 和现有交互模式"
       },
@@ -4774,7 +4774,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 页面、布局、交互、样式、前端 smoke test | 涉及静态页实现与交互时 |",
+          "| `frontend-AGENTS.md` | 页面、布局、交互、样式、前端 smoke test | 涉及静态页实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           {
             "when": [
               {
@@ -4871,7 +4871,7 @@
         "subrule-index": [
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
-          "| `frontend-AGENTS.md` | 界面、页面、视图、表单、交互、样式、前端 smoke test | 涉及任何用户界面或客户端交互时 |",
+          "| `frontend-AGENTS.md` | 界面、页面、视图、表单、交互、样式、前端 smoke test | 涉及任何用户界面或客户端交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "| `backend-AGENTS.md` | 服务逻辑、接口、数据访问、鉴权、缓存、异常处理、后端测试 | 涉及业务服务、接口、任务处理或数据持久化时 |",
           {
             "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护、设计系统时 |",
