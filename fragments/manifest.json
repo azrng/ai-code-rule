@@ -1,7 +1,7 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.34.0",
+    "version": "3.35.0",
     "last_updated": "2026-12-08"
   },
   "schema_version": 3,
@@ -1093,7 +1093,7 @@
         "ai-capability": "yes"
       },
       "slots": {
-        "fsai-extr-0": "## 技术栈总览（速查）\n\n| 层次 | 选择 | 第一版作用 |\n| --- | --- | --- |\n| 前端框架 | React 19 + TypeScript + Vite | 承接交互与状态展示 |\n| UI | Tailwind CSS 4 + shadcn/ui | 快速形成统一视觉与组件 |\n| 图标 | lucide-react | 统一基础视觉 |\n| 状态 | Zustand | 用户信息与 AI 会话等跨组件状态 |\n| 模型接入 | 托管网关 / 服务端代理 + 统一封装（`src/ai/`） | 密钥不下发浏览器，调用收敛单一入口 |\n| 流式 | SSE / ReadableStream + Hook 订阅 | 打字机与长文本生成 |\n| 数据 | 本地存储 / 第三方 API | 无独立后端的数据口径 |\n| 图表 | 仅实际需要时引入（recharts） | 主题接入 design-system token |\n| 部署 | Vite 构建产物 + 静态托管 | 平台托管或容器化交付 |\n\n> 各层细节与规则见对应子规则文件；AI 相关全部以 `ai-AGENTS.md` 为准。"
+        "fsai-extr-0": "## 技术栈总览（速查）\n\n| 层次 | 选择 | 第一版作用 |\n| --- | --- | --- |\n| 前端框架 | React + TypeScript + Vite | 承接交互与状态展示 |\n| UI | Tailwind CSS 4 + shadcn/ui | 快速形成统一视觉与组件 |\n| 图标 | lucide-react | 统一基础视觉 |\n| 状态 | Zustand | 用户信息与 AI 会话等跨组件状态 |\n| 模型接入 | 托管网关 / 服务端代理 + 统一封装（`src/ai/`） | 密钥不下发浏览器，调用收敛单一入口 |\n| 流式 | SSE / ReadableStream + Hook 订阅 | 打字机与长文本生成 |\n| 数据 | 本地存储 / 第三方 API | 无独立后端的数据口径 |\n| 图表 | 仅实际需要时引入（recharts） | 主题接入 design-system token |\n| 部署 | Vite 构建产物 + 静态托管 | 平台托管或容器化交付 |\n\n> 各层细节与规则见对应子规则文件；AI 相关全部以 `ai-AGENTS.md` 为准。"
       },
       "files": [
         {

@@ -27,7 +27,7 @@ doc/
 - `doc/design/prototype/`：仅多方案发散比对（对比稿）或专项验证（验证型工程）时创建，默认沉淀型原型不使用本目录；「可选」仅指本次是否需要对比或验证，不指存量原型可滞后——已存在的原型（含沉淀型页面）必须与实现保持同步，任何界面变更先改原型再改实现。对比稿按 `<module>/<feature>-compare/<方案名>/` 每方案一个自包含工程组织，验证型放 `<module>/<feature>-proto/`，均须自包含、不得注册进正式解决方案 / 工作区 / 构建清单，并与功能设计文档互相链接；方向确定 / 验证完成后归档或删除，不直接搬进正式工程。沉淀型真栈原型直接落在正式工程内、不占用本目录，其页面路径与确认状态在设计文档中登记；目录内不得混入真实业务代码或真实接口调用。存量原型经用户确认显式废弃时按界面子规则「原型废弃」执行——目录删除 + 界面基线在设计文档登记沉淀型页面路径 + 活引用全清（含「原型 NN」编号式引用），废弃后不残留「以原型为准」同步义务
 - `doc/contracts/<module>.md`：仅在需要给多个模块提供契约索引或补充说明时使用；`doc/contracts/<module>/<feature>.md` 用于阶段 0 的新契约草案。DTO、Schema、公开接口定义仍以代码或共享 Schema 为最终事实来源
 - 新文档在 YAML front matter 中至少标注 `doc_id`、`doc_type`、`module`、`status`、`last_updated` 和关联文档路径；需求文档使用 `REQ-` ID，设计文档使用 `DES-` ID，契约草案使用 `CON-` ID
-- `status` 统一使用 `draft`、`in-review`、`approved`、`superseded`；只有对应需求、设计和新增契约草案均为 `approved` 时，才允许进入阶段 1。已批准文档发生业务或技术变更时，先改为 `in-review`，确认后再恢复为 `approved`。存量文档的历史取值（如 `confirmed`）视同 `approved`，下次内容变更时改为 `in-review` 走既有流程，不单独迁移
+- `status` 统一使用 `draft`、`in-review`、`approved`、`superseded`；只有对应需求、设计和新增契约草案均为 `approved` 时，才允许进入阶段 1。已批准文档发生业务或技术变更时，先改为 `in-review`，确认后再恢复为 `approved`。存量文档的历史取值（如 `confirmed`）视同 `approved`，下次内容变更时改为 `in-review` 走既有流程，不单独迁移。`draft` / `in-review` 经用户确认后由当前会话改为 `approved`，不自行批准；任务收尾时仍为 `draft` / `in-review` 的文档在交付说明列为待确认项
 - 新功能应同时创建同模块的需求文档和设计文档，例如 `doc/requirements/user/login.md` 与 `doc/design/user/login.md`
 - 新项目或多模块项目直接使用上述结构；单模块小项目仅对存量未迁移文档允许暂时保留单文件，新功能仍必须使用上述需求 / 设计拆分结构。文档超过约 300 行、任务通常只需要其中一部分，或新增 / 追加的功能域章节使文档跨多个业务模块时，必须迁移拆分
 - 旧项目中的 `doc/requirement.md` 和 `doc/design/设计文档.md` 视为兼容入口。迁移时按业务模块和功能切分原有章节，更新索引；迁移完成后旧文件只保留迁移说明和链接，不再追加新内容

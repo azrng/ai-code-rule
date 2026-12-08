@@ -1,0 +1,63 @@
+# RULE-20261208-FEEDBACK7 规则效果反馈承接批
+
+承接日期：2026-12-08；基线版本 3.34.0 → 3.35.0。来源：目标项目 `.ai-rule-feedback.md` 回传 3 条（2026-12-02 记录，目标项目产物 front matter 3.30.0）。`tasks/` 档案与 `git log` 均无承接记录，三处被点名的条款自 3.30.0 起未改动，均为新条目。逐条判定经用户确认后落片，回执后目标项目可删除对应条目。
+
+## 逐条判定
+
+### 1. [2026-12-02] 阶段 3 联调发现基线缺陷阻塞本任务验收，缺少处置口径 —— 部分采纳
+
+- 原始场景：T010（跨文档实体消歧后端）联调接入真实模型，入库管道在基线上 100% 失败（抽取单元实体集合空引用、分块向量 SQL 列名不存在、摘要失败未降级），验收项无法执行；目标会话自定「最小修复 + 独立 fix 提交 + 交付说明单列，先复现再修」。
+- 证据：基线条（8317bb2 / 3.0.3 引入）末句「不得顺手修复混入本任务提交」只有禁止；范围扩大的一般路径在同文件「需求澄清与计划关卡」末条（「确需扩大范围先说明原因并更新范围再继续」），两者没有衔接。现状下 AI 遇到阻塞验收的基线缺陷只有三条路：停下问、违反、在实现层绕开——第三种会把基线缺陷固化成新代码里的兜底而不是修根因。
+- 落地：`shared/common/collaboration-AGENTS.md`「Git、验证与交付」基线条末追加——基线缺陷落在本次验收路径上、不修就无法验收时，以基线工作区可复现认定，按「需求澄清与计划关卡」先说明原因并更新范围，再做最小修复：修复与功能改动分开提交，交付说明单列现象、根因与验证。
+- 较反馈建议加严两点：① 加认定标准「基线工作区可复现」——基线条本就要求检出基线工作区，用它区分基线缺陷与本任务引入的回归，防止把回归包装成「基线缺陷」挪到旁边提交；② 挂回既有的范围扩大路径，不另开许可，也不新增确认关卡。
+- 不采纳后半句「不阻塞的基线缺陷只记录（`tasks/<ID>.md`）不修」：已有口径覆盖（同条「交付说明列出既有失败清单」+ 计划关卡「发现但不碰，不顺手改」）；`tasks/<ID>.md` 按规则是跨会话交接上下文，任务滚出表即删，缺陷登记在那里会静默丢失；确需跟进走 `TASK.md` 任务行；另设记录仪式不符合省 token 口径。
+- 反向语义：「发现但不碰，不顺手改」与「交付说明列出既有失败清单」不变，作用于不阻塞验收的既有失败；`shared/backend/pre-commit-regression.md` 指向行不变；试验 / POC 与免澄清路径不涉及基线对照。
+- 影响面：54 个样例的 `collaboration-AGENTS.md`（同一行追加）。
+
+### 2. [2026-12-02] 规则文件与实现间存在文档状态缺口：draft 文档已进入实现 —— 采纳（落点调整；门控本体已有，违反属执行问题）
+
+- 原始场景：接手 T010 收尾时需求 / 设计 / 契约三份文档仍是 `draft`、实现已完成；收尾需把契约转 `superseded`、把联调结论写回设计文档，没有条目说明谁、在什么时机把 `draft` 推进到 `approved`，也没有说明收尾会话遇到 draft 文档如何处置。目标会话处理：需求 / 设计保持 `draft`，契约按「落地即转」改 `superseded`，被同步修改过的已批准概览设计改 `in-review`，交付说明列出待用户复核的文档。
+- 证据：status 行已写「只有对应需求、设计和新增契约草案均为 `approved` 时，才允许进入阶段 1」，实现完成时仍为 `draft` 即当时未过门控，违反成立。「谁 / 何时」可由 `stage0-gate.md`「用户明确确认对应的需求文档和设计文档后，才允许进入阶段 1」推出，缺的是写回动作没有点名；真正的缺口在收尾侧——接手会话不能自行批准，也没有条款让它把待确认摆出来，`draft` 持续挂起，下个任务撞上一个过不去的门。
+- 落地：`shared/doc/doc-directory.md` 与 `shared/doc/doc-directory-api.md` 两条 status 行末同款追加——`draft` / `in-review` 经用户确认后由当前会话改为 `approved`，不自行批准；任务收尾时仍为 `draft` / `in-review` 的文档在交付说明列为待确认项。
+- 落点不放 collaboration 收尾条（反馈建议处）：collaboration 全形态共享，`if-feature` 行级条件只在根模板支持（`RuleRenderer`），doc 能力关闭的组合会收到悬空口径——与 RULE-20261208-FEEDBACK6 条目 3 不往 collaboration 加界面提示同一理由；收尾钩子已有（「置 DONE 前自检文档触发面」指向 doc-AGENTS「文档更新要求」）。
+- 列待确认项不属于记录仪式：AI 无法代批，是必须交用户决定的事项；最终输出口径本就要求列「阻塞或假设」。
+- 不改：契约生命周期「落地即转 `superseded`」与「已批准文档变更先转 `in-review`，确认后恢复」不变；收尾文档同步触及已批准文档产生的 `in-review` 按新句列为待确认，用户确认后写回 `approved`。
+- 影响面：53 个样例的 `doc-AGENTS.md`（两条源行，两个变体）；dotnet-nuget-library 的 `doc-AGENTS.md` 为包文档口径、无 `status` 字段约定，不涉及。
+
+### 3. [2026-12-02] frontend-AGENTS 路由规范写死 React Router 6，与「新项目取最新正式版」口径冲突 —— 采纳（扩到反馈未点到的 AI 变体技术栈）
+
+- 原始场景：T011 React 重建联网核对依赖版本，技术栈条要求「新项目先联网检索当前最新正式版」，npm 上 react-router 最新为 8.5.3，而路由管理规范写「使用 React Router 6 的 `createBrowserRouter` + `RouterProvider`」；目标会话按技术栈条取 8.5.3。
+- 事实核对：① npm registry `react-router` latest = 8.5.3（2026-12-08 复核）；② 8.5.3 包类型声明中 `createBrowserRouter`（`lib/dom/lib.d.ts`）与 `RouterProvider`（`lib/dom/dom-router-provider.d.ts`）均存在，`@deprecated` 仅涉及视图过渡（`useViewTransitionState` 等），数据路由 API 未废弃。
+- 证据：写死主版本号不止路由条——`arch/reactLinkdotNet-ai/frontend-AGENTS.md` 技术栈行「React Router 6（路由管理）」（反馈未点到）。AI 变体前端技术栈整段没有版本来源条款（非 AI 的 `stack-react-tailwind.md` 首行有），另写「React 19」；两行均为 36b736b（2026-08-15）遗留，945f774 React 栈统一未触达 AI 变体。只删路由条的「6」，AI 变体里「版本交给技术栈条」没有可交代的对象。
+- 落地：
+  - `shared/frontend/routing-management-react.md`：改为「使用 React Router 的 `createBrowserRouter` + `RouterProvider`（数据路由 API，6.4 起提供）；版本按技术栈条，存量项目锁定版本不含该 API 时沿用既有写法，不为此升级」。
+  - `arch/reactLinkdotNet-ai/frontend-AGENTS.md` 技术栈两行对齐非 AI 变体：「React + TypeScript + Vite；版本以仓库锁定为准，不主动升级，新项目先联网检索当前最新正式版」与「React Router（路由管理）」。
+  - 范围外发现、同批并入（较用户确认的方案多一格）：产物残留扫描发现 reactOnly-ai 根 `AGENTS.md`「技术栈总览（速查）」表写「React 19 + TypeScript + Vite」（manifest `fsai-extr-0` 内嵌文本，片段 grep 不覆盖），而同组合 frontend-AGENTS 走「版本以仓库锁定为准」——本就不一致；改为「React + TypeScript + Vite」，无测试钉该字面量。
+- 保留「6.4 起提供」而非彻底去数字：它是存量回退的判据（锁在 5.x 的项目没有该 API），是不会过期的历史事实；「6」被读成当前主版本才会过期。存量回退半句是较反馈多加的——没有它，锁在 6.4 以下的项目会在「以仓库锁定为准」与「使用该 API」之间无解。
+- 兄弟片段核对：`routing-management-vue.md` 无版本号；`angular-routing.md` 只有存量边界（≤ 18）、不约束新项目路径；`stack-react-radix.md`（reactTauriExe / Electron React）不含路由条；`skills/` 无 React Router 字样。「Tailwind CSS 4」为结构性基线（CSS-first 配置为 v4 专有），vueOnly-ai 速查表的「Vue 3」不在本条范围，均未动。
+- 影响面：路由条 → 15 个 `frontend-AGENTS.md`（经 `arch/reactLinkdotNet/frontend-AGENTS.md` 传导到 reactLinkdotNet、reactLinkdotNetSingle、reactLinkPython 各 3 拓扑，加 reactLinkdotNet-ai 3 拓扑、reactOnly、reactOnly-ai、reactWailsExe）；技术栈两行 → reactLinkdotNet-ai 的 3 个（reactOnly-ai 走非 AI 技术栈片段）；速查表格 → reactOnly-ai 根 `AGENTS.md` 1 个。
+
+## 验证记录
+
+- `--check`：54 兼容样例全部通过；组件问答决策树 54 样例可达且无歧义；52 内置技能登记校验通过（速查表格修正后复跑同结果）。
+- 全量测试：299 通过 0 失败。刷基线前首轮 298 通过、EmitBaseline 1 失败为预期信号（内容变更未刷基线）；`UPDATE_EMIT_BASELINE=1 dotnet test --filter EmitBaseline` 刷新后复跑全绿。
+- emit 基线（526 条）：changed 316（全部为 md 版本戳产物，配对键 316），added 0 / removed 0；design-system.yaml 48 项哈希不变。
+- emit 归一化差异：HEAD 75dacf5 / 3.34.0 源码经 `git archive` 解包后独立构建全量 emit，对比工作区全量 emit，两侧各自把版本号替换为占位后比较；对照基有效性已验（旧侧 version 3.34.0 且无新句，新侧 3.35.0 且含新句）。123 个产物——collaboration-AGENTS.md 54、doc-AGENTS.md 53、frontend-AGENTS.md 15、根 AGENTS.md 1（reactOnly-ai 速查表）；其余根 AGENTS 53、backend、infra、ui、application、infrastructure、design-system.yaml、指针文件 0 变化，added 0 / removed 0。
+- 差异整集合核对（逐行去重，不抽查）：删除行 6 种 = 基线条旧文 54 + status 行旧文 53 + 路由条旧文 15 + 「React Router 6（路由管理）」3 + 「React 19 + TypeScript + Vite」3 + 速查表格 1；新增行 6 种为各自新文，计数一一对应；逐文件 +1 −1（reactLinkdotNet-ai 的 frontend-AGENTS.md 3 个为 +3 −3），无文件多带一行。「React Router 6」「React 19 + TypeScript」产物残留 0。
+- `--audit`：0 项发现（high 0 / low 0）；报告为本地产物未入库。
+- 提交：本批单个提交；3.34.0（fe86736 + 75dacf5）在本批提交时仍未推送。
+
+## 例行收口
+
+- TASK.md 滚动：FEEDBACK7 置 DONE 移入最近完成表，表超 5 条；淘汰 RULE-20261206-FEEDBACK4 行并删档案——无在途任务引用，逐条结论在 808e006 提交信息与规则正文，回执由 `tasks/RULE-20261206-FEEDBACK5.md` 的 7 条合并口径承接（FEEDBACK4 档案另有的两点目标项目注意事项已在 808e006「风险」行：已定制 design-system.yaml 的项目升级后以 yaml 为准；手改过的 infra-AGENTS.md 需 `--force` 才更新）。DEPLOY 行因 DEPLOY-T2 待启动节与 SKILLS3 回执要点仍由其档案承接而保留（DEDUP 行因 DEDUP-T2 引用其档案同款先例）。tasks/ 目录 6 个档案与两表任务一一对应，无孤儿档。
+- DEPLOY-T2 目标版本顺延为 3.35.0 → 3.36.0（TASK.md 行与 `tasks/RULE-20261204-DEPLOY.md` 待启动节同步）。
+- artifacts 清理：本会话创建的测试输出、emit 对照、审计报告目录与 /tmp 对照源在收口时全部删除。
+
+## 回执口径
+
+处理结果随 3.35.0 发布生效；目标项目 `--upgrade` 后 `.ai-rule-feedback.md` 这 3 条可删除。
+
+- 条目 1 后半句未采纳：不阻塞验收的基线缺陷维持既有口径（交付说明列既有失败清单、不修），不另设 `tasks/<ID>.md` 登记。
+- 条目 2：T010 收尾把需求 / 设计留在 `draft`、把同步修改过的已批准设计改为 `in-review` 的处理符合新口径；这些文档按新句在交付说明列为待确认项，用户确认后由会话写回 `approved`。
+- 条目 3：T011 取 8.5.3 的做法符合新口径；reactLinkdotNet-ai 组合的技术栈行不再写「React 19 / React Router 6」，版本以仓库锁定为准。
+- 发布口径：3.34.0 若与本批一并推送则不单独发布，RULE-20261208-FEEDBACK6 的 4 条随 3.35.0 生效（附注已补入该档案）；需 3.34.0 单独发布时先推 75dacf5 再推 master。

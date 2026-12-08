@@ -19,11 +19,11 @@ dependencies: [agents-root]
 ## 技术栈
 
 ### 前端
-- React 19 + TypeScript + Vite
+- React + TypeScript + Vite；版本以仓库锁定为准，不主动升级，新项目先联网检索当前最新正式版
 - Tailwind CSS 4（原子化样式，唯一样式引擎：CSS-first 配置，主题 token 集中在 `src/styles/globals.css` 的 `@theme`）
 - shadcn/ui（基于 Radix UI 的复制式组件，不是 npm 安装的组件库，组件代码落在 `src/components/ui/`）
 - lucide-react（唯一图标库）
-- React Router 6（路由管理）
+- React Router（路由管理）
 - Zustand（全局状态管理：用户信息、权限、通知、Agent 会话等跨组件共享状态）
 - Axios（HTTP 客户端）
 - class-variance-authority + `cn` 包（shadcn 标配的变体与类名合并工具）
