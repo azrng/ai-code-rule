@@ -169,7 +169,7 @@
           "| --- | --- | --- |",
           "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、Service、Repository、脚本或数据链路时 |",
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -601,14 +601,14 @@
           {
             "when": [
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc",
                   "design-system"
                 ]
               },
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc"
                 ]
@@ -900,7 +900,7 @@
           "| --- | --- | --- |",
           "{{slot:fs-subr-frontend}}",
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、数据口径与接口说明 | 涉及阶段 0、文档维护或数据口径时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、数据口径与接口说明 | 涉及阶段 0、文档维护或数据口径时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -994,7 +994,7 @@
           "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、数据层、AI 交互展示、前端 smoke test | 涉及界面实现、交互或数据来源时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "| `ai-AGENTS.md` | 模型调用封装、密钥安全、流式、Prompt、会话管理 | 涉及任何 AI / 模型 / 流式交互时 |",
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、数据口径、AI 产品交互补充 | 涉及阶段 0、文档维护或 AI 交互设计时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、数据口径、AI 产品交互补充 | 涉及阶段 0、文档维护或 AI 交互设计时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -1377,7 +1377,7 @@
       "slots": {
         "wl-subr-2": "| `frontend-AGENTS.md` | 界面、页面、视图、表单、交互、样式、前端 smoke test | 涉及任何用户界面或客户端交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
         "wl-subr-3": "| `backend-AGENTS.md` | 服务逻辑、接口、数据访问、鉴权、缓存、异常处理、后端测试 | 涉及业务服务、接口、任务处理或数据持久化时 |",
-        "wl-subr-4": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护、设计系统时 |",
+        "wl-subr-4": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护、设计系统时；或首次创建 / 改写 README 时 |",
         "wl-subr-5": "| `infra-AGENTS.md` | 启动方式、环境变量、打包、部署链路 | 涉及运行环境、构建、发布、部署时 |",
         "wl-dev_-4": "设计文档   →   界面与功能实现   →   业务与数据实现   →   联调与交付",
         "wl-dev_-5": "（用户确认）    （界面实现角色）      （业务实现角色）       （协作联调角色）",
@@ -1414,7 +1414,7 @@
       "slots": {
         "wl-subr-2": "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
         "wl-subr-3": "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、服务、Repository 或桥接逻辑时 |",
-        "wl-subr-4": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+        "wl-subr-4": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
         "wl-subr-5": "| `infra-AGENTS.md` | Docker、端口、环境变量、构建打包链路 | 涉及部署、容器化、环境变量或交付链路时 |",
         "wl-dev_-4": "设计文档   →   前端实现        →   后端实现         →   联调与交付",
         "wl-dev_-5": "（用户确认）    （界面实现角色）    （业务实现角色）      （协作联调角色）",
@@ -1488,7 +1488,7 @@
           "{{slot:tr-subr-2}}",
           "| `backend-AGENTS.md` | Tauri Command、Rust 服务、SQLite、本地文件、系统能力、后端测试 | 涉及 `src-tauri/` 或本地能力实现时 |",
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -1703,14 +1703,14 @@
           {
             "when": [
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc",
                   "design-system"
                 ]
               },
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc"
                 ]
@@ -1760,14 +1760,14 @@
           {
             "when": [
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc",
                   "design-system"
                 ]
               },
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc"
                 ]
@@ -1817,14 +1817,14 @@
           {
             "when": [
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc",
                   "design-system"
                 ]
               },
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc"
                 ]
@@ -1872,7 +1872,7 @@
           "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -1919,7 +1919,7 @@
           "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -1966,7 +1966,7 @@
           "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -2556,14 +2556,14 @@
           {
             "when": [
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc",
                   "design-system"
                 ]
               },
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc"
                 ]
@@ -2613,14 +2613,14 @@
           {
             "when": [
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc",
                   "design-system"
                 ]
               },
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc"
                 ]
@@ -2670,14 +2670,14 @@
           {
             "when": [
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc",
                   "design-system"
                 ]
               },
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc"
                 ]
@@ -2725,7 +2725,7 @@
           "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -2772,7 +2772,7 @@
           "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -2819,7 +2819,7 @@
           "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "{{slot:wb-subr-be}}",
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -3123,14 +3123,14 @@
           {
             "when": [
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc",
                   "design-system"
                 ]
               },
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc"
                 ]
@@ -3199,7 +3199,7 @@
             ]
           },
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -3265,7 +3265,7 @@
             ]
           },
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -3324,7 +3324,7 @@
           "| --- | --- | --- |",
           "| `application-AGENTS.md` | 命令解析、Service、配置、日志、异常处理与测试 | 涉及控制台实现与验证时 |",
           {
-            "line": "| `doc-AGENTS.md` | 需求文档 | 涉及需求整理、文档维护或归档时 |",
+            "line": "| `doc-AGENTS.md` | 需求文档 | 涉及需求整理、文档维护或归档时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -3411,7 +3411,7 @@
           ]
         },
         {
-          "line": "| `doc-AGENTS.md` | 需求文档、作业契约与运维说明 | 涉及需求整理、文档维护或归档时 |",
+          "line": "| `doc-AGENTS.md` | 需求文档、作业契约与运维说明 | 涉及需求整理、文档维护或归档时；或首次创建 / 改写 README 时 |",
           "features": [
             "doc"
           ]
@@ -3567,7 +3567,7 @@
           "| --- | --- | --- |",
           "| `backend-AGENTS.md` | 包实现、公开 API 契约、示例宿主、数据访问与逐包测试 | 涉及包公开 API、包实现、示例宿主或测试时 |",
           {
-            "line": "| `doc-AGENTS.md` | 包契约说明、README / CHANGELOG / ARCHITECTURE 与文档站 | 涉及包文档、版本记录或 API 契约说明时 |",
+            "line": "| `doc-AGENTS.md` | 包契约说明、README / CHANGELOG / ARCHITECTURE 与文档站 | 涉及包文档、版本记录或 API 契约说明时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -3663,7 +3663,7 @@
           "| --- | --- | --- |",
           "| `backend-AGENTS.md` | 服务端逻辑、数据访问、缓存、异常处理、服务端测试 | 涉及接口、Service、Repository、脚本或数据链路时 |",
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护、契约说明时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护、契约说明时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -3812,14 +3812,14 @@
           {
             "when": [
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护、设计系统时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护、设计系统时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc",
                   "design-system"
                 ]
               },
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护、契约说明时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护、契约说明时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc"
                 ]
@@ -3904,14 +3904,14 @@
           {
             "when": [
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护、设计系统时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护、设计系统时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc",
                   "design-system"
                 ]
               },
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护、契约说明时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护、契约说明时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc"
                 ]
@@ -3995,14 +3995,14 @@
           {
             "when": [
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、AI 产品交互补充、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、AI 产品交互补充、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc",
                   "design-system"
                 ]
               },
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、AI 产品交互补充 | 涉及阶段 0、文档维护或契约说明时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、AI 产品交互补充 | 涉及阶段 0、文档维护或契约说明时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc"
                 ]
@@ -4326,14 +4326,14 @@
           {
             "when": [
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc",
                   "design-system"
                 ]
               },
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc"
                 ]
@@ -4442,7 +4442,7 @@
             ]
           },
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、契约说明与设计系统 | 涉及阶段 0、架构契约或文档维护时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明与设计系统 | 涉及阶段 0、架构契约或文档维护时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -4550,7 +4550,7 @@
             ]
           },
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]
@@ -4644,14 +4644,14 @@
           {
             "when": [
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc",
                   "design-system"
                 ]
               },
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc"
                 ]
@@ -4778,14 +4778,14 @@
           {
             "when": [
               {
-                "line": "| `doc-AGENTS.md` | 设计文档、`design-system.yaml` | 涉及设计说明、规则维护时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档、`design-system.yaml` | 涉及设计说明、规则维护时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc",
                   "design-system"
                 ]
               },
               {
-                "line": "| `doc-AGENTS.md` | 设计文档 | 涉及设计说明、规则维护时 |",
+                "line": "| `doc-AGENTS.md` | 设计文档 | 涉及设计说明、规则维护时；或首次创建 / 改写 README 时 |",
                 "features": [
                   "doc"
                 ]
@@ -4874,7 +4874,7 @@
           "| `frontend-AGENTS.md` | 界面、页面、视图、表单、交互、样式、前端 smoke test | 涉及任何用户界面或客户端交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
           "| `backend-AGENTS.md` | 服务逻辑、接口、数据访问、鉴权、缓存、异常处理、后端测试 | 涉及业务服务、接口、任务处理或数据持久化时 |",
           {
-            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护、设计系统时 |",
+            "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护、设计系统时；或首次创建 / 改写 README 时 |",
             "features": [
               "doc"
             ]

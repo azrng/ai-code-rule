@@ -74,7 +74,7 @@ public sealed class FeatureToggleTests
         Assert.Contains("3. 再阅读相关模块与现有实现，确认复用点后再动手。", root.Content, StringComparison.Ordinal);
         Assert.DoesNotContain("4. 再阅读相关模块", root.Content, StringComparison.Ordinal);
         // doc 行落到无 design-system 的 doc 档，doc 文件本身保留
-        Assert.Contains("| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时 |", root.Content, StringComparison.Ordinal);
+        Assert.Contains("| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时；或首次创建 / 改写 README 时 |", root.Content, StringComparison.Ordinal);
         Assert.Contains(files, file => file.Output == "doc-AGENTS.md");
     }
 
