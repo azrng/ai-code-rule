@@ -20,7 +20,7 @@ dependencies: [agents-root]
 - Electron（渲染进程）+ Vue 3 + TypeScript + Vite
 - Element Plus 组件库（唯一组件体系）
 - Element Plus Icons（唯一图标库，尺寸统一 18-24px）
-- Vue Router 4（页面与导航）
+- Vue Router（页面与导航）
 - Pinia（仅用于客户端跨组件共享状态）
 - Element Plus Form + Valibot（表单与校验；schema 统一收敛在 `schemas/`）
 - 组件测试：Vitest + Vue Test Utils

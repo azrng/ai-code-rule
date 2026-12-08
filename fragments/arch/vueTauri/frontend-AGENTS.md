@@ -20,7 +20,7 @@ dependencies: [agents-root]
 - Vue 3 + TypeScript + Vite
 - Tailwind CSS（唯一样式体系）
 - Radix Vue（reka-ui）Primitive + `class-variance-authority` + `clsx` / `tailwind-merge`（推荐的组件基础设施）
-- Vue Router 4（页面与导航）
+- Vue Router（页面与导航）
 - TanStack Query for Vue（异步数据状态）
 - Pinia（仅用于客户端跨组件共享状态）
 - VeeValidate + Zod（表单与校验）

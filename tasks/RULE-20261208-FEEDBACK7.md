@@ -34,7 +34,7 @@
   - `arch/reactLinkdotNet-ai/frontend-AGENTS.md` 技术栈两行对齐非 AI 变体：「React + TypeScript + Vite；版本以仓库锁定为准，不主动升级，新项目先联网检索当前最新正式版」与「React Router（路由管理）」。
   - 范围外发现、同批并入（较用户确认的方案多一格）：产物残留扫描发现 reactOnly-ai 根 `AGENTS.md`「技术栈总览（速查）」表写「React 19 + TypeScript + Vite」（manifest `fsai-extr-0` 内嵌文本，片段 grep 不覆盖），而同组合 frontend-AGENTS 走「版本以仓库锁定为准」——本就不一致；改为「React + TypeScript + Vite」，无测试钉该字面量。
 - 保留「6.4 起提供」而非彻底去数字：它是存量回退的判据（锁在 5.x 的项目没有该 API），是不会过期的历史事实；「6」被读成当前主版本才会过期。存量回退半句是较反馈多加的——没有它，锁在 6.4 以下的项目会在「以仓库锁定为准」与「使用该 API」之间无解。
-- 兄弟片段核对：`routing-management-vue.md` 无版本号；`angular-routing.md` 只有存量边界（≤ 18）、不约束新项目路径；`stack-react-radix.md`（reactTauriExe / Electron React）不含路由条；`skills/` 无 React Router 字样。「Tailwind CSS 4」为结构性基线（CSS-first 配置为 v4 专有），vueOnly-ai 速查表的「Vue 3」不在本条范围，均未动。
+- 兄弟片段核对：`routing-management-vue.md` 无版本号（Vue 技术栈行的「Vue Router 4」当时漏查，见文末补遗）；`angular-routing.md` 只有存量边界（≤ 18）、不约束新项目路径；`stack-react-radix.md`（reactTauriExe / Electron React）不含路由条；`skills/` 无 React Router 字样。「Tailwind CSS 4」为结构性基线（CSS-first 配置为 v4 专有），未动；vueOnly-ai 速查表的「Vue 3」当时未动，见文末补遗。
 - 影响面：路由条 → 15 个 `frontend-AGENTS.md`（经 `arch/reactLinkdotNet/frontend-AGENTS.md` 传导到 reactLinkdotNet、reactLinkdotNetSingle、reactLinkPython 各 3 拓扑，加 reactLinkdotNet-ai 3 拓扑、reactOnly、reactOnly-ai、reactWailsExe）；技术栈两行 → reactLinkdotNet-ai 的 3 个（reactOnly-ai 走非 AI 技术栈片段）；速查表格 → reactOnly-ai 根 `AGENTS.md` 1 个。
 
 ## 验证记录
@@ -61,3 +61,22 @@
 - 条目 2：T010 收尾把需求 / 设计留在 `draft`、把同步修改过的已批准设计改为 `in-review` 的处理符合新口径；这些文档按新句在交付说明列为待确认项，用户确认后由会话写回 `approved`。
 - 条目 3：T011 取 8.5.3 的做法符合新口径；reactLinkdotNet-ai 组合的技术栈行不再写「React 19 / React Router 6」，版本以仓库锁定为准。
 - 发布口径：3.34.0 若与本批一并推送则不单独发布，RULE-20261208-FEEDBACK6 的 4 条随 3.35.0 生效（附注已补入该档案）；需 3.34.0 单独发布时先推 75dacf5 再推 master。
+- 补遗回执：Vue 族组合（vueOnly-ai、vueOnly、vueLinkdotNet / vueLinkdotNetSingle / vueLinkPython、vueWailsExe、vueTauri、Electron-Vue）技术栈行的「Vue Router 4」已去掉主版本号，新项目按技术栈条取最新正式版（vue-router 当前 5.x），随 3.35.0 生效。
+
+## 补遗：Vue 族技术栈行对齐（并入 3.35.0）
+
+- 起因：主批收口时「发现但不碰」列出 vueOnly-ai 根 `AGENTS.md` 速查表「Vue 3 + TypeScript + Vite」，用户要求一并处理。
+- 事实核对（npm registry，2026-12-08）：`vue-router` latest = 5.6.1（peerDependencies：vue `^3.5.34 || ^3.6.0-0 || ^4.0.0`），Vue 技术栈行写死的「Vue Router 4」已过期——与条目 3 的「React Router 6」同款，是主批残留扫描只搜了 React Router 的遗漏；`vue` latest = 3.5.47，「Vue 3」本身不过期，按用户要求对齐 React 族写法（版本交给技术栈条）。
+- 范围较字面的「一格」扩大，原因：vueOnly-ai 的 `frontend-AGENTS.md` 由共享片段拼出，只改根速查表则它自己的子规则仍写死。
+  - manifest `fsai-extr-0`（vueOnly-ai 速查表）：「Vue 3 + TypeScript + Vite」→「Vue + TypeScript + Vite」。
+  - `shared/frontend/stack-vue-element.md`：「Vue 3 + TypeScript + Vite」→「Vue + TypeScript + Vite；版本以仓库锁定为准，不主动升级，新项目先联网检索当前最新正式版」（与 `stack-react-tailwind.md` 首行同款，原整段无版本来源条款）；「Vue Router 4（路由管理）」→「Vue Router（路由管理）」。
+  - `arch/vueOnly/frontend-AGENTS.md`「工作内容」首句：「基于 Vue 3 + Vite 实现…」→「基于 Vue + Vite 实现…」（与 reactOnly 同句对齐）。
+  - 另两处「Vue Router 4（页面与导航）」→「Vue Router（页面与导航）」：`arch/vueTauri/frontend-AGENTS.md`、`shared/skeletons/electron/frontend-vue-AGENTS.md`。
+- 影响面（emit 实测）：16 个产物——vueOnly-ai 根 `AGENTS.md` 1 个（速查表）；`frontend-AGENTS.md` 15 个：技术栈两行 12 个（vueOnly、vueOnly-ai、vueWailsExe、vueLinkdotNet / vueLinkdotNetSingle / vueLinkPython 各 3 拓扑），路由行 3 个（vueTauri、vueElectron、vueElectronDotNet），工作内容句 2 个（vueOnly、vueOnly-ai）。design-system.yaml 与其余产物 0 变化。
+- 验证：`--check` 54 样例通过；全量测试 299 通过 0 失败（刷基线前 EmitBaseline 1 失败为预期信号）；基线相对 7e41221 changed 16（配对键 16，added 0 / removed 0）；emit 差异（HEAD 7e41221 与工作区同为 3.35.0，直接对比）逐行去重 = 删除 4 种 / 新增 4 种（技术栈行 ×12、路由行 ×3、工作内容句 ×2、速查表格 ×1），逐文件行数与预期一一对应；「Vue Router 4」产物残留 0；`--audit` 0 项发现。
+- 未动并上报（发现但不碰）：
+  1. `nuxtFullstack`「Nuxt 3 + Vue 3」（`frontend-AGENTS.md` 与 `design-system.yaml`）：npm `nuxt` latest = 4.7.1，已过期；但 Nuxt 4 的目录结构等口径与 3 不同，需单独评估后改，不是去个数字。
+  2. 其余「Vue 3 + TypeScript」描述：`arch/vueTauri/frontend-AGENTS.md`（技术栈行与「基于 Vue 3 + Vite 实现…」）、`shared/skeletons/electron/frontend-vue-AGENTS.md`（「Electron（渲染进程）+ Vue 3 + …」与同款工作内容句）。
+  3. design-system.yaml 技术栈注释行的「Vue 3」：Vue 族 16 个 yaml（产物归项目所有，已定制不覆盖）。
+  4. `stack-react-radix.md` 与 Electron Vue / React 骨架的技术栈段没有版本来源条款，与 `stack-react-tailwind.md`、`stack-angular-zorro.md`、本补遗后的 `stack-vue-element.md` 不齐。
+- 版本：并入 3.35.0 不单独升版（同任务同日未发布，沿 75dacf5「并入 3.34.0」先例）；基线随内容变更刷新；按「提交后发现问题优先追加修复提交」不改写 7e41221。
