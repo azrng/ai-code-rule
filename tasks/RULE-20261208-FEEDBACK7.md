@@ -74,9 +74,32 @@
   - 另两处「Vue Router 4（页面与导航）」→「Vue Router（页面与导航）」：`arch/vueTauri/frontend-AGENTS.md`、`shared/skeletons/electron/frontend-vue-AGENTS.md`。
 - 影响面（emit 实测）：16 个产物——vueOnly-ai 根 `AGENTS.md` 1 个（速查表）；`frontend-AGENTS.md` 15 个：技术栈两行 12 个（vueOnly、vueOnly-ai、vueWailsExe、vueLinkdotNet / vueLinkdotNetSingle / vueLinkPython 各 3 拓扑），路由行 3 个（vueTauri、vueElectron、vueElectronDotNet），工作内容句 2 个（vueOnly、vueOnly-ai）。design-system.yaml 与其余产物 0 变化。
 - 验证：`--check` 54 样例通过；全量测试 299 通过 0 失败（刷基线前 EmitBaseline 1 失败为预期信号）；基线相对 7e41221 changed 16（配对键 16，added 0 / removed 0）；emit 差异（HEAD 7e41221 与工作区同为 3.35.0，直接对比）逐行去重 = 删除 4 种 / 新增 4 种（技术栈行 ×12、路由行 ×3、工作内容句 ×2、速查表格 ×1），逐文件行数与预期一一对应；「Vue Router 4」产物残留 0；`--audit` 0 项发现。
-- 未动并上报（发现但不碰）：
+- 未动并上报（发现但不碰；2026-12-09 续处理见文末「补遗：版本口径对齐」，其中第 3 项经核实为升级指纹、决定不动）：
   1. `nuxtFullstack`「Nuxt 3 + Vue 3」（`frontend-AGENTS.md` 与 `design-system.yaml`）：npm `nuxt` latest = 4.7.1，已过期；但 Nuxt 4 的目录结构等口径与 3 不同，需单独评估后改，不是去个数字。
   2. 其余「Vue 3 + TypeScript」描述：`arch/vueTauri/frontend-AGENTS.md`（技术栈行与「基于 Vue 3 + Vite 实现…」）、`shared/skeletons/electron/frontend-vue-AGENTS.md`（「Electron（渲染进程）+ Vue 3 + …」与同款工作内容句）。
   3. design-system.yaml 技术栈注释行的「Vue 3」：Vue 族 16 个 yaml（产物归项目所有，已定制不覆盖）。
   4. `stack-react-radix.md` 与 Electron Vue / React 骨架的技术栈段没有版本来源条款，与 `stack-react-tailwind.md`、`stack-angular-zorro.md`、本补遗后的 `stack-vue-element.md` 不齐。
 - 版本：并入 3.35.0 不单独升版（同任务同日未发布，沿 75dacf5「并入 3.34.0」先例）；基线随内容变更刷新；按「提交后发现问题优先追加修复提交」不改写 7e41221。
+
+## 补遗：版本口径对齐（并入 3.35.0，2026-12-09）
+
+- 起因：Vue 补遗收口时上报 4 项未动，用户裁决「一起修改了吧」。
+- 事实核对：
+  1. npm `nuxt` latest = 4.7.1，「Nuxt 3」已过期。
+  2. Nuxt 官方文档（4.x Directory Structure）：`app/` 是应用主目录，`server/`、`public/`、`shared/`、`modules/`、`content/`、`layers/` 与 `nuxt.config.ts` 在项目根。现有规则只写 `pages/`、`layouts/`、`components/`、`composables/`、`app.vue` 的目录名，没说所在层级，新建的 Nuxt 4 项目会被读成根目录结构。
+  3. `DesignSystemGuard.GetTechStackMismatchWarning` 对 design-system.yaml 顶部「# 技术栈：」锚点做整行精确比较，不一致即提示「技术栈描述不同，请核对」（`--upgrade` 与交互生成都触发）。
+- 上报的第 3 项（Vue 族 15 个 design-system.yaml 锚点里的「Vue 3」）不做：锚点是升级时的栈指纹而不是规则文本；Vue 最新仍是 3.x，锚点对新项目依然准确；改了会让存量已定制项目每次升级都收到栈不匹配提示，规则层面没有收益。
+- 落地：
+  - `arch/nuxtFullstack/frontend-AGENTS.md`：技术栈行「Nuxt 3 + Vue 3 + TypeScript」→「Nuxt + Vue + TypeScript」并补版本来源句；「Nuxt / 文件路由规范」补目录位置口径——`pages/`、`layouts/`、`components/`、`composables/`、`app.vue` 的所在位置以锁定版本的 Nuxt 约定与 `nuxt.config.ts` 的 `srcDir` 为准，Nuxt 4 起默认在 `app/` 下，Nuxt 3 默认在项目根，不为对齐目录位置迁移。
+  - `arch/nuxtFullstack/design-system.yaml`：栈锚点与 `meta.tech_stack.framework` 去版本号。Nuxt 3 的锚点对新建的 Nuxt 4 项目是错误描述，必须改；存量已定制的 Nuxt 项目升级时会收到栈描述不一致提示，属应知会的基线变化。
+  - manifest：nuxtFullstack 样例 label「Nuxt 3 全栈」→「Nuxt 全栈」，样例 desc 与前端组件 desc 同步去版本号（展示文案，无测试钉住）。
+  - `arch/vueTauri/frontend-AGENTS.md`、`shared/skeletons/electron/frontend-vue-AGENTS.md`：「Vue 3 + TypeScript + Vite」→「Vue + TypeScript + Vite」并补版本来源句；「基于 Vue 3 + Vite 实现…」→「基于 Vue + Vite 实现…」。
+  - 版本来源句补齐：`shared/frontend/stack-react-radix.md`（reactTauriExe / Electron-React 共用）与 `arch/nextFullstack/frontend-AGENTS.md`。Next 不在上报清单内，是 Nuxt 的镜像伙伴，只补 Nuxt 会让这一对不齐。
+  - manifest `vars.last_updated` → 2026-12-09（内容跨零点变更，3.35.0 未发布）。
+- 影响面（emit 实测，日期戳归一化后）：9 个产物——`frontend-AGENTS.md` 8 个（nextFullstack、nuxtFullstack、reactTauriExe、reactElectron、reactElectronDotNet、vueTauri、vueElectron、vueElectronDotNet）+ nuxtFullstack 的 `design-system.yaml` 1 个；其余产物 0 变化。
+- 验证：`--check` 54 样例通过；全量测试 299 通过 0 失败（刷基线前 EmitBaseline 1 失败为预期信号）；基线相对 3576916 changed 317（316 个 md 的 `last_updated` 日期戳 + nuxtFullstack 的 design-system.yaml，配对键 317，added 0 / removed 0）；emit 差异逐行去重与上述改动一一对应；「Vue Router 4」产物残留 0，「Nuxt 3」只剩目录位置口径里的存量边界表述；`--audit` 0 项发现。
+- 未动并上报（发现但不碰）：
+  1. nuxtFullstack 的 design-system.yaml 是 Next 那份的近似拷贝（412 行中 28 行不同），14 处是 Next / React 专有概念，与它自己的 Nuxt 规则正文矛盾：`state_global` 写 Zustand（规则是 Pinia）；`state_server` / `server_rule` / `server_state` 写 Server Component + Server Action + Route Handler（规则是 `useFetch` / `useAsyncData` + Nitro 路由）；页面状态写 `loading.tsx` / `not-found.tsx`（规则是文件路由 + `app.vue`）；`do` / `dont` 里的 Server Component / Server Action / Zustand。这是框架语义错误而不是版本写死，需按规则正文逐项改写，建议单独处理。
+  2. 版本口径的剩余空白：flutterMobile（「Flutter + Dart」）、mauiMobile（「.NET MAUI + XAML」）、staticHtml（「Bootstrap 5（唯一 CSS 框架，通过 CDN 引入）」）的技术栈段没有任何版本表述；generalFrontend / generalProject 是框架无关口径（「以现有项目为准」），不涉及。
+  3. manifest 中 Vue 族样例的展示文案仍写「Vue 3」（label / desc 约 20 处，如「Vue 3 前端（.NET 分离）」）：是展示名而不是规则，Vue 最新仍是 3.x，未动。
+- 版本：并入 3.35.0 不单独升版——父任务仍未推送，按「收尾未推送的小额后续不新开号」口径；本节是跨零点的同一会话续作。

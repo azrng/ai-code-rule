@@ -2,7 +2,7 @@
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
     "version": "3.35.0",
-    "last_updated": "2026-12-08"
+    "last_updated": "2026-12-09"
   },
   "schema_version": 3,
   "line_ending": "LF",
@@ -3882,7 +3882,7 @@
       "id": "web-frontend-nuxt",
       "kind": "frontend",
       "label": "Nuxt 全栈前端",
-      "desc": "Nuxt 3 全栈组合的 Vue / 文件路由界面组件",
+      "desc": "Nuxt 全栈组合的 Vue / 文件路由界面组件",
       "when": {
         "form": "web",
         "backend": "node",
@@ -5725,8 +5725,8 @@
     },
     {
       "profile": "nuxtFullstack",
-      "label": "Nuxt 3 全栈",
-      "desc": "Nuxt 3（Nitro）+ Prisma，同构全栈单工程",
+      "label": "Nuxt 全栈",
+      "desc": "Nuxt（Nitro）+ Prisma，同构全栈单工程",
       "family": "web-fullstack",
       "selection": {
         "form": "web",

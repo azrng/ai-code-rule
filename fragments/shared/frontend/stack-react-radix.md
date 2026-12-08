@@ -1,5 +1,5 @@
 ### 前端
-- React + TypeScript + Vite
+- React + TypeScript + Vite；版本以仓库锁定为准，不主动升级，新项目先联网检索当前最新正式版
 - Tailwind CSS 4（唯一样式体系：CSS-first 配置，主题 token 集中在 `src/styles/globals.css` 的 `@theme`，不使用 tailwind.config.js）
 - Radix UI Primitive + `class-variance-authority` + `clsx` / `tailwind-merge`（推荐的组件基础设施）
 - React Router（页面与导航）

@@ -17,7 +17,7 @@ dependencies: [agents-root]
 ## 技术栈
 
 ### 前端
-- Next.js（App Router）+ React + TypeScript
+- Next.js（App Router）+ React + TypeScript；版本以仓库锁定为准，不主动升级，新项目先联网检索当前最新正式版
 - Tailwind CSS 4（唯一样式体系：CSS-first 配置，主题 token 集中在 `globals.css` 的 `@theme`）
 - `next/font`（统一字体接入）
 - shadcn/ui + Radix UI（如仓库已使用则沿用）

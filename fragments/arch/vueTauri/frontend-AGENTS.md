@@ -17,7 +17,7 @@ dependencies: [agents-root]
 ## 技术栈
 
 ### 前端
-- Vue 3 + TypeScript + Vite
+- Vue + TypeScript + Vite；版本以仓库锁定为准，不主动升级，新项目先联网检索当前最新正式版
 - Tailwind CSS（唯一样式体系）
 - Radix Vue（reka-ui）Primitive + `class-variance-authority` + `clsx` / `tailwind-merge`（推荐的组件基础设施）
 - Vue Router（页面与导航）
@@ -75,7 +75,7 @@ src/
 <!-- include: shared/ui/mock-boundary.md -->
 
 **工作内容**：
-1. 基于 Vue 3 + Vite 实现页面、布局、组件与导航结构。
+1. 基于 Vue + Vite 实现页面、布局、组件与导航结构。
 2. 页面内允许先用 mock 数据、假 Command 响应或本地 fixture 演示交互。
 3. 同步产出前端契约说明：字段定义、筛选条件、分页参数、表单校验规则、权限要求。
 4. 只要仓库未明确采用别的组件体系，优先走“Tailwind + Radix Vue / shadcn-vue 风格组件”的收敛路线。

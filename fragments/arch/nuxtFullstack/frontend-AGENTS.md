@@ -17,7 +17,7 @@ dependencies: [agents-root]
 ## 技术栈
 
 ### 前端
-- Nuxt 3 + Vue 3 + TypeScript（SSR 默认开启，按需关闭）
+- Nuxt + Vue + TypeScript（SSR 默认开启，按需关闭）；版本以仓库锁定为准，不主动升级，新项目先联网检索当前最新正式版
 - Tailwind CSS（唯一样式体系）
 - `@nuxt/fonts`（统一字体接入）
 - shadcn-vue / Radix Vue（如仓库已使用则沿用）
@@ -69,6 +69,7 @@ dependencies: [agents-root]
 
 ### Nuxt / 文件路由规范
 - 页面、布局统一使用文件系统路由：`pages/` 目录组织页面，`layouts/` 组织布局
+- `pages/`、`layouts/`、`components/`、`composables/`、`app.vue` 的所在位置以锁定版本的 Nuxt 约定与 `nuxt.config.ts` 的 `srcDir` 为准：Nuxt 4 起默认在 `app/` 目录下，Nuxt 3 默认在项目根；不为对齐目录位置迁移
 - 页面默认 SSR 渲染；只有纯客户端交互块才使用 `.client.vue` 或客户端组件约束
 - `app.vue` 只保留全局壳与 `NuxtLayout` / `NuxtPage`，不堆业务逻辑
 - 页面元信息（布局、中间件、鉴权标记）统一用 `definePageMeta` 声明
