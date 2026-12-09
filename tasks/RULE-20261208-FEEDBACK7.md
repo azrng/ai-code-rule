@@ -98,8 +98,27 @@
   - manifest `vars.last_updated` → 2026-12-09（内容跨零点变更，3.35.0 未发布）。
 - 影响面（emit 实测，日期戳归一化后）：9 个产物——`frontend-AGENTS.md` 8 个（nextFullstack、nuxtFullstack、reactTauriExe、reactElectron、reactElectronDotNet、vueTauri、vueElectron、vueElectronDotNet）+ nuxtFullstack 的 `design-system.yaml` 1 个；其余产物 0 变化。
 - 验证：`--check` 54 样例通过；全量测试 299 通过 0 失败（刷基线前 EmitBaseline 1 失败为预期信号）；基线相对 3576916 changed 317（316 个 md 的 `last_updated` 日期戳 + nuxtFullstack 的 design-system.yaml，配对键 317，added 0 / removed 0）；emit 差异逐行去重与上述改动一一对应；「Vue Router 4」产物残留 0，「Nuxt 3」只剩目录位置口径里的存量边界表述；`--audit` 0 项发现。
-- 未动并上报（发现但不碰）：
+- 未动并上报（发现但不碰；第 1、3 项已于同日后续处理，见文末「补遗：nuxt design-system.yaml 框架语义修正与 Vue 样例展示文案」）：
   1. nuxtFullstack 的 design-system.yaml 是 Next 那份的近似拷贝（412 行中 28 行不同），14 处是 Next / React 专有概念，与它自己的 Nuxt 规则正文矛盾：`state_global` 写 Zustand（规则是 Pinia）；`state_server` / `server_rule` / `server_state` 写 Server Component + Server Action + Route Handler（规则是 `useFetch` / `useAsyncData` + Nitro 路由）；页面状态写 `loading.tsx` / `not-found.tsx`（规则是文件路由 + `app.vue`）；`do` / `dont` 里的 Server Component / Server Action / Zustand。这是框架语义错误而不是版本写死，需按规则正文逐项改写，建议单独处理。
   2. 版本口径的剩余空白：flutterMobile（「Flutter + Dart」）、mauiMobile（「.NET MAUI + XAML」）、staticHtml（「Bootstrap 5（唯一 CSS 框架，通过 CDN 引入）」）的技术栈段没有任何版本表述；generalFrontend / generalProject 是框架无关口径（「以现有项目为准」），不涉及。
   3. manifest 中 Vue 族样例的展示文案仍写「Vue 3」（label / desc 约 20 处，如「Vue 3 前端（.NET 分离）」）：是展示名而不是规则，Vue 最新仍是 3.x，未动。
 - 版本：并入 3.35.0 不单独升版——父任务仍未推送，按「收尾未推送的小额后续不新开号」口径；本节是跨零点的同一会话续作。
+
+## 补遗：nuxt design-system.yaml 框架语义修正与 Vue 样例展示文案（并入 3.35.0，2026-12-09）
+
+- 起因：上一节上报的第 1、3 项，用户裁决「处理」。
+- nuxtFullstack 的 design-system.yaml：此前只把 Next 那份的头部、图标、表单与本地状态改成 Nuxt 口径，状态管理、取数、页面状态、目录归属、命名、do / dont 仍是 Next / React 概念，与它自己的 Nuxt 规则正文矛盾。本节按 `arch/nuxtFullstack/frontend-AGENTS.md` 的口径逐项改写，21 行替换、净增 3 行：
+  - 技术栈：`state_global` → Pinia；`state_server` → useFetch / useAsyncData + Nitro Server Routes；`server_rule` → Nitro 服务端路由内部直接复用 `server/utils/`，不绕路请求自己的 `/api`；原则「优先 Server Component」→「页面默认 SSR：取数统一 useFetch / useAsyncData，交互逻辑再下沉到客户端」。
+  - 状态管理：全局状态 tool → Pinia；`server_state` 三项 → useFetch / useAsyncData 取数（SSR + 缓存键）、浏览器端 `$fetch('/api/...')` 提交、server/api 路由服务浏览器调用与 Webhook（服务端内部逻辑直接复用 server/utils）。
+  - 页面状态：loading → `<NuxtLoadingIndicator>` + 取数 pending 态用 Skeleton；not-found → `throw createError({ statusCode: 404, fatal: true })`，由 `error.vue` 统一展示。
+  - 目录归属：`app` → app.vue / error.vue；`features` → `pages` / `layouts` / `composables`，业务域组件并入 `components` 的说明；`server` → Nitro 服务端路由（server/api、server/routes）与 server/utils 服务层。
+  - 命名：`hooks` → `composables`；组件命名补「（.vue 文件）」。
+  - 图标：「颜色通过 className 控制」→「颜色通过 class 控制」。
+  - do / dont：Server Component / Server Action / Zustand 四条换成 Nuxt 口径，dont 新增「不要在 setup 里裸写 $fetch 做首屏取数」。
+  - 结构契约：全仓检索没有技能或引擎按键名读这份 yaml，`DesignSystemYamlTests` 只要求可被 YAML 解析；栈锚点行未动。
+  - 依据边界：这些 Nuxt 用法（`useFetch` / `useAsyncData`、`$fetch`、`createError` + `error.vue`、`<NuxtLoadingIndicator>`、`server/api` / `server/utils`）按公开的 Nuxt 3 / 4 文档口径与既有规则正文写成，本会话只联网核实了目录结构，未逐条复核其余 API。
+- manifest 展示文案：Vue 族样例与组件的 label / desc 共 27 行「Vue 3」→「Vue」（如「Vue 3 前端（.NET 分离）」→「Vue 前端（.NET 分离）」、「Vue 3 SPA（Vite）」→「Vue SPA（Vite）」）；`bk-dv-1` 两行 yaml 栈锚点按上一节结论不动。无测试钉这些文案。
+- 影响面（emit 实测）：产物只有 nuxtFullstack 的 design-system.yaml 变化，manifest 文案不进产物。存量项目下次 `--upgrade` 时配方 `.ai-rule-profile.json` 的 `profile_label` 会随新文案刷新（`RecipeReplayer` 重放取当前样例 label），目标项目会看到一处文案 diff。
+- 验证：`--check` 54 样例通过；全量测试 299 通过 0 失败（含全部样例 yaml 可解析；刷基线前 EmitBaseline 1 失败为预期信号）；基线相对 178eb4e changed 1（配对键 1，added 0 / removed 0）；yaml 中 React / Next 专有概念残留 0；`--audit` 0 项发现。
+- 仍未动：flutterMobile、mauiMobile、staticHtml 的技术栈段没有版本口径（上一节第 2 项，用户本次未要求）。
+- 版本：并入 3.35.0 不单独升版（父任务仍未推送）。

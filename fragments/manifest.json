@@ -1216,8 +1216,8 @@
     {
       "id": "frontend-static-frontend-vue",
       "kind": "frontend",
-      "label": "Vue 3 纯前端界面",
-      "desc": "纯前端组合的 Vue 3 界面组件（vueOnly）",
+      "label": "Vue 纯前端界面",
+      "desc": "纯前端组合的 Vue 界面组件（vueOnly）",
       "when": {
         "form": "web",
         "backend": "none",
@@ -1403,8 +1403,8 @@
     {
       "id": "wails-frontend-vue",
       "kind": "frontend",
-      "label": "Wails + Vue 3 界面",
-      "desc": "Wails + Vue 3 的界面组件（vueWailsExe）",
+      "label": "Wails + Vue 界面",
+      "desc": "Wails + Vue 的界面组件（vueWailsExe）",
       "when": {
         "form": "desktop",
         "shell": "wails",
@@ -1569,8 +1569,8 @@
     {
       "id": "tauri-frontend-vue",
       "kind": "frontend",
-      "label": "Tauri + Vue 3 界面",
-      "desc": "Tauri + Vue 3 的界面组件（vueTauri）",
+      "label": "Tauri + Vue 界面",
+      "desc": "Tauri + Vue 的界面组件（vueTauri）",
       "when": {
         "form": "desktop",
         "shell": "tauri",
@@ -1850,8 +1850,8 @@
     {
       "id": "web-frontend-vue",
       "kind": "frontend",
-      "label": "Vue 3 前端（.NET 分离）",
-      "desc": "Web 前后端分离 Vue 3 的界面组件（vueLinkdotNet）",
+      "label": "Vue 前端（.NET 分离）",
+      "desc": "Web 前后端分离 Vue 的界面组件（vueLinkdotNet）",
       "when": {
         "form": "web",
         "backend": "dotnet",
@@ -1897,8 +1897,8 @@
     {
       "id": "web-frontend-vue-single-container",
       "kind": "frontend",
-      "label": "Vue 3 前端（.NET 分离·合并单容器）",
-      "desc": "Web 前后端分离 Vue 3 的界面组件（vueLinkdotNet，合并单容器部署）",
+      "label": "Vue 前端（.NET 分离·合并单容器）",
+      "desc": "Web 前后端分离 Vue 的界面组件（vueLinkdotNet，合并单容器部署）",
       "when": {
         "form": "web",
         "backend": "dotnet",
@@ -1944,8 +1944,8 @@
     {
       "id": "web-frontend-vue-none",
       "kind": "frontend",
-      "label": "Vue 3 前端（.NET 分离·非容器化）",
-      "desc": "Web 前后端分离 Vue 3 的界面组件（vueLinkdotNet，非容器化部署）",
+      "label": "Vue 前端（.NET 分离·非容器化）",
+      "desc": "Web 前后端分离 Vue 的界面组件（vueLinkdotNet，非容器化部署）",
       "when": {
         "form": "web",
         "backend": "dotnet",
@@ -2703,7 +2703,7 @@
     {
       "id": "web-frontend-python-vue",
       "kind": "frontend",
-      "label": "Vue 3 前端（FastAPI 分离）",
+      "label": "Vue 前端（FastAPI 分离）",
       "desc": "Web 前后端分离 Python 的界面组件（vueLinkPython）",
       "when": {
         "form": "web",
@@ -2750,7 +2750,7 @@
     {
       "id": "web-frontend-python-vue-single-container",
       "kind": "frontend",
-      "label": "Vue 3 前端（FastAPI 分离·合并单容器）",
+      "label": "Vue 前端（FastAPI 分离·合并单容器）",
       "desc": "Web 前后端分离 Python 的界面组件（vueLinkPython，合并单容器部署）",
       "when": {
         "form": "web",
@@ -2797,7 +2797,7 @@
     {
       "id": "web-frontend-python-vue-none",
       "kind": "frontend",
-      "label": "Vue 3 前端（FastAPI 分离·非容器化）",
+      "label": "Vue 前端（FastAPI 分离·非容器化）",
       "desc": "Web 前后端分离 Python 的界面组件（vueLinkPython，非容器化部署）",
       "when": {
         "form": "web",
@@ -5423,7 +5423,7 @@
     {
       "profile": "vueLinkdotNet",
       "label": "Vue + .NET 前后端分离",
-      "desc": "Vue 3 SPA（Vite）+ ASP.NET Core API（多项目 Clean Architecture 后端），双工程分离部署",
+      "desc": "Vue SPA（Vite）+ ASP.NET Core API（多项目 Clean Architecture 后端），双工程分离部署",
       "family": "web-fullstack",
       "selection": {
         "form": "web",
@@ -5439,7 +5439,7 @@
     {
       "profile": "vueLinkdotNet-single-container",
       "label": "Vue + .NET 合并单容器",
-      "desc": "Vue 3 SPA 构建产物并入 ASP.NET Core 镜像，仓库级单 Dockerfile 同进程伺服",
+      "desc": "Vue SPA 构建产物并入 ASP.NET Core 镜像，仓库级单 Dockerfile 同进程伺服",
       "family": "web-fullstack",
       "selection": {
         "form": "web",
@@ -5519,7 +5519,7 @@
     {
       "profile": "vueLinkdotNetSingle",
       "label": "Vue + .NET 前后端分离（单项目后端）",
-      "desc": "Vue 3 SPA（Vite）+ ASP.NET Core API（单项目整洁架构后端），双工程分离部署",
+      "desc": "Vue SPA（Vite）+ ASP.NET Core API（单项目整洁架构后端），双工程分离部署",
       "family": "web-fullstack",
       "selection": {
         "form": "web",
@@ -5535,7 +5535,7 @@
     {
       "profile": "vueLinkdotNetSingle-single-container",
       "label": "Vue + .NET 合并单容器（单项目后端）",
-      "desc": "Vue 3 SPA 构建产物并入单项目 ASP.NET Core 镜像，仓库级单 Dockerfile 同进程伺服",
+      "desc": "Vue SPA 构建产物并入单项目 ASP.NET Core 镜像，仓库级单 Dockerfile 同进程伺服",
       "family": "web-fullstack",
       "selection": {
         "form": "web",
@@ -5615,7 +5615,7 @@
     {
       "profile": "vueLinkPython",
       "label": "Vue + Python 前后端分离",
-      "desc": "Vue 3 SPA（Vite）+ FastAPI（Pydantic + SQLAlchemy），双工程分离部署",
+      "desc": "Vue SPA（Vite）+ FastAPI（Pydantic + SQLAlchemy），双工程分离部署",
       "family": "web-fullstack",
       "selection": {
         "form": "web",
@@ -5631,7 +5631,7 @@
     {
       "profile": "vueLinkPython-single-container",
       "label": "Vue + Python 合并单容器",
-      "desc": "Vue 3 SPA 构建产物并入 FastAPI 镜像，仓库级单 Dockerfile 同进程伺服",
+      "desc": "Vue SPA 构建产物并入 FastAPI 镜像，仓库级单 Dockerfile 同进程伺服",
       "family": "web-fullstack",
       "selection": {
         "form": "web",
@@ -5891,7 +5891,7 @@
     {
       "profile": "vueElectronDotNet",
       "label": "Vue + Electron + .NET 桌面应用",
-      "desc": "Vue 3 渲染进程 + .NET 本地后端（IPC）",
+      "desc": "Vue 渲染进程 + .NET 本地后端（IPC）",
       "family": "hybrid-app",
       "selection": {
         "form": "desktop",
@@ -5921,7 +5921,7 @@
     {
       "profile": "vueElectron",
       "label": "Vue + Electron 桌面应用",
-      "desc": "Vue 3 渲染进程 + Electron 主进程本地后端（IPC）",
+      "desc": "Vue 渲染进程 + Electron 主进程本地后端（IPC）",
       "family": "hybrid-app",
       "selection": {
         "form": "desktop",
@@ -5951,7 +5951,7 @@
     {
       "profile": "vueTauri",
       "label": "Vue + Tauri 桌面应用",
-      "desc": "Vue 3 前端 + Rust 后端（Tauri Command）",
+      "desc": "Vue 前端 + Rust 后端（Tauri Command）",
       "family": "hybrid-app",
       "selection": {
         "form": "desktop",
@@ -5981,7 +5981,7 @@
     {
       "profile": "vueWailsExe",
       "label": "Vue + Wails 桌面应用",
-      "desc": "Vue 3 前端 + Go 后端（Wails 绑定）",
+      "desc": "Vue 前端 + Go 后端（Wails 绑定）",
       "family": "hybrid-app",
       "selection": {
         "form": "desktop",
@@ -6056,7 +6056,7 @@
     {
       "profile": "vueOnly",
       "label": "Vue 纯前端 SPA",
-      "desc": "Vue 3（Vite）纯前端单页应用，无独立后端；数据走 mock / 本地存储 / 第三方 API",
+      "desc": "Vue（Vite）纯前端单页应用，无独立后端；数据走 mock / 本地存储 / 第三方 API",
       "family": "frontend-static",
       "selection": {
         "form": "web",
@@ -6071,7 +6071,7 @@
     {
       "profile": "vueOnly-ai",
       "label": "Vue 纯前端 + AI 产品",
-      "desc": "Vue 3（Vite）纯前端单页应用 + 前端 AI 能力：模型调用走托管网关 / 代理，密钥不下发浏览器",
+      "desc": "Vue（Vite）纯前端单页应用 + 前端 AI 能力：模型调用走托管网关 / 代理，密钥不下发浏览器",
       "family": "frontend-static",
       "selection": {
         "form": "web",

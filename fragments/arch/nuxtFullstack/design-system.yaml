@@ -19,14 +19,14 @@ meta:
     icons: "lucide-vue-next（唯一图标库，尺寸 18-24px）"
     ui: "shadcn/ui（如项目已使用则沿用）"
     forms: "VeeValidate + Zod"
-    state_global: "Zustand（仅客户端跨组件状态）"
-    state_server: "Server Component + Server Action + Route Handler"
+    state_global: "Pinia（仅客户端跨组件状态）"
+    state_server: "useFetch / useAsyncData + Nitro Server Routes"
   default_ports:
     frontend: 3000 # Nuxt 开发服务器 / 容器内端口
     database: 5432 # PostgreSQL / 容器内端口
   api_rule:
     browser_base: "/api"
-    server_rule: "Server Component 优先直接调用服务层，不通过 HTTP 回环请求自己的接口"
+    server_rule: "Nitro 服务端路由内部直接复用 server/utils/ 的服务层函数，不绕路请求自己的 /api"
     env_rule: "外部服务地址通过环境变量配置，禁止在客户端硬编码"
   usage:
     read_order:
@@ -36,7 +36,7 @@ meta:
     principles:
       - "优先复用已有布局、组件和 token"
       - "优先使用语义化 token，不直接写视觉常量"
-      - "优先 Server Component，最小化客户端边界"
+      - "页面默认 SSR：取数统一 useFetch / useAsyncData，交互逻辑再下沉到客户端"
       - "页面状态必须完整，不交付半成品视图"
 
 product:
@@ -227,7 +227,7 @@ state_management:
       - "局部 loading/error 状态"
       - "局部筛选、排序、临时交互反馈"
   global_state:
-    tool: "Zustand"
+    tool: "Pinia"
     use_for:
       - "侧边栏折叠状态"
       - "全局筛选条件"
@@ -237,9 +237,9 @@ state_management:
       - "把服务端分页列表整份塞进 store"
       - "把数据库结果作为唯一数据源长期缓存在 store"
   server_state:
-    default_pattern: "Server Component 直接取数"
-    mutation_pattern: "Server Action 提交后 revalidate"
-    route_handler_pattern: "仅用于外部消费、浏览器调用、Webhook 或文件流"
+    default_pattern: "useFetch / useAsyncData 取数（SSR + 缓存键）"
+    mutation_pattern: "浏览器端用 $fetch('/api/...') 相对地址提交，再刷新受影响的数据"
+    route_handler_pattern: "server/api 路由服务浏览器调用、Webhook 或文件流；服务端内部逻辑直接复用 server/utils"
   forms:
     library: "VeeValidate + Zod"
     rule: "校验规则与业务 schema 共用，不允许页面自行维护一份平行校验"
@@ -253,26 +253,28 @@ page_states:
     - "no-permission"
   guidance:
     loading:
-      implementation: "优先使用 route segment 的 loading.tsx 或 Skeleton"
+      implementation: "页面导航进度用 <NuxtLoadingIndicator>，取数 pending 态用 Skeleton"
     empty:
       implementation: "说明当前为空的原因，并给出引导动作"
     error:
       implementation: "错误信息可读、可恢复，提供重试或返回路径"
     not_found:
-      implementation: "资源不存在时使用 not-found.tsx，而不是展示空白页"
+      implementation: "资源不存在时 throw createError({ statusCode: 404, fatal: true })，由 error.vue 统一展示，而不是展示空白页"
     no_permission:
       implementation: "明确提示权限不足，不暴露内部实现细节"
 
 component_rules:
   reuse_first: true
   file_placement:
-    app: "路由、layout、loading、error、template"
-    components: "通用组件与布局组件"
-    features: "按业务域组织的复杂组件与页面块"
-    server: "服务层、仓储层、动作层"
+    app: "app.vue / error.vue：全局壳与错误页"
+    pages: "文件路由页面"
+    layouts: "布局"
+    components: "通用组件与布局组件；复杂业务组件按 components/<业务域>/ 分组"
+    composables: "组合式函数（自动导入）"
+    server: "Nitro 服务端路由（server/api、server/routes）与 server/utils 服务层"
   naming:
-    components: "PascalCase"
-    hooks: "camelCase，以 use 开头"
+    components: "PascalCase（.vue 文件）"
+    composables: "camelCase，以 use 开头"
     stores: "camelCase，以 use 开头并以 Store 结尾"
     actions: "camelCase，体现业务动作"
   rules:
@@ -380,7 +382,7 @@ icons:
     hero: 24
   usage_rules:
     - "统一从 lucide-vue-next 导入"
-    - "颜色通过 className 控制"
+    - "颜色通过 class 控制"
     - "禁止混用其他图标库或自定义零散 SVG 风格"
 
 responsive:
@@ -396,17 +398,18 @@ responsive:
     - "表格在小屏上优先转换为卡片列表或横向滚动容器"
 
 do:
-  - "优先使用 Server Component 渲染后台页面"
+  - "页面默认 SSR，取数统一使用 useFetch / useAsyncData"
   - "优先复用 token、字体、布局和现有 ui 组件"
   - "保持页面状态完整：loading / empty / error / not-found / no-permission"
   - "使用语义化类名和设计 token，而不是视觉硬编码"
-  - "用 Server Action 处理同站点业务写操作"
+  - "浏览器端写操作用 $fetch('/api/...') 相对地址调用 Nitro 路由"
   - "桌面端与移动端都进行基本可用性检查"
 
 dont:
-  - "不要在 Server Component 中 fetch 自己的 /api"
+  - "服务端路由内部逻辑不要绕路请求自己的 /api，直接复用 server/utils"
+  - "不要在 setup 里裸写 $fetch 做首屏取数"
   - "不要在客户端组件中直接访问数据库或服务端密钥"
   - "不要使用 inline style 或硬编码颜色/圆角/阴影/间距"
-  - "不要把服务端主数据源长期塞进 Zustand"
+  - "不要把服务端数据塞进 Pinia，交给 useFetch / useAsyncData 的缓存键"
   - "不要交付没有 loading / empty / error 状态的页面"
   - "不要为了单次需求额外引入新的样式体系、图标库或状态库"
