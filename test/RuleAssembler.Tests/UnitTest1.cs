@@ -8,7 +8,7 @@ public sealed class ManifestLoaderTests
         var manifest = new ManifestLoader(new ResourceStore()).Load();
 
         Assert.Equal(3, manifest.SchemaVersion);
-        Assert.Equal(54, manifest.CompatibilityCases.Count);
+        Assert.Equal(55, manifest.CompatibilityCases.Count);
         Assert.Contains(
             manifest.Modules.SelectMany(module => module.Pointers),
             pointer => pointer.Equals("GROK.md", StringComparison.OrdinalIgnoreCase));
@@ -94,7 +94,7 @@ public sealed class ManifestLoaderTests
     {
         var validator = new ManifestValidator(new ResourceStore());
         var manifest = new ManifestLoader(new ResourceStore()).Load();
-        var module = Assert.Single(manifest.Modules, item => item.Pointers.Count > 0);
+        var module = Assert.Single(manifest.Modules, item => item.Id == "core");
         module.Pointers.Add(module.Pointers[0].ToUpperInvariant());
 
         var exception = Assert.Throws<InvalidOperationException>(() => validator.Validate(manifest));

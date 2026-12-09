@@ -162,6 +162,10 @@ GitHub：https://github.com/peterskoett/self-improving-agent
 
 ### 内容、生活与个人效率
 
+#### 漫画创作
+
+`cognitive-path-comic-content` 用于选题和认知路径，`baoyu-comic` 用于分镜及出图，`red-alarm` 辅助内容审查，`xiaohongshu-prohibited-word` 提供第三方词库扫描。选择小红书漫画项目形态时推荐导入，按任务使用；第三方检测需要凭证或积分，付费须经用户明确授权。
+
 #### blog-author
 
 深度调研主题、分步规划博客，并在当前工作目录输出结构化 Markdown 长文，支持多语言写作、来源追踪和可选图片插入。

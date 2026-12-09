@@ -47,7 +47,11 @@ internal sealed class ComponentDefinition
     [JsonPropertyName("when")]
     public Dictionary<string, string> When { get; set; } = new(StringComparer.Ordinal);
 
-    // 组件可附带公共模块；组合器始终先加载 core，再按选中组件声明顺序去重合并模块
+    // 可替换默认核心模块；同一组合最多指定一个核心模块
+    [JsonPropertyName("coreModuleId")]
+    public string CoreModuleId { get; set; } = "";
+
+    // 组件可附带公共模块；核心模块在首位，其余按声明顺序去重合并
     [JsonPropertyName("moduleIds")]
     public List<string> ModuleIds { get; set; } = new();
 
@@ -119,7 +123,7 @@ internal sealed class CompositionPlan
     [JsonPropertyName("selection")]
     public Selection Selection { get; init; } = new();
 
-    // 组合始终基于公共核心模块渲染（根模板、协作流程、指针）；后续阶段允许组件扩展模块集
+    // 未指定时使用软件项目默认 core；组件可指定另一核心模块
     [JsonPropertyName("module_ids")]
     public List<string> ModuleIds { get; init; } = new() { "core" };
 

@@ -25,15 +25,16 @@
 | mobile | 移动客户端（.NET MAUI、Flutter） |
 | frontend-static | 纯前端 SPA 与静态站点 |
 | general | 技术栈未定的通用项目协作模板 |
+| comic | 小红书漫画选题、分镜、绘制与发布前审查 |
 
-共 37 个兼容组合。完整清单、维度约束与适用场景见 `fragments/manifest.json` 的 `compatibilityCases`，或直接运行 exe 的「检测当前目录组合」由证据推荐。
+完整清单、维度约束与适用场景见 `fragments/manifest.json` 的 `compatibilityCases`，或直接运行 exe 的「检测当前目录组合」由证据推荐。漫画创作项目可在问答选择或经典选择中主动选择；技能导入时可选用推荐的漫画技能，Agent 按任务读取已导入的技能。
 
 ## 项目结构
 
 ```text
 fragments/            # 唯一维护源：root 骨架、shared 共享小节、arch 架构片段、manifest.json
 app/RuleAssembler/    # 生成器 exe（组合内核、交互问答、Skills 导入、更新检查）
-skills/               # 内置 AI Skills 全量源（53 个，随 exe 发布）
+skills/               # 内置 AI Skills 全量源（随 exe 发布）
 test/                 # xUnit 回归 + emit 基线守卫
 doc/                  # 反馈承接、规则退役、归属处理等仓库级文档
 ```
@@ -57,7 +58,7 @@ doc/                  # 反馈承接、规则退役、归属处理等仓库级�
 
 ```powershell
 dotnet test                                    # 全量回归（含 emit 基线）
-dotnet run --project app/RuleAssembler -- --check   # 校验 37 个兼容样例
+dotnet run --project app/RuleAssembler -- --check   # 校验全部兼容样例
 dotnet run --project app/RuleAssembler -- --audit  # 规则源体检：不可达 / 重复 / 冲突候选 / Skill 引用 / 上下文体积报告
 ```
 

@@ -10,7 +10,7 @@ public sealed class UniversalConstraintTests
         var manifest = new ManifestLoader(new ResourceStore()).Load();
         var renderer = new RuleRenderer(new ResourceStore());
 
-        foreach (var caseItem in manifest.CompatibilityCases)
+        foreach (var caseItem in manifest.CompatibilityCases.Where(item => item.Family != "comic"))
         {
             var plan = new CompositionPlanner(manifest).Plan(new Selection { Dimensions = new Dictionary<string, string>(caseItem.Selection, StringComparer.Ordinal) });
             var files = renderer.Plan(manifest, plan, FeatureSelection.Defaults(manifest, plan));
@@ -27,7 +27,7 @@ public sealed class UniversalConstraintTests
         var manifest = new ManifestLoader(new ResourceStore()).Load();
         var renderer = new RuleRenderer(new ResourceStore());
 
-        foreach (var caseItem in manifest.CompatibilityCases)
+        foreach (var caseItem in manifest.CompatibilityCases.Where(item => item.Family != "comic"))
         {
             var plan = new CompositionPlanner(manifest).Plan(new Selection { Dimensions = new Dictionary<string, string>(caseItem.Selection, StringComparer.Ordinal) });
             var files = renderer.Plan(manifest, plan, FeatureSelection.Defaults(manifest, plan));
@@ -43,7 +43,7 @@ public sealed class UniversalConstraintTests
         var manifest = new ManifestLoader(new ResourceStore()).Load();
         var renderer = new RuleRenderer(new ResourceStore());
 
-        foreach (var caseItem in manifest.CompatibilityCases)
+        foreach (var caseItem in manifest.CompatibilityCases.Where(item => item.Family != "comic"))
         {
             var plan = new CompositionPlanner(manifest).Plan(new Selection { Dimensions = new Dictionary<string, string>(caseItem.Selection, StringComparer.Ordinal) });
             var files = renderer.Plan(manifest, plan, FeatureSelection.Defaults(manifest, plan));
@@ -59,7 +59,7 @@ public sealed class UniversalConstraintTests
         var manifest = new ManifestLoader(new ResourceStore()).Load();
         var renderer = new RuleRenderer(new ResourceStore());
 
-        foreach (var caseItem in manifest.CompatibilityCases)
+        foreach (var caseItem in manifest.CompatibilityCases.Where(item => item.Family != "comic"))
         {
             var plan = new CompositionPlanner(manifest).Plan(new Selection { Dimensions = new Dictionary<string, string>(caseItem.Selection, StringComparer.Ordinal) });
             var files = renderer.Plan(manifest, plan, FeatureSelection.Defaults(manifest, plan));
@@ -112,7 +112,7 @@ public sealed class UniversalConstraintTests
         var manifest = new ManifestLoader(new ResourceStore()).Load();
         var renderer = new RuleRenderer(new ResourceStore());
 
-        foreach (var caseItem in manifest.CompatibilityCases)
+        foreach (var caseItem in manifest.CompatibilityCases.Where(item => item.Family != "comic"))
         {
             var plan = new CompositionPlanner(manifest).Plan(new Selection { Dimensions = new Dictionary<string, string>(caseItem.Selection, StringComparer.Ordinal) });
             var files = renderer.Plan(manifest, plan, FeatureSelection.Defaults(manifest, plan));

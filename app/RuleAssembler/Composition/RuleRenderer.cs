@@ -113,10 +113,12 @@ internal sealed class RuleRenderer
     private static ModuleDefinition RequireRootModule(
         Manifest manifest, string ownerId, List<ModuleDefinition> modules)
     {
-        var rootModule = modules.FirstOrDefault(module => !string.IsNullOrWhiteSpace(module.RootSource));
-        if (rootModule is null)
+        var roots = modules.Where(module => !string.IsNullOrWhiteSpace(module.RootSource)).ToList();
+        if (roots.Count == 0)
             throw new InvalidOperationException($"{ownerId} 没有可用的公共根模块。");
-        return rootModule;
+        if (roots.Count > 1)
+            throw new InvalidOperationException($"{ownerId} 包含多个公共根模块：{string.Join("、", roots.Select(root => root.Id))}。");
+        return roots[0];
     }
 
     // 能力归属为空表示核心输出，始终生成；非空时按启用能力过滤

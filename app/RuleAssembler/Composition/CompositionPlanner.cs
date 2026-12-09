@@ -527,10 +527,15 @@ internal sealed class CompositionPlanner
         yield return ("persistence-line", root.PersistenceLine, value => root.PersistenceLine = value);
     }
 
-    // 模块集合：公共 core 始终在首位，其余模块按组件顺序与组件内声明顺序去重加入
+    // 模块集合：指定核心或默认 core 在首位，其余模块按声明顺序去重加入
     private static List<string> ResolveModuleIds(List<ComponentDefinition> ordered)
     {
-        var moduleIds = new List<string> { "core" };
+        var cores = ordered.Select(component => component.CoreModuleId)
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (cores.Count > 1)
+            throw new InvalidOperationException($"组件声明了多个核心模块：{string.Join("、", cores)}");
+        var moduleIds = new List<string> { cores.Count == 0 ? "core" : cores[0] };
         foreach (var component in ordered)
         {
             foreach (var moduleId in component.ModuleIds)

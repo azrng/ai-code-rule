@@ -13,7 +13,7 @@
 
 ## 设计
 
-`fragments/` 是唯一维护源，生成器按维度组合把公共模块、组件根变量与组件规则片段拼装成目标文件：
+`fragments/` 是唯一维护源，生成器按维度组合把公共模块、组件根变量与组件规则片段拼装成目标文件。组件可通过 `coreModuleId` 指定独立核心模块；缺省仍使用软件项目 `core`，核心模块必须提供根模板且组合只能有一个根模板。漫画形态使用 `comic-core`，不带软件项目的协作与开发规则：
 
 ```text
 fragments/
@@ -41,7 +41,7 @@ fragments/
 
 manifest 的 `components` / `constraints` / `compatibilityCases` 节点承载组件化组合模型，`CompositionPlanner` 把维度选择（`Selection`，`Dictionary<string, string>`）解析为确定性的 `CompositionPlan`：
 
-- **组件**：单一技术职责（form / shell / frontend / backend / capability），声明 `when` 维度条件、根变量贡献（可携带 `{{slot:x}}` 槽位占位）、`files` 输出贡献、可选 `moduleIds` 与 `designSystemSource`。解析顺序按 kind 固定排序（form → shell → frontend → backend → capability），同 kind 按 manifest 声明顺序；组合始终先加载 `core`，再按选中组件顺序合并模块并去重。
+- **组件**：单一技术职责（form / shell / frontend / backend / capability），声明 `when` 维度条件、根变量贡献（可携带 `{{slot:x}}` 槽位占位）、`files` 输出贡献、可选 `coreModuleId`、`moduleIds` 与 `designSystemSource`。解析顺序按 kind 固定排序（form → shell → frontend → backend → capability），同 kind 按 manifest 声明顺序；组合先加载所指定核心模块，未指定时加载 `core`，再按选中组件顺序合并模块并去重。
 - **槽位机制**：骨架组件（如 `electron-desktop-shell`）持有完整的根变量条目顺序，backend 等差异内容经 `slots` 注入槽位；槽位必须有唯一提供者，替换后残留占位即报错，已声明但未被消费的槽位降级为告警。
 - **根变量合并**：以组件声明的 `family` rootDefaults 为继承基线，组件值按「未写则继承、写了则覆盖」处理；组件之间覆盖同一字段才是冲突。组件未显式声明的标量字段携带类默认值，合并前会被剥离。
 - **证据不足不隐式补全**：组件 `when` 引用了选择中缺失的维度即视为部分匹配并报错，列出待确认维度，与检测器口径一致。`constraints` 声明维度间合法关系（when 命中时已回答维度的 require 必须成立、forbid 必须不成立；未回答维度的钳制由组件解析兜底——组合解析成功必须存在 when 全命中组件集），当前 33 条覆盖壳 ↔ 后端（tauri→rust、wails→go、electron 仅 dotnet / 主进程）、壳 / Blazor 必须有实体取值（桌面壳 forbid frontend=none、blazor forbid flavor=none）、形态钳制（纯后端无前端、web / 移动无壳、后台常驻无前端仅 dotnet 后端、静态站限定 html 无后端）、前端归位（blazor→web+dotnet、原生桌面 / 移动界面的形态与后端、layered 仅 dotnet）以及 AI 承接（web + .NET 的 AI 组合 forbid frontend=none——AI 能力模块须由实际界面承接）；`SelectionEngine` 剪枝先经 `CompositionPlanner.SatisfiesConstraints`（forbid 立即生效、require 只对已回答维度生效），再做结构锚定校验——已回答的非 absent（不适用标记，声明在 wizard step）维度必须仍被存续组件锚定，兼容样例不参与剪枝，新组件接入后其组合即可经问答到达。

@@ -34,6 +34,14 @@ internal static class CompositionValidator
                     errors.Add($"component {component.Id} 引用了不存在的 module：{moduleId}");
             }
 
+            if (!string.IsNullOrWhiteSpace(component.CoreModuleId))
+            {
+                var core = manifest.Modules.FirstOrDefault(module =>
+                    module.Id.Equals(component.CoreModuleId, StringComparison.OrdinalIgnoreCase));
+                if (core is null || string.IsNullOrWhiteSpace(core.RootSource))
+                    errors.Add($"component {component.Id} 的核心模块不存在或没有 rootSource：{component.CoreModuleId}");
+            }
+
             if (!string.IsNullOrWhiteSpace(component.Family)
                 && !manifest.Families.Any(family => family.Id.Equals(component.Family, StringComparison.OrdinalIgnoreCase)))
             {

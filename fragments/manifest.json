@@ -1,7 +1,7 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.35.0",
+    "version": "3.36.0",
     "last_updated": "2026-12-09"
   },
   "schema_version": 3,
@@ -29,6 +29,10 @@
     }
   ],
   "skills": [
+    { "id": "cognitive-path-comic-content", "group": "漫画创作", "when": { "form": "xiaohongshu-comic" } },
+    { "id": "baoyu-comic", "group": "漫画创作", "when": { "form": "xiaohongshu-comic" } },
+    { "id": "red-alarm", "group": "漫画创作", "when": { "form": "xiaohongshu-comic" } },
+    { "id": "xiaohongshu-prohibited-word", "group": "漫画创作", "when": { "form": "xiaohongshu-comic" } },
     { "id": "dotnet-best-practices", "group": ".NET 后端", "when": { "backend": "dotnet" } },
     { "id": "aspnet-core", "group": ".NET 后端", "when": { "backend": "dotnet" } },
     { "id": "console-di", "group": ".NET 后端", "when": [{ "backend": "dotnet", "shell": "electron" }, { "frontend": "console" }] },
@@ -105,6 +109,12 @@
       ]
     },
     {
+      "id": "comic-core",
+      "label": "漫画创作核心模块",
+      "rootSource": "root/comic-AGENTS.md",
+      "pointers": ["CLAUDE.md", "GEMINI.md", "GROK.md"]
+    },
+    {
       "id": "ai-capability",
       "label": "AI 产品能力模块",
       "files": [
@@ -128,6 +138,7 @@
     }
   ],
   "families": [
+    { "id": "comic", "label": "漫画创作", "desc": "面向小红书的漫画图文创作" },
     {
       "id": "dotnet-backend",
       "label": ".NET 后端",
@@ -428,6 +439,10 @@
           "label": "静态 HTML 站点",
           "desc": "原生 HTML/CSS/JS，无框架无构建"
         },
+        "xiaohongshu-comic": {
+          "label": "小红书漫画创作",
+          "desc": "选题、分镜、出图与发布前检查"
+        },
         "general": {
           "label": "通用项目",
           "desc": "暂不确定技术栈"
@@ -582,6 +597,18 @@
     }
   },
   "components": [
+    {
+      "id": "xiaohongshu-comic",
+      "kind": "form",
+      "label": "小红书漫画创作",
+      "desc": "漫画项目独立规则与创作流程",
+      "when": { "form": "xiaohongshu-comic" },
+      "family": "comic",
+      "coreModuleId": "comic-core",
+      "files": [
+        { "source": "arch/xiaohongshu-comic/comic-AGENTS.md", "output": "comic-AGENTS.md" }
+      ]
+    },
     {
       "id": "electron-desktop-shell",
       "kind": "shell",
@@ -6136,6 +6163,13 @@
       "selection": {
         "form": "general"
       }
+    },
+    {
+      "profile": "xiaohongshu-comic",
+      "label": "小红书漫画创作",
+      "desc": "漫画选题、分镜、出图与发布前检查",
+      "family": "comic",
+      "selection": { "form": "xiaohongshu-comic" }
     }
   ]
 }
