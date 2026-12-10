@@ -21,6 +21,10 @@ internal static class RecipeCommand
         foreach (var file in result.Files)
             Console.WriteLine($"  - {file.Output}");
 
+        // 目标目录已有配方（可能是另一组合）时，其产物不在本次清单内的文件只告警不删除
+        StaleArtifactFlow.Report(StaleArtifactGuard.Find(
+            manifest, targetDirectory, RecipeReplayer.TryReadRecipe(targetDirectory), result.Files));
+
         var written = new OutputWriter().WriteFiles(targetDirectory, result.Files);
         var recorder = new RecipeRecorder();
         var gitignoreMessage = recorder.EnsureGitignored(

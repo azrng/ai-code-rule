@@ -9,10 +9,13 @@ namespace RuleAssembler;
 // 只做浅层扫描（跳过 node_modules/bin/obj 等），双击启动时也要保持瞬时完成。
 internal sealed class ProjectDetector
 {
-    private static readonly string[] SkipDirectories =
+    // 构建产物 / IDE 目录之外还要跳过 AI 工具本地目录：里面只有导入的技能副本与示例文件，
+    // 不是项目源码。计入会把旧栈技能当成项目证据（如换栈后残留的 mudblazor 技能带 .razor 示例，
+    // 让 React 项目的前端维度报 Blazor / React 证据冲突）
+    private static readonly string[] SkipDirectories = new[]
     {
         "node_modules", "bin", "obj", ".git", "dist", ".vs", ".idea", "build", ".dart_tool"
-    };
+    }.Concat(GitignoreTemplates.AiToolEntries.Select(entry => entry.TrimEnd('/'))).ToArray();
 
     private static readonly string[] StrongMarkers =
     {

@@ -18,7 +18,8 @@ internal static class GitignoreTemplates
     // AI 工具本地目录：ZCode / Claude Code / Codex / pi / Cursor 等的会话状态、本地缓存与导入副本，属本地产物不提交。
     // 口径与规则源仓库自身 .gitignore 的「ai忽略文件」块一致；其中 .agents / .claude / .zcode / .pi 也是技能导入目标
     // （Codex 技能目录为 .agents/skills，.codex 仅剩其配置与会话状态），默认忽略后技能不再随项目提交，
-    // 需要共享技能的项目自行取反（如 !.claude/skills/）
+    // 需要共享技能的项目自行取反（如 !.claude/skills/）。
+    // 本清单另被 ProjectDetector 用作项目检测的跳过目录：只能追加目录条目，非目录条目会悄悄改变检测行为
     public static readonly string[] AiToolEntries =
     {
         ".agents/",

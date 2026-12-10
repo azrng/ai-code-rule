@@ -113,6 +113,25 @@ public sealed class ProjectDetectorTests : IDisposable
     }
 
     [Fact]
+    public void Detect_ImportedBlazorSkillExamples_AreNotProjectEvidence()
+    {
+        // 换栈后残留的旧栈技能（.zcode/skills/mudblazor 的 .razor 示例）不是项目源码：
+        // 计入会让 React 项目的前端维度报 Blazor / React 证据冲突，并压掉后端架构风格证据
+        File.WriteAllText(Path.Combine(_root, "package.json"), """{"dependencies":{"react":"*"}}""");
+        File.WriteAllText(Path.Combine(_root, "Api.csproj"), """<Project Sdk="Microsoft.NET.Sdk.Web" />""");
+        var skillExamples = Path.Combine(_root, ".zcode", "skills", "mudblazor", "examples");
+        Directory.CreateDirectory(skillExamples);
+        File.WriteAllText(Path.Combine(skillExamples, "crud-page.razor"), "<Page />");
+
+        var result = new ProjectDetector(_manifest).Detect(_root);
+
+        Assert.NotNull(result);
+        Assert.Equal("react", result!.Confirmed["frontend"]);
+        Assert.Equal("single", result.Confirmed["arch-style"]);
+        Assert.DoesNotContain(result.Notes, note => note.Contains("证据冲突"));
+    }
+
+    [Fact]
     public void Detect_ReactSpaWithFastapi_AwaitsDeployTopologyChoice()
     {
         File.WriteAllText(

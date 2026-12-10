@@ -46,6 +46,44 @@ internal sealed class SkillImporter
         return conflicts;
     }
 
+    // 已导入技能的存在判定：以 SKILL.md 为准，无 SKILL.md 的目录不算技能
+    public bool Exists(string rootDirectory, SkillTarget target, string skillId)
+    {
+        return File.Exists(PathGuard.GetPathWithin(rootDirectory, $"{target.RelativeRoot}/{skillId}/SKILL.md"));
+    }
+
+    // 删除已导入的技能目录（换组合后不再适用的技术栈技能），返回是否有目录被删除。
+    // 同样以 SKILL.md 为准：不属于技能的同名目录不动；历史误写目录一并清理
+    public bool Remove(string rootDirectory, SkillTarget target, string skillId)
+    {
+        var removed = RemoveSkillDirectory(rootDirectory, $"{target.RelativeRoot}/{skillId}");
+        if (target.LegacyRoot is not null)
+            removed |= RemoveSkillDirectory(rootDirectory, $"{target.LegacyRoot}/{skillId}");
+        return removed;
+    }
+
+    // 其余内容先删、SKILL.md 最后删：中途失败（文件被占用 / 只读）时技能仍可被识别，下次对账会再次列出
+    private static bool RemoveSkillDirectory(string rootDirectory, string relativeRoot)
+    {
+        var path = PathGuard.GetPathWithin(rootDirectory, relativeRoot);
+        var marker = Path.Combine(path, "SKILL.md");
+        if (!File.Exists(marker))
+            return false;
+        foreach (var entry in Directory.GetFileSystemEntries(path))
+        {
+            if (entry.Equals(marker, StringComparison.OrdinalIgnoreCase))
+                continue;
+            if (Directory.Exists(entry))
+                Directory.Delete(entry, recursive: true);
+            else
+                File.Delete(entry);
+        }
+
+        File.Delete(marker);
+        Directory.Delete(path);
+        return true;
+    }
+
     // written 单位是文件数；同一技能会向每个选中目标各写一份，skipKeys 命中的「目标/技能」组合原样保留并打印跳过说明
     public int Import(
         string rootDirectory,

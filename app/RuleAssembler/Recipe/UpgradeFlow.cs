@@ -11,10 +11,13 @@ internal static class UpgradeFlow
     {
         var recipePath = Path.Combine(targetDirectory, RecipeRecorder.RecordFileName);
         var replayer = new RecipeReplayer(manifest, new RuleRenderer(resources));
+        RecipeRecord previous;
         RecipeReplayer.UpgradePlan plan;
         try
         {
-            plan = replayer.PlanUpgrade(File.ReadAllText(recipePath), targetDirectory, interactive ? ui : null);
+            // 配方只解析一次：升级计划与产物对账共用同一份记录
+            previous = RecipeReplayer.ParseRecipe(File.ReadAllText(recipePath));
+            plan = replayer.PlanUpgrade(previous, targetDirectory, interactive ? ui : null);
         }
         catch (OperationCanceledException)
         {
@@ -56,8 +59,17 @@ internal static class UpgradeFlow
         foreach (var file in plan.FilesToWrite)
             Console.WriteLine($"  - {file.Output}");
 
+        // 产物清单对账：规则演进后旧配方产物不再产出，以及无配方记录的存量残留文件。
+        // 命令行模式没有确认环节，只告警不删除
+        var stale = StaleArtifactGuard.Find(manifest, targetDirectory, previous, replay.Files);
+        var staleToDelete = new List<StaleArtifact>();
+        if (!interactive)
+            StaleArtifactFlow.Report(stale);
+
         if (interactive)
         {
+            if (stale.Count > 0)
+                staleToDelete = StaleArtifactFlow.Choose(ui, stale);
             if (plan.Record.Skills is { Count: > 0 } && plan.Record.SkillTargets is { Count: > 0 })
             {
                 Console.WriteLine($"配方还将同步 Skills：{string.Join("、", plan.Record.Skills)}；目标：{string.Join("、", plan.Record.SkillTargets)}。");
@@ -141,7 +153,14 @@ internal static class UpgradeFlow
         Console.WriteLine($"已写入配方记录 {RecipeRecorder.RecordFileName}（{gitignoreMessage}）");
         var skillWritten = SkillsImportFlow.ImportRecordedSkills(targetDirectory, plan.Record, skillsStore);
 
+        // 新规则落盘后才清理勾选的旧组合残留；确认步骤取消时不会走到这里
+        var cleanup = staleToDelete.Count > 0
+            ? StaleArtifactFlow.Remove(targetDirectory, staleToDelete)
+            : new StaleArtifactFlow.RemoveResult(0, new List<string>());
+        StaleArtifactFlow.ReportFailures(cleanup.Failures);
+
         Console.WriteLine($"完成：已升级 {written} 个文件（规则版本 {manifest.Vars.Version}）" +
+            (cleanup.Removed > 0 ? $"，清理旧组合残留 {cleanup.Removed} 个" : "") +
             (skillWritten > 0 ? $"，另同步 Skills {skillWritten} 个文件" : ""));
         return 0;
     }

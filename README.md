@@ -54,6 +54,8 @@ doc/                  # 反馈承接、规则退役、归属处理等仓库级�
 4. 生成后目标项目根出现 `AGENTS.md` 与子规则（部分组合含 `design-system.yaml`）、配方记录 `.ai-rule-profile.json`（供 `--recipe` / `--upgrade` 重放）。
 5. 升级：`use-ai-rule.exe --recipe .ai-rule-profile.json` 按记录重放；`--upgrade` 原地升级（本地修改默认保留，`--force` 全覆盖）。
    旧配方缺少需要确认的选项时，请运行交互模式并选择「按配方重放」补选，命令行不会自动替用户选择。
+6. 技术栈迁移（如 Blazor → React）后重新运行并选「重新选择组合」：新组合落盘前列出旧组合残留（不再产出的规则文件、不再适用的技术栈技能），确认后随新规则一并清理；
+   `--recipe` / `--upgrade` 遇到残留只告警不删除。
 
 本仓库开发：
 

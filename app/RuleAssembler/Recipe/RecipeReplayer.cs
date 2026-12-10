@@ -41,7 +41,11 @@ internal sealed class RecipeReplayer
 
     public UpgradePlan PlanUpgrade(string recipeJson, string targetDirectory, IConsoleUi? ui = null)
     {
-        var recipe = ParseRecipe(recipeJson);
+        return PlanUpgrade(ParseRecipe(recipeJson), targetDirectory, ui);
+    }
+
+    public UpgradePlan PlanUpgrade(RecipeRecord recipe, string targetDirectory, IConsoleUi? ui = null)
+    {
         var modified = new List<string>();
         var hashDetectable = recipe.FileHashes is { Count: > 0 };
         if (hashDetectable)
@@ -51,15 +55,7 @@ internal sealed class RecipeReplayer
                 var path = Path.Combine(Path.GetFullPath(targetDirectory), pair.Key);
                 if (!File.Exists(path))
                     continue;
-                // 配方哈希按生成时的内容字节计算；Windows 上 git autocrlf / 编辑器会把落盘换行在 LF/CRLF 间转换，
-                // 导致未修改文件被误判为本地修改。原样哈希或换行归一化后哈希任一命中即视为未修改，
-                // 真实内容改动（含换行转换后追加）两侧都不命中，仍能识别。
-                var raw = File.ReadAllText(path);
-                var current = RecipeRecorder.HashContent(raw);
-                if (current.Equals(pair.Value, StringComparison.OrdinalIgnoreCase))
-                    continue;
-                var normalized = RecipeRecorder.HashContent(ResourceStore.NormalizeLineEndings(raw));
-                if (!normalized.Equals(pair.Value, StringComparison.OrdinalIgnoreCase))
+                if (!RecipeRecorder.IsUnmodified(path, pair.Value))
                     modified.Add(pair.Key);
             }
         }
@@ -131,6 +127,24 @@ internal sealed class RecipeReplayer
         if (recipe is null)
             throw new InvalidOperationException("配方文件内容为空。");
         return recipe;
+    }
+
+    // 读目标目录的已有配方（产物对账 / 沿用技能目标用）：不存在、读不出或不是有效 JSON 时返回 null，
+    // 不阻塞调用方——这些场景只影响提示信息，不该让生成或重放失败
+    internal static RecipeRecord? TryReadRecipe(string targetDirectory)
+    {
+        var path = Path.Combine(targetDirectory, RecipeRecorder.RecordFileName);
+        if (!File.Exists(path))
+            return null;
+
+        try
+        {
+            return ParseRecipe(File.ReadAllText(path));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     private ReplayResult Replay(RecipeRecord recipe, string targetDirectory, IConsoleUi? ui = null)

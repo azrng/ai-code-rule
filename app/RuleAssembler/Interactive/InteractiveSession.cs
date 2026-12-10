@@ -47,6 +47,7 @@ internal static class InteractiveSession
         // 避免第二次使用仍走目录检测误判（嵌套子目录检测不到特征文件时尤其明显）
         var recipePath = Path.Combine(Environment.CurrentDirectory, RecipeRecorder.RecordFileName);
         IReadOnlyList<string>? previousSkillTargets = null;
+        RecipeRecord? previousRecipe = null;
         if (File.Exists(recipePath))
         {
             var replayChoice = ui.Choose(
@@ -55,7 +56,7 @@ internal static class InteractiveSession
                 new List<UiChoice>
                 {
                     new("按配方重放（推荐）", "沿用上次选择的组合与能力升级规则，可识别本地修改"),
-                    new("重新选择组合", "忽略配方，重新检测 / 问答选择后生成（会覆盖配方）")
+                    new("重新选择组合", "忽略配方，重新检测 / 问答选择后生成（覆盖配方，旧组合残留可勾选清理）")
                 });
             if (replayChoice is null)
             {
@@ -66,7 +67,9 @@ internal static class InteractiveSession
                 return UpgradeFlow.Run(
                     manifest, resources, skillsStore, ui, Environment.CurrentDirectory, force: false, interactive: true);
 
-            previousSkillTargets = ReadSkillTargets(recipePath);
+            // 旧配方留作产物清单对账的依据：换栈 / 关闭能力后不再产出的文件与不再适用的技能据此识别
+            previousRecipe = RecipeReplayer.TryReadRecipe(Environment.CurrentDirectory);
+            previousSkillTargets = previousRecipe?.SkillTargets;
         }
 
         while (true)
@@ -97,6 +100,9 @@ internal static class InteractiveSession
 
             var features = InteractiveFlow.ChooseFeaturesForPlan(manifest, ui, plan);
             files = renderer.Plan(manifest, plan, features);
+            // 产物清单对账：旧配方记录的产物、带生成器规则头的存量文件、不再适用的技术栈技能
+            var stale = StaleArtifactGuard.Find(
+                manifest, Environment.CurrentDirectory, previousRecipe, files, entry.Selection);
             summaryLabel = InteractiveFlow.DescribeCompositionLabel(manifest, plan);
             stackKey = RecipeRecorder.StackKeyForComposition(manifest, plan);
             record = RecipeRecorder.BuildComposition(
@@ -139,6 +145,9 @@ internal static class InteractiveSession
                 Console.WriteLine("（不释放 TASK.md / rulelog / devlog）");
             Console.WriteLine();
 
+            // 旧组合残留先勾选、新规则落盘后再删除：汇总确认取消时旧文件原样保留
+            var staleToDelete = stale.Count > 0 ? StaleArtifactFlow.Choose(ui, stale) : new List<StaleArtifact>();
+
             // 汇总确认：能力开关可能增减产物，所有路径在此统一确认一次
             var confirm = ui.Choose(
                 $"确认在当前目录生成 {files.Count} 个文件？",
@@ -158,6 +167,8 @@ internal static class InteractiveSession
             var gitignoreMessage = recorder.EnsureGitignored(Environment.CurrentDirectory, stackKey);
             recorder.Write(Environment.CurrentDirectory, record);
             Console.WriteLine($"已生成 {written} 个规则文件并保存 {RecipeRecorder.RecordFileName}（{gitignoreMessage}）。");
+            if (staleToDelete.Count > 0)
+                StaleArtifactFlow.ReportFailures(StaleArtifactFlow.Remove(Environment.CurrentDirectory, staleToDelete).Failures);
 
             var skillImport = SkillsImportFlow.OfferSkillsImport(
                 ui, skillsStore, manifest, entry.Selection, previousTargets: previousSkillTargets);
@@ -172,27 +183,12 @@ internal static class InteractiveSession
         }
     }
 
-    private static IReadOnlyList<string>? ReadSkillTargets(string recipePath)
-    {
-        if (!File.Exists(recipePath))
-            return null;
-
-        try
-        {
-            return RecipeReplayer.ParseRecipe(File.ReadAllText(recipePath)).SkillTargets;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
-        {
-            return null;
-        }
-    }
-
     // 仅导入 Skills：不生成规则文件、不写配方记录（配方是组合口径，空组合会让 --upgrade / --recipe
     // 尝试渲染规则文件，违背只要技能的意图）；更新技能重新运行导入即可（同名技能先删后写）。
     // gitignore 按 minimal 处理：仅导入模式不知道技术栈，取最保守模板；已存在时幂等追加 AI 工具目录忽略
     private static int ImportSkillsOnly(IConsoleUi ui, SkillsStore skillsStore, Manifest manifest)
     {
-        var previousTargets = ReadSkillTargets(Path.Combine(Environment.CurrentDirectory, RecipeRecorder.RecordFileName));
+        var previousTargets = RecipeReplayer.TryReadRecipe(Environment.CurrentDirectory)?.SkillTargets;
         var skillImport = SkillsImportFlow.OfferSkillsImport(
             ui, skillsStore, manifest, confirmEntry: false, previousTargets: previousTargets);
         if (skillImport is null)

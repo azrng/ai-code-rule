@@ -84,6 +84,16 @@ internal sealed class RecipeRecorder
         };
     }
 
+    // 磁盘内容是否仍与配方记录的生成时哈希一致：配方哈希按生成时的内容字节计算，
+    // Windows 上 git autocrlf / 编辑器会把落盘换行在 LF/CRLF 间转换，原样哈希或换行归一化后哈希
+    // 任一命中即视为未修改；真实内容改动（含换行转换后追加）两侧都不命中，仍能识别
+    public static bool IsUnmodified(string path, string recordedHash)
+    {
+        var raw = File.ReadAllText(path);
+        return HashContent(raw).Equals(recordedHash, StringComparison.OrdinalIgnoreCase)
+            || HashContent(ResourceStore.NormalizeLineEndings(raw)).Equals(recordedHash, StringComparison.OrdinalIgnoreCase);
+    }
+
     public static string HashContent(string content)
     {
         var bytes = System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(content));
