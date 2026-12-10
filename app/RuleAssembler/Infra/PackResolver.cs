@@ -100,6 +100,14 @@ internal static class PackResolver
         return TryUpdateEngine(offer.Version, offer.EngineSha256, allowDownload: !offer.FromLocalCache);
     }
 
+    // 引擎字节指纹：单文件 bundle 必含内嵌程序集名 "use-ai-rule.dll"，dotnet.exe 等宿主不含。
+    // 防 N1 在 `dotnet use-ai-rule.dll` 启动时把宿主字节登进缓存（哈希自背书，回验永远放行）
+    internal static bool LooksLikeEnginePayload(byte[] bytes)
+    {
+        var marker = System.Text.Encoding.UTF8.GetBytes(Path.GetFileNameWithoutExtension(EngineAsset) + ".dll");
+        return bytes.AsSpan().IndexOf(marker) >= 0;
+    }
+
     // 引擎在线自更新：共享缓存命中或下载 → SHA-256 校验 → 「运行中 exe 改名 .old + 新 exe 落位」原子替换。
     // 哈希校验是唯一完整性防线：latest.json 缺 engine_sha256（旧发布源）或校验不匹配一律拒绝落位——
     // 二进制绝不接受未校验字节；参数传调用方刚查到的远端版本与哈希，避免二次网络请求。
@@ -155,6 +163,14 @@ internal static class PackResolver
                 TryStoreCachedEngine(CacheRoot, expectedVersion, exeBytes);
                 // N3：下载校验通过即落 sidecar，本机其他目录副本 / 离线回退据此命中免下载
                 EngineCache.TryStoreEngineSidecar(CacheRoot, expectedVersion, expectedSha256);
+            }
+
+            // 落位闸门：哈希回验防不了旧 N1 投毒条目（sidecar 自背书），两轨字节统一验指纹
+            if (!LooksLikeEnginePayload(exeBytes))
+            {
+                Console.WriteLine("[engine] 告警：更新字节不是可执行的引擎产物（可能来自本机缓存的坏登记），跳过落位");
+                EngineCache.TryPruneEngineDir(Path.Combine(CacheRoot, "engine", expectedVersion));
+                return false;
             }
 
             var tempExe = currentExe + ".new";

@@ -40,6 +40,10 @@ internal static class EngineCache
                 || !File.Exists(Path.Combine(dir, PackResolver.EngineAsset)))
             {
                 var exeBytes = File.ReadAllBytes(currentExePath);
+                // 登记闸门：`dotnet use-ai-rule.dll` 启动时 ProcessPath 是宿主，
+                // 其字节无引擎指纹，登进去就是投毒条目——非引擎字节一律不登记
+                if (!PackResolver.LooksLikeEnginePayload(exeBytes))
+                    return false;
                 var sha256 = HashBytes(exeBytes);
                 WriteFileAtomically(Path.Combine(dir, PackResolver.EngineAsset), exeBytes);
                 WriteFileAtomically(
@@ -87,10 +91,18 @@ internal static class EngineCache
             foreach (var candidate in candidates.OrderByDescending(c => c.V))
             {
                 var exePath = Path.Combine(candidate.Dir, PackResolver.EngineAsset);
-                if (!File.Exists(exePath)
-                    || !HashFile(exePath).Equals(candidate.Meta.Sha256, StringComparison.OrdinalIgnoreCase))
+                // 哈希回验防损坏，指纹回验防投毒（宿主字节的 sidecar 哈希永远自洽）
+                if (!File.Exists(exePath))
                 {
-                    // 自愈：sidecar 在而 exe 丢失 / 哈希漂移，整目录剔除后继续次高版本
+                    TryPruneEngineDir(candidate.Dir);
+                    continue;
+                }
+
+                var exeBytes = File.ReadAllBytes(exePath);
+                if (!HashBytes(exeBytes).Equals(candidate.Meta.Sha256, StringComparison.OrdinalIgnoreCase)
+                    || !PackResolver.LooksLikeEnginePayload(exeBytes))
+                {
+                    // 自愈：exe 丢失 / 哈希漂移 / 非引擎字节，整目录剔除后继续次高版本
                     TryPruneEngineDir(candidate.Dir);
                     continue;
                 }
@@ -185,8 +197,8 @@ internal static class EngineCache
         }
     }
 
-    // 整目录剔除（自愈 / 规模清理共用）：删不掉（占用 / 权限）静默，下次再试
-    private static void TryPruneEngineDir(string dir)
+    // 整目录剔除（自愈 / 规模清理 / 落位闸门拒装投毒条目共用）：删不掉（占用 / 权限）静默，下次再试
+    internal static void TryPruneEngineDir(string dir)
     {
         try
         {
@@ -220,9 +232,6 @@ internal static class EngineCache
             }
         }
     }
-
-    private static string HashFile(string path)
-        => HashBytes(File.ReadAllBytes(path));
 
     private static string HashBytes(byte[] bytes)
         => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));

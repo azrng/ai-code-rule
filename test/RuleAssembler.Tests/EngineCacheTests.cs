@@ -19,7 +19,10 @@ public sealed class EngineCacheTests : IDisposable
             Directory.Delete(_tempDir, recursive: true);
     }
 
-    private static byte[] Payload(string content) => Encoding.UTF8.GetBytes(content);
+    // 引擎字节须含 bundle 指纹才过 N1 / N2 闸门；宿主投毒场景用 RawBytes 造无指纹字节
+    private static byte[] Payload(string content) => Encoding.UTF8.GetBytes(content + " use-ai-rule.dll");
+
+    private static byte[] RawBytes(string content) => Encoding.UTF8.GetBytes(content);
 
     private static string Sha256(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
 
@@ -267,6 +270,34 @@ public sealed class EngineCacheTests : IDisposable
         {
             Assert.Null(EngineCache.TryFetchLocalOffer("3.8.0"));
             // 漂移目录被自愈整目录剔除，不留「sidecar 在而 exe 坏」的僵尸条目
+            Assert.False(Directory.Exists(Path.Combine(cacheRoot, "engine", "3.8.5")));
+        });
+    }
+
+    [Fact]
+    public void RegisterCurrentEngine_RejectsHostBytesWithoutEngineMarker()
+    {
+        // 宿主字节无引擎指纹，登进缓存就是自背书投毒条目——必须拒登
+        var cacheRoot = NewDir();
+        var exePath = WriteFakeExe(RawBytes("MZ\u0090 this is dotnet.exe, not the engine"));
+
+        WithCacheRoot(cacheRoot, () =>
+        {
+            Assert.False(EngineCache.RegisterCurrentEngine("3.8.5", exePath));
+            Assert.False(Directory.Exists(Path.Combine(cacheRoot, "engine")));
+        });
+    }
+
+    [Fact]
+    public void TryFetchLocalOffer_PoisonedHostBytesEntryPruned()
+    {
+        // 投毒条目哈希自洽但字节无指纹——N2 识破后整目录自愈剔除
+        var cacheRoot = NewDir();
+        StoreEngineEntry(cacheRoot, "3.8.5", RawBytes("dotnet.exe bytes registered by old N1"));
+
+        WithCacheRoot(cacheRoot, () =>
+        {
+            Assert.Null(EngineCache.TryFetchLocalOffer("3.8.0"));
             Assert.False(Directory.Exists(Path.Combine(cacheRoot, "engine", "3.8.5")));
         });
     }
