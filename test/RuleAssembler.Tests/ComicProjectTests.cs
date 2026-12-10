@@ -32,11 +32,17 @@ public sealed class ComicProjectTests
         var selection = new Selection();
         selection.Dimensions["form"] = "xiaohongshu-comic";
         var recommended = SkillCatalog.Recommend(manifest, selection, skills).Select(i => skills[i].Id).ToList();
-        foreach (var id in new[] { "cognitive-path-comic-content", "baoyu-comic", "red-alarm", "xiaohongshu-prohibited-word" })
+        foreach (var id in new[] { "cognitive-path-comic-content", "baoyu-comic", "comic-story-master", "comic-gag-story" })
             Assert.Contains(id, recommended);
+        foreach (var id in new[] { "red-alarm", "xiaohongshu-prohibited-word" })
+        {
+            Assert.Contains(skills, skill => skill.Id == id);
+            Assert.DoesNotContain(id, recommended);
+        }
         selection.Dimensions["form"] = "web";
         var web = SkillCatalog.Recommend(manifest, selection, skills).Select(i => skills[i].Id).ToList();
         Assert.DoesNotContain("baoyu-comic", web);
+        Assert.DoesNotContain("comic-gag-story", web);
     }
 
     [Fact]

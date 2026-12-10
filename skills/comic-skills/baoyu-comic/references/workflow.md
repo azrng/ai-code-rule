@@ -35,9 +35,9 @@ if (Test-Path "$HOME/.baoyu-skills/baoyu-comic/EXTEND.md") { "user" }
 └─ Character presets: [count] defined
 ```
 
-**MUST output this summary** — do not load silently.
+Summarize the settings when useful; follow current user and project settings if they differ.
 
-**When EXTEND.md Not Found** → First-time setup:
+**When EXTEND.md Not Found** → use project settings and defaults; run the following first-time setup only if the user requests persistent configuration:
 
 1. Inform user: "No preferences found. Let's set up your defaults."
 2. Use AskUserQuestion to collect preferences (see `config/first-time-setup.md`)
@@ -46,7 +46,7 @@ if (Test-Path "$HOME/.baoyu-skills/baoyu-comic/EXTEND.md") { "user" }
 
 Schema: `config/preferences-schema.md`
 
-Once EXTEND.md exists, watermark, language, and style defaults are NOT asked again in Confirmation 1 or 2.
+Use existing watermark, language, and style decisions without asking again. Project and current user instructions take priority.
 
 ### 1.2 Analyze Content → `analysis.md`
 
@@ -65,7 +65,7 @@ Once EXTEND.md exists, watermark, language, and style defaults are NOT asked aga
    - If EXTEND.md has `language` → use it
    - Else if `--lang` option provided → use it
    - Else → use detected source language
-6. Determine recommended page count:
+6. Use the user's or project's page count and layout if specified. Otherwise determine a recommended page count:
    - Short story: 5-8 pages
    - Medium complexity: 9-15 pages
    - Full biography: 16-25 pages
@@ -108,7 +108,7 @@ Handle the answer:
 
 ## Step 2: Confirmation 1 - Style & Options ⚠️
 
-Select visual style + decide on review gates. **Do NOT skip.** Watermark and language come from EXTEND.md (Step 1).
+Resolve visual style and review gates from the user's request, project settings and defaults. Ask only for missing decisions that materially affect the result. Review gates apply when requested.
 
 **Display summary**:
 - Content type + topic identified
@@ -118,7 +118,7 @@ Select visual style + decide on review gates. **Do NOT skip.** Watermark and lan
 - Language: [from EXTEND.md or detected]
 - **Recommended style**: [art] + [tone] (based on content signals)
 
-**Use AskUserQuestion** for:
+The following questions are examples to use only when the corresponding decision is necessary and missing:
 
 ### Question 1: Visual Style
 
@@ -198,10 +198,10 @@ options:
     description: "Proceed directly to image generation"
 ```
 
-**After response**:
+**After resolving options**:
 1. Update `analysis.md` with user preferences
-2. **Store `skip_outline_review`** flag based on Question 4 response
-3. **Store `skip_prompt_review`** flag based on Question 5 response
+2. **Store `skip_outline_review`** as false only when outline review was requested
+3. **Store `skip_prompt_review`** as false only when prompt review was requested
 4. → Step 3
 
 ---
@@ -360,7 +360,8 @@ options:
 
 | Condition | Action |
 |-----------|--------|
-| Multi-page comic with detailed/recurring characters | Generate character sheet (recommended) |
+| Existing suitable project character reference | Reuse it; do not generate a replacement |
+| Multi-page comic with detailed/recurring characters and no suitable reference | Generate a character sheet if needed |
 | Preset with simplified characters (e.g., four-panel minimalist) | Skip — prompt descriptions are sufficient |
 | Single-page comic | Skip unless characters are complex |
 
@@ -368,13 +369,13 @@ options:
 1. Use Reference Sheet Prompt from `characters/characters.md`
 2. **Backup rule**: If `characters/characters.png` exists, rename to `characters/characters-backup-YYYYMMDD-HHMMSS.png`
 3. Generate → `characters/characters.png`
-4. **Compress** to reduce API payload size when used as `--ref`:
+4. **Compress only if necessary** to reduce API payload size when used as `--ref`, with an available tool:
    - `sips -s format jpeg -s formatOptions 80 characters.png --out characters-compressed.jpg` (macOS)
    - Or: `pngquant --quality=65-80 characters.png -o characters-compressed.png`
 
 ### 7.2 Generate Comic Pages
 
-Read the image generation skill's SKILL.md, check whether it accepts reference images (`--ref`, `--reference`, etc.) and whether the character sheet exists, then pick a strategy:
+Read the image generation skill's SKILL.md, check whether it accepts reference images (`--ref`, `--reference`, etc.) and whether a suitable project reference or character sheet exists, then pick a strategy. Treat an existing project character reference as the sheet in the table below, and record the files actually passed.
 
 | Character Sheet | Skill Capability | Strategy |
 |-----------------|------------------|----------|
@@ -437,6 +438,8 @@ When skill does NOT support reference images, create combined prompt files:
 
 ## Step 8: Merge to PDF
 
+Run this step only if a PDF was requested; otherwise deliver the requested image files directly.
+
 ```bash
 ${BUN_X} {baseDir}/scripts/merge-to-pdf.ts <comic-dir>
 ```
@@ -455,7 +458,7 @@ Location: [path]
 ✓ analysis.md
 ✓ characters.png (if generated)
 ✓ 00-cover-[slug].png ... NN-page-[slug].png
-✓ {topic-slug}.pdf
+✓ {topic-slug}.pdf (if requested and created)
 ```
 
 Page add/edit/delete and file naming: see SKILL.md `## Page Modification`.

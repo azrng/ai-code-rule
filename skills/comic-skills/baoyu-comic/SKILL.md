@@ -13,6 +13,10 @@ metadata:
 
 # Knowledge Comic Creator
 
+## Project settings and handoff
+
+Follow the user's request and existing project rules, character references, storyboard, format and style before the defaults below. For story or knowledge comics, reuse any supplied script, page plan and prompts instead of restarting content planning. Ask only for missing decisions that materially affect the result. Check each generated page for character continuity, reading order, artwork and exact text; report failed or uninspected checks. Create a PDF only when requested.
+
 ## User Input Tools
 
 When this skill prompts the user, follow this tool-selection rule (priority order):
@@ -177,11 +181,11 @@ Full step-by-step details (analysis, confirmation questions, storyboard, review 
 ```
 Comic Progress:
 - [ ] Step 1: Setup & Analyze
-  - [ ] 1.1 Preferences (EXTEND.md) ⛔ BLOCKING
+  - [ ] 1.1 Preferences (EXTEND.md), if present
     - [ ] Found → load preferences → continue
-    - [ ] Not found → run first-time setup → MUST complete before other steps
+    - [ ] Not found → use project settings and defaults; setup only when requested
   - [ ] 1.2 Analyze, 1.3 Check existing
-- [ ] Step 2: Confirmation - Style & options ⚠️ REQUIRED
+- [ ] Step 2: Resolve style and options; ask only when necessary
 - [ ] Step 3: Generate storyboard + characters
 - [ ] Step 4: Review outline (conditional)
 - [ ] Step 5: Generate prompts
@@ -189,17 +193,17 @@ Comic Progress:
 - [ ] Step 7: Generate images
   - [ ] 7.1 Generate character sheet (if needed) → characters/characters.png
   - [ ] 7.2 Generate pages (with --ref if character sheet exists)
-- [ ] Step 8: Merge to PDF
+- [ ] Step 8: Merge to PDF if requested
 - [ ] Step 9: Completion report
 ```
 
-- **Step 2 confirmation is required** — do not skip. Steps 4/6 run only if the user requested them in Step 2.
+- Use existing decisions for Step 2. Steps 4/6 run only if the user requested review.
 
 ### Step 7: Image Generation
 
 **Pick a backend once per session** using `## Image Generation Tools`. If the backend is a repo skill (e.g., `baoyu-image-gen`), read its `SKILL.md` and use its documented interface rather than its scripts. For `codex-imagegen`, see [references/codex-imagegen.md](references/codex-imagegen.md) (n=1 per call, so page batches dispatch one wrapper call per page).
 
-**7.1 Character sheet** — generate (to `characters/characters.png`, aspect `4:3`) when the comic is multi-page with recurring characters. Skip for simple presets (e.g., four-panel minimalist) or single-page comics. Compress to JPEG before using as `--ref` (`sips -s format jpeg -s formatOptions 80 …` on macOS, `pngquant --quality=65-80 …` elsewhere) to avoid payload failures. `characters/characters.md` must exist before invoking the backend.
+**7.1 Character sheet** — use the project's existing character references first. Generate a sheet (to `characters/characters.png`, aspect `4:3`) only when needed for recurring characters and no suitable reference exists. Skip for simple or single-page comics when unnecessary. If the backend requires compression, use a suitable available tool; do not require compression when it is unnecessary. Record the character definitions and references actually used.
 
 **7.2 Pages** — each page's prompt MUST already be at `prompts/NN-{cover|page}-[slug].md` before invoking the backend. Strategy depends on the character sheet:
 
@@ -215,9 +219,9 @@ Build the page task list from saved prompt files and dispatch per `## Batch Gene
 
 **`--ref` failure recovery**: compress sheet → retry → still fails → drop `--ref` and embed character descriptions in the prompt text.
 
-### EXTEND.md Paths ⛔ BLOCKING
+### EXTEND.md Paths
 
-If EXTEND.md is not found, first-time setup is **blocking** — complete it before any content analysis or style/tone questions.
+If EXTEND.md is not found, use project settings and defaults. Run first-time setup only when the user asks to configure persistent preferences.
 
 | Priority | Path | Scope |
 |----------|------|-------|
@@ -227,7 +231,7 @@ If EXTEND.md is not found, first-time setup is **blocking** — complete it befo
 | Result | Action |
 |--------|--------|
 | Found | Read, parse, display summary → continue |
-| Not found | ⛔ Run first-time setup ([references/config/first-time-setup.md](references/config/first-time-setup.md)) → save EXTEND.md → continue |
+| Not found | Continue with project settings and defaults; optionally run [first-time setup](references/config/first-time-setup.md) on request |
 
 **EXTEND.md supports**: watermark, preferred art/tone/layout, custom style definitions, character presets, language preference, preferred image backend, generation batch size. Schema: [references/config/preferences-schema.md](references/config/preferences-schema.md).
 
@@ -239,9 +243,9 @@ If EXTEND.md is not found, first-time setup is **blocking** — complete it befo
 
 | Action | Steps |
 |--------|-------|
-| **Edit** | **Update prompt file FIRST** → `--regenerate N` → Regenerate PDF |
-| **Add** | Create prompt at position → Generate with character ref → Renumber subsequent (NN+1) → Update storyboard → Regenerate PDF |
-| **Delete** | Remove files → Renumber subsequent (NN-1) → Update storyboard → Regenerate PDF |
+| **Edit** | **Update prompt file FIRST** → `--regenerate N` → Update PDF if requested |
+| **Add** | Create prompt at position → Generate with character ref → Renumber subsequent (NN+1) → Update storyboard → Update PDF if requested |
+| **Delete** | Remove files → Renumber subsequent (NN-1) → Update storyboard → Update PDF if requested |
 
 Always update the prompt file (`prompts/NN-{cover|page}-[slug].md`) before regenerating, so changes stay documented and reproducible.
 
@@ -264,7 +268,7 @@ Text correction policy:
 EXTEND.md lives at `.baoyu-skills/baoyu-comic/EXTEND.md` (project) or `~/.baoyu-skills/baoyu-comic/EXTEND.md` (user). To change it:
 
 - **Edit directly** — full schema: `references/config/preferences-schema.md`.
-- **Reconfigure interactively** — delete EXTEND.md (or ask "reconfigure baoyu-comic preferences" / "重新配置"); the next run re-triggers first-time setup.
+- **Reconfigure interactively** — ask "reconfigure baoyu-comic preferences" / "重新配置" to run first-time setup.
 - **Common one-line edits**:
   - `preferred_image_backend: auto` — default; runtime-native tool wins, falls back to the only installed backend, asks only if multiple non-native are present.
   - `preferred_image_backend: codex-imagegen` — pin to Codex's built-in.

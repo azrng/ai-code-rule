@@ -19,7 +19,7 @@ dependencies: []
 ## 子规则索引
 
 - 漫画创作任务读取 `comic-AGENTS.md`；按任务适用范围和可用性选择已安装 Skill，使用前读取其说明，不要求每次调用全部技能。
-- 已导入多个漫画 Skill 时按分工取用：`cognitive-path-comic-content` 用于知识科普选题和认知路径，`comic-story-master` 用于故事向创意、连载脚本与分镜提示词，`baoyu-comic` 用于批量出图与成图质检，`red-alarm` 辅助内容审查，`xiaohongshu-prohibited-word` 提供第三方词库扫描。
+- 已导入多个漫画 Skill 时按分工取用：`cognitive-path-comic-content` 用于知识科普选题和认知路径，`comic-story-master` 用于故事向创意、连载脚本与分镜提示词，`comic-gag-story` 用于日常幽默漫画的角色、故事和笑点，`baoyu-comic` 用于出图与成图质检，`red-alarm` 辅助内容审查，`xiaohongshu-prohibited-word` 提供第三方词库扫描。
 - 项目已确认的规格、画风与 `comic-AGENTS.md` 优先于 Skill 的默认值和固定步骤（页数、版式、批量出图、逐项确认、合并 PDF）；Skill 的首次配置按项目约定与默认值直接写入，不逐项询问。
 
 ## 规则效果反馈

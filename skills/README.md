@@ -164,7 +164,7 @@ GitHub：https://github.com/peterskoett/self-improving-agent
 
 #### 漫画创作
 
-`cognitive-path-comic-content` 用于知识科普选题和认知路径，`comic-story-master` 用于故事向创意、连载脚本与分镜提示词（本地改编技能，上游溯源见其目录内 README），`baoyu-comic` 用于批量出图与成图质检，`red-alarm` 辅助内容审查，`xiaohongshu-prohibited-word` 提供第三方词库扫描。选择小红书漫画项目形态时推荐导入，按任务使用；第三方检测需要凭证或积分，付费须经用户明确授权。
+`cognitive-path-comic-content` 用于知识科普选题和认知路径，`comic-story-master` 用于故事向创意、连载脚本与分镜提示词（本地改编技能，上游溯源见其目录内 README），`comic-gag-story` 用于人物驱动的原创日常喜剧和四格笑点，`baoyu-comic` 用于出图。选择小红书漫画项目形态时预选这四个技能，按任务取用。`red-alarm` 辅助内容审查，`xiaohongshu-prohibited-word` 提供第三方词库扫描，均可按需选择，不默认预选；第三方检测需要凭证或积分，付费须经用户明确授权。
 
 #### blog-author
 

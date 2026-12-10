@@ -4,8 +4,8 @@
 |--------|----------------|--------|
 | `--storyboard-only` | 1-3 | `storyboard.md` + `characters/` |
 | `--prompts-only` | 1-5 | + `prompts/*.md` |
-| `--images-only` | 7-9 | + images + PDF |
-| `--regenerate N` | 7 (partial) | Specific page(s) + PDF |
+| `--images-only` | 7-9 | + images; PDF if requested |
+| `--regenerate N` | 7 (partial) | Specific page(s); PDF if requested |
 
 ## `--storyboard-only`
 
@@ -29,14 +29,14 @@ Steps 1-5; skip images. Output: `analysis.md`, `storyboard.md`, `characters/char
 /baoyu-comic comic/topic-slug/ --images-only
 ```
 
-Skip to Step 7, then 8-9.
+Skip to Step 7, then Step 8 if PDF was requested, and Step 9.
 
 **Prerequisites** (must exist in directory):
 - `prompts/` directory with page prompt files
 - `storyboard.md` with style information
 - `characters/characters.md` with character definitions
 
-**Output**: `characters/characters.png` (if not exists), `NN-{cover|page}-[slug].png` images, `{topic-slug}.pdf`.
+**Output**: character reference if needed, `NN-{cover|page}-[slug].png` images, and `{topic-slug}.pdf` only if requested.
 
 ## `--regenerate`
 
@@ -48,10 +48,10 @@ Skip to Step 7, then 8-9.
 
 Page numbering: `0` = cover, `1-N` = content pages.
 
-**Workflow**: read existing prompts for the specified pages → regenerate only those images → regenerate PDF.
+**Workflow**: read existing prompts for the specified pages → regenerate only those images → update PDF if requested.
 
 **Prerequisites** (must exist):
 - `prompts/NN-{cover|page}-[slug].md` for specified pages
-- `characters/characters.png` (for reference)
+- The applicable project character reference, if available and supported by the backend
 
-**Output**: regenerated `NN-{cover|page}-[slug].png` for specified pages; updated `{topic-slug}.pdf`.
+**Output**: regenerated `NN-{cover|page}-[slug].png` for specified pages; updated `{topic-slug}.pdf` only if requested.
