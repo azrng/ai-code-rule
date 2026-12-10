@@ -4,7 +4,7 @@ namespace RuleAssembler;
 
 // 按配方记录（.ai-rule-profile.json）重放生成：配方是可复现输入的唯一事实来源（selection 重建组合选择）。
 // 组件集合必须与当前 manifest 解析结果一致，不一致说明规则演进过，需人工确认而不是静默生成。
-// 能力开关按配方重放（空 = 当前默认集）；design-system 的「已定制保留」语义与交互路径一致。
+// 已记录的能力开关按配方重放，缺失时补选；design-system 的「已定制保留」语义与交互路径一致。
 internal sealed class RecipeReplayer
 {
     private readonly Manifest _manifest;
@@ -39,7 +39,7 @@ internal sealed class RecipeReplayer
         return Replay(ParseRecipe(recipeJson), targetDirectory);
     }
 
-    public UpgradePlan PlanUpgrade(string recipeJson, string targetDirectory)
+    public UpgradePlan PlanUpgrade(string recipeJson, string targetDirectory, IConsoleUi? ui = null)
     {
         var recipe = ParseRecipe(recipeJson);
         var modified = new List<string>();
@@ -64,7 +64,7 @@ internal sealed class RecipeReplayer
             }
         }
 
-        var replay = Replay(recipe, targetDirectory);
+        var replay = Replay(recipe, targetDirectory, ui);
         var skipped = replay.Files
             .Where(file => modified.Contains(file.Output, StringComparer.OrdinalIgnoreCase))
             .Select(file => file.Output)
@@ -108,6 +108,7 @@ internal sealed class RecipeReplayer
             FileHashes = hashes,
             Skills = fresh.Skills,
             SkillTargets = fresh.SkillTargets,
+            SkillExclusions = fresh.SkillExclusions,
             Files = fresh.Files
         };
     }
@@ -132,7 +133,7 @@ internal sealed class RecipeReplayer
         return recipe;
     }
 
-    private ReplayResult Replay(RecipeRecord recipe, string targetDirectory)
+    private ReplayResult Replay(RecipeRecord recipe, string targetDirectory, IConsoleUi? ui = null)
     {
         // 降级守卫：配方版本新于当前内容包 = 本次会话的内容来源落后于配方（典型：会话内更新了
         // 缓存但 manifest 未重建、引擎与内容包版本倒挂）。继续重放会把正文回退到旧版并把配方
@@ -152,14 +153,10 @@ internal sealed class RecipeReplayer
             Dimensions = new Dictionary<string, string>(dimensions, StringComparer.Ordinal)
         };
 
-        // 旧配方兼容：配方记录后规则新增的维度（如 deploy-topology）不在 selection 里，
-        // 记录时未问即缺省语义，按 wizard steps 的 absent 值补全后再解析，
-        // 否则组件 when 锚定新维度会把旧配方重放判成「证据不足」，阻断 --recipe / --upgrade 升级。
-        // 补全只在原样解析失败时进行：问答本就不问这些维度的配方（如漫画、通用项目）原样可解析，
-        // 无条件补全会把一串无关维度写回配方并误报「按缺省值补全」
+        // 用历史缺省组合校验配方组件是否被篡改或发生不兼容演进，之后再补问缺失选项。
         var planner = new CompositionPlanner(_manifest);
-        var filledDimensions = new List<string>();
         var plan = TryPlan(planner, selection);
+        var incomplete = plan is null;
         if (plan is null)
         {
             foreach (var step in _manifest.Wizard.Steps)
@@ -167,7 +164,6 @@ internal sealed class RecipeReplayer
                 if (step.Absent.Length > 0 && !selection.Dimensions.ContainsKey(step.Trait))
                 {
                     selection.Dimensions[step.Trait] = step.Absent;
-                    filledDimensions.Add($"{step.Trait}={step.Absent}");
                 }
             }
 
@@ -183,19 +179,69 @@ internal sealed class RecipeReplayer
                 + $"当前解析 [{string.Join("、", plan.ComponentIds)}]。请重新运行生成器确认组合后再生成。");
         }
 
-        // 能力开关以字段存在性区分语义：null = 旧配方无 features 字段，回退默认能力集；
-        // 显式数组（含空数组）= 用户当时的真实选择，空数组保持全关，不得回退默认（否则升级会复活已关能力）
-        var features = recipe.Features is null
-            ? FeatureSelection.Defaults(_manifest, plan)
-            : FeatureSelection.Normalize(_manifest, plan, recipe.Features);
+        var answers = new Dictionary<string, string>(recipe.Answers, StringComparer.Ordinal);
+        var answerSources = new Dictionary<string, string>(recipe.AnswerSources, StringComparer.Ordinal);
+        // 旧版重放曾将缺省拓扑写入 selection，却不记录回答；再次升级时仍须补问。
+        var unconfirmedTopology = dimensions.ContainsKey("deploy-topology")
+            && !answers.ContainsKey("deploy-topology")
+            && !answerSources.ContainsKey("deploy-topology");
+        if (incomplete || unconfirmedTopology)
+        {
+            // 先校验旧配方与历史默认组合一致，再只补问当前组合真正缺失的维度。
+            selection = new Selection { Dimensions = new Dictionary<string, string>(dimensions, StringComparer.Ordinal) };
+            if (unconfirmedTopology)
+                selection.Dimensions.Remove("deploy-topology");
+            var engine = new SelectionEngine(_manifest);
+            ui?.Line("旧配方缺少当前组合所需的选项，请补充确认：");
+            while (true)
+            {
+                var derived = new List<(string Trait, string Value)>();
+                var question = engine.NextQuestion(selection, derived);
+                foreach (var (trait, value) in derived)
+                {
+                    answers[trait] = value;
+                    answerSources[trait] = "derived";
+                    ui?.Line($"已自动确定 {trait}={value}（当前组合下唯一取值）");
+                }
+                if (question is null)
+                    break;
+                if (ui is null)
+                    throw new InvalidOperationException($"配方缺少需要确认的选项：{question.Question} 请在项目目录运行交互模式，选择按配方重放并补充选择。");
+                var choice = ui.Choose(question.Question, "取消，不写入", question.Options
+                    .Select(option => new UiChoice(option.Label, option.Desc)).ToList());
+                if (choice is null)
+                    throw new OperationCanceledException();
+                var selected = question.Options[choice.Value];
+                selection.Dimensions[selected.Trait] = selected.Value;
+                answers[selected.Trait] = selected.Value;
+                answerSources[selected.Trait] = "manual";
+            }
+            plan = planner.Plan(selection);
+        }
+
+        // 缺少能力记录时由用户选择；显式空数组表示用户关闭全部能力，必须保留。
+        HashSet<string> features;
+        if (recipe.Features is null)
+        {
+            var available = FeatureSelection.Available(_manifest, plan)
+                .Where(feature => !feature.Id.Equals("ai-capability", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (ui is null && available.Count > 0)
+                throw new InvalidOperationException("配方缺少能力选择，请在项目目录运行交互模式，选择按配方重放并补充选择。");
+            features = available.Count == 0
+                ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                : ui!.ChooseMany("旧配方缺少能力记录，请选择本次启用的能力：",
+                    available.Select(feature => new UiChoice(feature.Label, feature.Desc)).ToList(),
+                    Array.Empty<int>())
+                    .Select(index => available[index].Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (FeatureSelection.Defaults(_manifest, plan).Contains("ai-capability"))
+                features.Add("ai-capability");
+        }
+        else
+            features = FeatureSelection.Normalize(_manifest, plan, recipe.Features);
         var files = _renderer.Plan(_manifest, plan, features);
 
         var notes = new List<string>();
-        if (filledDimensions.Count > 0)
-        {
-            notes.Add($"配方未记录以下维度（记录时未问即缺省），重放已按缺省值补全：{string.Join("、", filledDimensions)}");
-        }
-
         if (!string.IsNullOrWhiteSpace(recipe.ManifestVersion)
             && !recipe.ManifestVersion.Equals(_manifest.Vars.Version, StringComparison.Ordinal))
         {
@@ -223,10 +269,10 @@ internal sealed class RecipeReplayer
         // 回写配方：版本与时间刷新为本次重放，selection / component_ids / 能力随之更新
         var record = RecipeRecorder.BuildComposition(
             _manifest, selection, plan.ComponentIds, recipe.Mode,
-            recipe.Answers, recipe.AnswerSources, features, files);
+            answers, answerSources, features, files);
 
         // 技能勾选随配方重放：记录保持 skills / skill_targets，供调用方在规则落盘后同步技能
-        record = RecipeRecorder.WithSkills(record, recipe.Skills, recipe.SkillTargets);
+        record = RecipeRecorder.WithSkills(record, recipe.Skills, recipe.SkillTargets, recipe.SkillExclusions);
 
         return new ReplayResult(plan, features, files, record, notes);
     }

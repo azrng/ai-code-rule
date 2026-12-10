@@ -50,7 +50,7 @@ dependencies: [agents-root]
 - 用户确认页面符合设计文档预期。
 - 页面交互逻辑经手工 smoke test 验证通过。
 - 数据口径、字段说明和类型定义已初步定稳；后续发现缺口时按 `collaboration-AGENTS.md`「纠错、回退与重构」处理。
-- 视觉验收按「视觉验收」小节执行，用户终审通过前不得进入阶段 2。
+- 视觉验收按「视觉验收」小节执行，满足该节条件后进入阶段 2。
 
 <!-- include: shared/ui/visual-acceptance.md -->
 

@@ -11,7 +11,16 @@ internal static class UpgradeFlow
     {
         var recipePath = Path.Combine(targetDirectory, RecipeRecorder.RecordFileName);
         var replayer = new RecipeReplayer(manifest, new RuleRenderer(resources));
-        var plan = replayer.PlanUpgrade(File.ReadAllText(recipePath), targetDirectory);
+        RecipeReplayer.UpgradePlan plan;
+        try
+        {
+            plan = replayer.PlanUpgrade(File.ReadAllText(recipePath), targetDirectory, interactive ? ui : null);
+        }
+        catch (OperationCanceledException)
+        {
+            Console.WriteLine("已取消，未写入文件。");
+            return 0;
+        }
         var replay = plan.Replay;
 
         foreach (var note in replay.Notes)
@@ -49,6 +58,43 @@ internal static class UpgradeFlow
 
         if (interactive)
         {
+            if (plan.Record.Skills is { Count: > 0 } && plan.Record.SkillTargets is { Count: > 0 })
+            {
+                Console.WriteLine($"配方还将同步 Skills：{string.Join("、", plan.Record.Skills)}；目标：{string.Join("、", plan.Record.SkillTargets)}。");
+                if (plan.Record.SkillExclusions is { Count: > 0 } exclusions)
+                {
+                    var excluded = exclusions.Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(item => item, StringComparer.Ordinal).ToList();
+                    var restored = ui.ChooseMany("此前保留的 Skills：勾选需要重新纳入同步的项目，不勾选则继续保留：",
+                        excluded.Select(item => new UiChoice(item, "")).ToList(), Array.Empty<int>());
+                    var restoredKeys = restored.Select(index => excluded[index]).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    var remaining = excluded.Where(item => !restoredKeys.Contains(item)).ToList();
+                    plan = plan with { Record = RecipeRecorder.WithSkills(plan.Record, plan.Record.Skills, plan.Record.SkillTargets, remaining) };
+                }
+                var skillConflicts = SkillsImportFlow.RecordedConflicts(targetDirectory, plan.Record, skillsStore);
+                if (skillConflicts.Count > 0)
+                {
+                    Console.WriteLine("以下同名 Skills 将被整体覆盖：");
+                    foreach (var conflict in skillConflicts.OrderBy(item => item, StringComparer.Ordinal))
+                        Console.WriteLine($"  - {conflict}");
+                    var skillChoice = ui.Choose("如何处理已有 Skills？", "取消，不写入", new List<UiChoice>
+                    {
+                        new("保留已有 Skills", "跳过这些目标下的同名技能，新增技能继续同步"),
+                        new("覆盖已有 Skills", "按内置版本整体重写")
+                    });
+                    if (skillChoice is null)
+                    {
+                        Console.WriteLine("已取消，未写入文件。");
+                        return 0;
+                    }
+                    if (skillChoice == 0)
+                    {
+                        skillConflicts.UnionWith(plan.Record.SkillExclusions ?? new List<string>());
+                        var updated = RecipeRecorder.WithSkills(plan.Record, plan.Record.Skills, plan.Record.SkillTargets, skillConflicts);
+                        plan = plan with { Record = updated };
+                    }
+                }
+            }
             if (plan.SkippedFiles.Count > 0)
             {
                 // 有被跳过的本地修改文件时给用户二次选择：目标项目有 git 兜底时可直接覆盖，不行再撤回
@@ -68,7 +114,8 @@ internal static class UpgradeFlow
                 if (overwrite == 1)
                 {
                     plan = new RecipeReplayer.UpgradePlan(
-                        replay, plan.ModifiedFiles, new List<string>(), replay.Files, plan.HashDetectable, replay.Record);
+                        replay, plan.ModifiedFiles, new List<string>(), replay.Files, plan.HashDetectable,
+                        RecipeRecorder.WithSkills(replay.Record, plan.Record.Skills, plan.Record.SkillTargets, plan.Record.SkillExclusions));
                 }
             }
             else

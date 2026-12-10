@@ -31,6 +31,8 @@ internal sealed class ScriptedConsoleUi : IConsoleUi
             if (number >= 1 && number <= state.Length)
                 state[number - 1] = !state[number - 1];
         }
+        if (_choices.Count > 0 && _choices.Peek() is null)
+            _choices.Dequeue();
 
         return Enumerable.Range(0, state.Length).Where(index => state[index]).ToList();
     }

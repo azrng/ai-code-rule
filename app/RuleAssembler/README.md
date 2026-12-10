@@ -74,14 +74,14 @@ manifest 的 `components` / `constraints` / `compatibilityCases` 节点承载组
 
 ```text
 1. 把 use-ai-rule.exe 拷贝到目标项目根目录
-2. 双击启动：已存在 .ai-rule-profile.json 时优先生成「按配方重放」入口（沿用上次选择升级，可识别本地修改）；选「重新选择组合」则忽略配方
+2. 双击启动：已存在 .ai-rule-profile.json 时优先生成「按配方重放」入口（沿用上次选择升级，可识别本地修改）；旧配方缺少必要维度或能力记录时补选，曾被旧版默认补全但无作答记录的部署拓扑也会再次确认；选「重新选择组合」则忽略配方
 3. 无配方时自动检测并给出推荐组合与判断依据（证据不足时展示待确认维度与候选，补答后继续）
 4. 选「使用推荐组合」，或改走问答决策树 / 经典大类 → 组合
 5. Q5 能力开关：按需勾选文档 / 基础设施 / 设计系统等能力（默认 = 当前组合）
 6. 确认文件清单后自动释放，并写入 .ai-rule-profile.json 配方记录
 ```
 
-目标目录已有同名文件时会直接覆盖；唯一例外是 `design-system.yaml`：它释放后归产品所有，仅当本地不存在或 `meta.status` 仍为「基线待定制」时才用新基线刷新，已定制（或状态无法识别，含旧版生成的文件）时保留本地版本并提示。文件会先写入临时目录，全部准备成功后再提交；提交中途失败会回滚本次已经写入的文件。不会释放 `TASK.md`（配方中按 referenced-existing 声明，属于目标项目自己的运行时文件）、`rulelog` 或 `devlog`。
+生成时已有同名文件会在确认前列出，确认后覆盖；按配方重放默认保留检测到的本地修改。`design-system.yaml` 仅在本地不存在或 `meta.status` 仍为「基线待定制」时刷新，已定制（或状态无法识别）时保留并提示。交互重放会展示配方中跳过的目标 / Skill，允许逐项恢复同步；同名 Skill 覆盖前另行确认。文件先写入临时目录，提交失败会回滚规则文件。不会释放 `TASK.md`（属于目标项目自己的运行时文件）、`rulelog` 或 `devlog`。
 
 维护和 CI 可以使用只读校验与批量预览：
 
@@ -100,7 +100,7 @@ dotnet run --project app/RuleAssembler/RuleAssembler.csproj -- --plan form=web f
 
 # 按配方记录重放生成（升级规则或在新项目还原同一组合）：
 # 旧配方仅有 profile_id 时经兼容样例反查；组件集合与当前规则不一致时显式报错；
-# 能力开关按配方重放；design-system 已定制保留语义与交互一致；回写配方并补 .gitignore
+# 能力开关按配方重放；缺少须确认的选择时先走交互式配方重放；design-system 已定制保留；回写配方并补 .gitignore
 dotnet run --project app/RuleAssembler/RuleAssembler.csproj -- --recipe <配方.json> [目标目录]
 
 # 升级已有规则：读取目标目录的 .ai-rule-profile.json 重放生成。

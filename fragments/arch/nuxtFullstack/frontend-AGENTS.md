@@ -59,7 +59,7 @@ dependencies: [agents-root]
 - 用户确认页面符合设计文档预期。
 - 页面交互逻辑经手工 smoke test 验证通过。
 - 前端契约、字段说明和 schema 已初步定稳；阶段 2 若发现契约缺口，按 `collaboration-AGENTS.md`「纠错、回退与重构」先回到契约变更流程。
-- 视觉验收按「视觉验收」小节执行，用户终审通过前不得进入阶段 2。
+- 视觉验收按「视觉验收」小节执行，满足该节条件后进入阶段 2。
 
 <!-- include: shared/ui/visual-acceptance.md -->
 

@@ -123,6 +123,13 @@ internal static class InteractiveSession
             Console.WriteLine("将释放以下文件：");
             foreach (var file in files)
                 Console.WriteLine($"  - {file.Output}");
+            var existingFiles = files.Where(file => File.Exists(PathGuard.GetPathWithin(Environment.CurrentDirectory, file.Output))).ToList();
+            if (existingFiles.Count > 0)
+            {
+                Console.WriteLine("以下已有文件将被覆盖（包括本地修改）：");
+                foreach (var file in existingFiles)
+                    Console.WriteLine($"  - {file.Output}");
+            }
             // 这条提示只对引用 TASK.md 的软件项目规则有意义；漫画等独立核心规则的产物不提这些文件，不制造无关信息
             if (files.Any(file => file.Content.Contains("TASK.md", StringComparison.Ordinal)))
                 Console.WriteLine("（不释放 TASK.md / rulelog / devlog）");
@@ -132,7 +139,9 @@ internal static class InteractiveSession
             var confirm = ui.Choose(
                 $"确认在当前目录生成 {files.Count} 个文件？",
                 "取消",
-                new List<UiChoice> { new("开始生成", "") });
+                new List<UiChoice> { existingFiles.Count > 0
+                    ? new("覆盖列出的已有文件并生成", "已有内容将被替换；保留本地修改请取消并使用按配方重放")
+                    : new("开始生成", "") });
             if (confirm is null)
             {
                 Console.WriteLine("已取消。");
@@ -151,15 +160,12 @@ internal static class InteractiveSession
                     Environment.CurrentDirectory, skillImport.Targets, skillImport.Skills, skillsStore, skillImport.SkipKeys);
             }
 
-            // 配方只记实际写入的技能：被跳过的同名技能保留本地版本，也不进入后续升级的同步范围
+            // 配方保留所选技能与排除对，便于以后重新启用被跳过的目标 / 技能。
             record = RecipeRecorder.WithSkills(
                 record,
-                skillImport?.Skills
-                    .Where(skill => skillImport.Targets.Any(target =>
-                        skillImport.SkipKeys?.Contains($"{target.Id}/{skill.Id}") != true))
-                    .Select(skill => skill.Id)
-                    .ToList(),
-                skillImport?.Targets.Select(target => target.Id).ToList());
+                skillImport?.Skills.Select(skill => skill.Id).ToList(),
+                skillImport?.Targets.Select(target => target.Id).ToList(),
+                skillImport?.SkipKeys);
 
             var recorder = new RecipeRecorder();
             recorder.Write(Environment.CurrentDirectory, record);

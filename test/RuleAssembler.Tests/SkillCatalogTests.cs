@@ -84,6 +84,23 @@ public sealed class SkillCatalogTests
         Assert.DoesNotContain(recommended, id => id == "flutter-implementation");
     }
 
+    [Theory]
+    [InlineData("web")]
+    [InlineData("desktop")]
+    [InlineData("static")]
+    public void hallmark_可手动选择但不按形态预选(string form)
+    {
+        var manifest = LoadManifest();
+        var skills = DiscoverSkills();
+        var recommended = SkillCatalog.Recommend(manifest, SelectionOf(("form", form)), skills);
+        var group = SkillCatalog.BuildGroups(manifest, skills).Single(item => item.Title == "前端 / UI");
+        var hallmarkIndex = skills.FindIndex(skill => skill.Id == "hallmark");
+
+        Assert.True(hallmarkIndex >= 0);
+        Assert.Contains(hallmarkIndex, group.SkillIndices);
+        Assert.DoesNotContain(hallmarkIndex, recommended);
+    }
+
     [Fact]
     public void angular_组合预选前端设计与webapp测试技能()
     {

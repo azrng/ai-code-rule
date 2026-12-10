@@ -142,6 +142,25 @@ public sealed class SkillImporterTests : IDisposable
     }
 
     [Fact]
+    public void 配方重放_按目标技能对跳过_不覆盖本地版本()
+    {
+        var skill = _store.Find("brainstorming")!;
+        var codexDir = Path.Combine(_root, ".agents", "skills", skill.Id);
+        Directory.CreateDirectory(codexDir);
+        File.WriteAllText(Path.Combine(codexDir, "SKILL.md"), "本地定制版本");
+        var record = RecipeRecorder.WithSkills(new RecipeRecord(), new[] { skill.Id },
+            new[] { "codex", "claude" }, new[] { $"codex/{skill.Id}" });
+        var json = System.Text.Json.JsonSerializer.Serialize(record);
+        var restored = System.Text.Json.JsonSerializer.Deserialize<RecipeRecord>(json)!;
+
+        SkillsImportFlow.ImportRecordedSkills(_root, restored, _store);
+
+        Assert.Equal("本地定制版本", File.ReadAllText(Path.Combine(codexDir, "SKILL.md")));
+        Assert.True(File.Exists(Path.Combine(_root, ".claude", "skills", skill.Id, "SKILL.md")));
+        Assert.DoesNotContain($"codex/{skill.Id}", SkillsImportFlow.RecordedConflicts(_root, restored, _store));
+    }
+
+    [Fact]
     public void Import_UnknownTargetIdIsNotResolvable()
     {
         Assert.Null(SkillTargets.Find("cursor"));

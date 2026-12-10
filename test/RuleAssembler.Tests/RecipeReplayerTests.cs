@@ -41,7 +41,8 @@ public sealed class RecipeReplayerTests : IDisposable
         var files = _renderer.Plan(_manifest, plan, effectiveFeatures);
         var record = RecipeRecorder.BuildComposition(
             _manifest, selection, plan.ComponentIds, "wizard",
-            new Dictionary<string, string>(), new Dictionary<string, string>(), effectiveFeatures, files);
+            new Dictionary<string, string>(selection.Dimensions),
+            selection.Dimensions.Keys.ToDictionary(key => key, _ => "manual"), effectiveFeatures, files);
         var json = JsonSerializer.Serialize(record, new JsonSerializerOptions
         {
             WriteIndented = true,
@@ -104,28 +105,85 @@ public sealed class RecipeReplayerTests : IDisposable
     }
 
     [Fact]
-    public void 旧配方缺规则升版新增维度_按缺省值补全后重放成功()
+    public void 旧配方缺规则升版新增维度_非交互重放要求补选()
     {
         // 规则升版新增 wizard 维度（如 deploy-topology）后，旧配方 selection 不含该维度：
-        // 记录时未问即缺省语义，重放按 wizard steps 的 absent 值补全，不得报「证据不足」阻断升级
-        var (record, json) = BuildRecipe("reactLinkdotNet");
+        // 非交互重放不能替用户选择，应提示通过交互入口补选。
+        var (_, json) = BuildRecipe("reactLinkdotNet");
         var recipe = RecipeRecordFromJson(json);
         Assert.True(recipe.Selection!.Remove("deploy-topology"));
+        recipe.Answers.Remove("deploy-topology");
+        recipe.AnswerSources.Remove("deploy-topology");
         var oldJson = JsonSerializer.Serialize(recipe, new JsonSerializerOptions
         {
             WriteIndented = true,
             Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         });
 
-        var result = _replayer.Replay(oldJson, _tempDir);
+        var error = Assert.Throws<InvalidOperationException>(() => _replayer.Replay(oldJson, _tempDir));
+        Assert.Contains("交互模式", error.Message);
+    }
 
-        // 补全后解析出与配方一致的同名组件集，产物与组合渲染同口径
-        Assert.Equal(record.ComponentIds, result.Plan.ComponentIds);
-        var expectedFiles = RenderCase("reactLinkdotNet");
-        Assert.Equal(expectedFiles.Select(file => file.Output), result.Files.Select(file => file.Output));
-        // 回写配方携带补全后的维度与缺省值
-        Assert.Equal("multi-container", result.Record.Selection!["deploy-topology"]);
-        Assert.Contains(result.Notes, note => note.Contains("deploy-topology", StringComparison.Ordinal));
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void 交互升级_旧配方缺失或曾被自动补全的拓扑_由用户补选(bool alreadyFilled)
+    {
+        var (record, _) = BuildRecipe("reactLinkdotNet");
+        record.Answers.Remove("deploy-topology");
+        record.AnswerSources.Remove("deploy-topology");
+        if (!alreadyFilled)
+            record.Selection!.Remove("deploy-topology");
+        var seed = new Selection { Dimensions = new Dictionary<string, string>(record.Selection!) };
+        seed.Dimensions.Remove("deploy-topology");
+        var question = new SelectionEngine(_manifest).NextQuestion(seed)!;
+        var index = question.Options.FindIndex(option => option.Value == "none");
+        Assert.True(index >= 0);
+        var ui = new ScriptedConsoleUi(index);
+        File.WriteAllText(Path.Combine(_tempDir, "AGENTS.md"), "本地修改");
+
+        var result = _replayer.PlanUpgrade(JsonSerializer.Serialize(record), _tempDir, ui);
+
+        Assert.Contains(question.Question, ui.Titles);
+        Assert.Equal("none", result.Record.Selection!["deploy-topology"]);
+        Assert.Equal("none", result.Record.Answers["deploy-topology"]);
+        Assert.Equal("manual", result.Record.AnswerSources["deploy-topology"]);
+        Assert.Equal("reactLinkdotNet-none", result.Record.ProfileId);
+        Assert.Contains("AGENTS.md", result.SkippedFiles);
+        Assert.DoesNotContain(result.Replay.Notes, note => note.Contains("按缺省值补全"));
+        var nextUi = new ScriptedConsoleUi();
+        _replayer.PlanUpgrade(JsonSerializer.Serialize(result.Record), _tempDir, nextUi);
+        Assert.Empty(nextUi.Titles);
+    }
+
+    [Fact]
+    public void 交互升级_补选时取消_不修改文件()
+    {
+        var (record, _) = BuildRecipe("reactLinkdotNet");
+        record.Selection!.Remove("deploy-topology");
+        record.Answers.Remove("deploy-topology");
+        record.AnswerSources.Remove("deploy-topology");
+        var path = Path.Combine(_tempDir, "AGENTS.md");
+        File.WriteAllText(path, "原内容");
+
+        Assert.Throws<OperationCanceledException>(() =>
+            _replayer.PlanUpgrade(JsonSerializer.Serialize(record), _tempDir, new ScriptedConsoleUi()));
+        Assert.Equal("原内容", File.ReadAllText(path));
+    }
+
+    [Fact]
+    public void 旧配方缺少能力字段_交互补选且非交互拒绝默认()
+    {
+        var (_, json) = BuildRecipe("reactOnly");
+        var node = System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
+        node.Remove("features");
+        var oldJson = node.ToJsonString();
+        Assert.Throws<InvalidOperationException>(() => _replayer.Replay(oldJson, _tempDir));
+        var ui = new ScriptedConsoleUi(1, null);
+        var result = _replayer.PlanUpgrade(oldJson, _tempDir, ui);
+        Assert.Contains(ui.Titles, title => title.Contains("能力记录"));
+        Assert.Single(result.Record.Features!);
+        Assert.Empty(_replayer.PlanUpgrade(JsonSerializer.Serialize(result.Record), _tempDir, new ScriptedConsoleUi()).Replay.Notes);
     }
 
     [Fact]
@@ -216,9 +274,9 @@ public sealed class RecipeReplayerTests : IDisposable
     }
 
     [Fact]
-    public void 旧配方无features字段_重放回退默认能力集()
+    public void 仅有profileId的旧配方无features字段_交互补选()
     {
-        // 字段引入前的旧配方没有 features 键（反序列化为 null）：按默认能力集重放，行为与历史一致
+        // 字段引入前的旧配方没有 features 键，必须补选而不是静默启用默认能力。
         var json = """
             {
               "schema_version": 1,
@@ -229,11 +287,9 @@ public sealed class RecipeReplayerTests : IDisposable
               "files": []
             }
             """;
-        var result = _replayer.Replay(json, _tempDir);
-
-        var expectedFiles = RenderCase("reactElectron");
-        Assert.Equal(expectedFiles.Select(file => file.Output), result.Files.Select(file => file.Output));
-        Assert.Contains("doc-AGENTS.md", result.Files.Select(file => file.Output));
+        var result = _replayer.PlanUpgrade(json, _tempDir, new ScriptedConsoleUi()).Replay;
+        Assert.Empty(result.Record.Features!);
+        Assert.DoesNotContain(result.Files, file => file.Output == "doc-AGENTS.md");
     }
 
     [Fact]
@@ -462,6 +518,80 @@ public sealed class RecipeReplayerTests : IDisposable
 
         Assert.Equal(new[] { "brainstorming" }, result.Record.Skills);
         Assert.Equal(new[] { "claude", "codex" }, result.Record.SkillTargets);
+    }
+
+    [Fact]
+    public void 升级_技能跳过记录随配方保留()
+    {
+        var (record, _) = BuildRecipe("reactOnly");
+        var withSkills = RecipeRecorder.WithSkills(record, new[] { "brainstorming" },
+            new[] { "codex", "claude" }, new[] { "codex/brainstorming" });
+        var result = _replayer.PlanUpgrade(JsonSerializer.Serialize(withSkills), _tempDir);
+        Assert.Equal(new[] { "codex/brainstorming" }, result.Record.SkillExclusions);
+    }
+
+    [Fact]
+    public void 交互升级_确认前提示技能冲突_保留后写入排除记录()
+    {
+        var (record, _) = BuildRecipe("reactOnly");
+        var withSkills = RecipeRecorder.WithSkills(record, new[] { "brainstorming" }, new[] { "codex" });
+        File.WriteAllText(Path.Combine(_tempDir, RecipeRecorder.RecordFileName), JsonSerializer.Serialize(withSkills));
+        var skillDir = Path.Combine(_tempDir, ".agents", "skills", "brainstorming");
+        Directory.CreateDirectory(skillDir);
+        File.WriteAllText(Path.Combine(skillDir, "SKILL.md"), "本地技能");
+        var ui = new ScriptedConsoleUi(0, 0);
+
+        var exit = UpgradeFlow.Run(_manifest, new ResourceStore(), new SkillsStore(), ui, _tempDir, false, true);
+
+        Assert.Equal(0, exit);
+        Assert.Contains("如何处理已有 Skills？", ui.Titles);
+        Assert.Equal("本地技能", File.ReadAllText(Path.Combine(skillDir, "SKILL.md")));
+        var saved = RecipeRecordFromJson(File.ReadAllText(Path.Combine(_tempDir, RecipeRecorder.RecordFileName)));
+        Assert.Contains("codex/brainstorming", saved.SkillExclusions!);
+    }
+
+    [Fact]
+    public void 交互升级_可恢复此前排除的技能并再次确认覆盖()
+    {
+        var (record, _) = BuildRecipe("reactOnly");
+        var withSkills = RecipeRecorder.WithSkills(record, new[] { "brainstorming" },
+            new[] { "codex" }, new[] { "codex/brainstorming" });
+        var recipePath = Path.Combine(_tempDir, RecipeRecorder.RecordFileName);
+        File.WriteAllText(recipePath, JsonSerializer.Serialize(withSkills));
+        var skillDir = Path.Combine(_tempDir, ".agents", "skills", "brainstorming");
+        Directory.CreateDirectory(skillDir);
+        File.WriteAllText(Path.Combine(skillDir, "SKILL.md"), "本地技能");
+        // 勾选恢复、确认多选，再选择覆盖同名技能并确认升级。
+        var ui = new ScriptedConsoleUi(1, null, 1, 0);
+
+        var exit = UpgradeFlow.Run(_manifest, new ResourceStore(), new SkillsStore(), ui, _tempDir, false, true);
+
+        Assert.Equal(0, exit);
+        Assert.Contains(ui.Titles, title => title.Contains("此前保留的 Skills"));
+        Assert.Contains("如何处理已有 Skills？", ui.Titles);
+        Assert.NotEqual("本地技能", File.ReadAllText(Path.Combine(skillDir, "SKILL.md")));
+        Assert.Empty(RecipeRecordFromJson(File.ReadAllText(recipePath)).SkillExclusions!);
+    }
+
+    [Fact]
+    public void 交互升级_恢复技能后取消_不写入配方或覆盖技能()
+    {
+        var (record, _) = BuildRecipe("reactOnly");
+        var withSkills = RecipeRecorder.WithSkills(record, new[] { "brainstorming" },
+            new[] { "codex" }, new[] { "codex/brainstorming" });
+        var recipePath = Path.Combine(_tempDir, RecipeRecorder.RecordFileName);
+        var json = JsonSerializer.Serialize(withSkills);
+        File.WriteAllText(recipePath, json);
+        var skillDir = Path.Combine(_tempDir, ".agents", "skills", "brainstorming");
+        Directory.CreateDirectory(skillDir);
+        File.WriteAllText(Path.Combine(skillDir, "SKILL.md"), "本地技能");
+
+        var exit = UpgradeFlow.Run(_manifest, new ResourceStore(), new SkillsStore(),
+            new ScriptedConsoleUi(1, null, null), _tempDir, false, true);
+
+        Assert.Equal(0, exit);
+        Assert.Equal(json, File.ReadAllText(recipePath));
+        Assert.Equal("本地技能", File.ReadAllText(Path.Combine(skillDir, "SKILL.md")));
     }
 
     [Fact]

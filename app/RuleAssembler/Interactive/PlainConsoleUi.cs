@@ -80,8 +80,9 @@ internal sealed class PlainConsoleUi : IConsoleUi
                 return Enumerable.Range(0, state.Length).Where(index => state[index]).ToList();
             if (input.Equals("a", StringComparison.OrdinalIgnoreCase))
             {
+                var selectAll = flat.Any(index => !state[index]);
                 foreach (var index in flat)
-                    state[index] = !state[index];
+                    state[index] = selectAll;
                 continue;
             }
 

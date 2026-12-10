@@ -52,7 +52,8 @@ internal sealed class RecipeRecorder
     // init-only 记录的补写：技能勾选发生在规则配方构建之后，这里按原值重建并附加技能字段；
     // 两个列表都为空时置 null，配方 JSON 与未导入技能时保持同形
     public static RecipeRecord WithSkills(
-        RecipeRecord record, IReadOnlyList<string>? skills, IReadOnlyList<string>? skillTargets)
+        RecipeRecord record, IReadOnlyList<string>? skills, IReadOnlyList<string>? skillTargets,
+        IReadOnlyCollection<string>? skillExclusions = null)
     {
         var skillList = skills is { Count: > 0 }
             ? skills.OrderBy(id => id, StringComparer.Ordinal).ToList()
@@ -77,6 +78,8 @@ internal sealed class RecipeRecorder
             FileHashes = record.FileHashes,
             Skills = skillList,
             SkillTargets = targetList,
+            SkillExclusions = skillList is null || targetList is null ? null :
+                (skillExclusions ?? record.SkillExclusions)?.OrderBy(id => id, StringComparer.Ordinal).ToList(),
             Files = record.Files
         };
     }

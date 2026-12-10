@@ -35,7 +35,7 @@ internal sealed class RecipeRecord
     public Dictionary<string, string> AnswerSources { get; init; } = new();
 
     // Q5 启用的能力 ID 集；旧 profile_id 保留为迁移兼容，能力状态以本字段为准。
-    // null = 旧配方缺失该字段（重放回退默认能力集）；空数组 = 用户显式关闭全部能力，重放必须保持全关
+    // null = 旧配方缺失该字段（重放需补选）；空数组 = 用户显式关闭全部能力，重放必须保持全关
     [JsonPropertyName("features")]
     public List<string>? Features { get; init; }
 
@@ -63,6 +63,11 @@ internal sealed class RecipeRecord
     [JsonPropertyName("skill_targets")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? SkillTargets { get; init; }
+
+    // 跳过的「目标/技能」对：避免后续重放将两组列表做笛卡尔积时覆盖本地版本。
+    [JsonPropertyName("skill_exclusions")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? SkillExclusions { get; init; }
 
     [JsonPropertyName("files")]
     public List<string> Files { get; init; } = new();

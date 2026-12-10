@@ -85,7 +85,7 @@ project-root/
 │       ├── patient.js
 │       └── ...
 ├── data/
-│   ├── mock.js              # Mock 数据（初始数据集）
+│   ├── mock.js              # 开发预览用 Fake 数据，不进入发布产物
 │   └── constants.js         # 业务常量
 ├── assets/
 │   ├── images/              # 图片资源
@@ -136,9 +136,9 @@ project-root/
 
 **工作内容**：
 1. 按设计文档实现 HTML 页面和交互逻辑
-2. 数据层使用 localStorage 持久化，初始数据来自 `data/mock.js`
+2. 确认前通过接口注入开发用 Fake；确认后数据层使用 localStorage 持久化，发布版以空数据或用户明确要求的真实初始化数据起步
 3. 严格遵循 `design-system.yaml` 和 Bootstrap 5 规范
-4. 所有 CRUD 操作必须真实生效，刷新页面后数据保留
+4. 确认后所有 CRUD 操作必须真实生效，刷新页面后数据保留
 
 **产物**：
 - 可在浏览器中直接打开运行的完整 HTML 页面
@@ -147,7 +147,7 @@ project-root/
 **门控规则**：
 - 用户确认页面符合设计文档预期
 - 所有 CRUD 操作经刷新验证数据持久化成功
-- 视觉验收按「视觉验收」小节执行，用户终审通过前不得进入阶段 2。
+- 视觉验收按「视觉验收」小节执行，满足该节条件后进入阶段 2。
 
 <!-- include: shared/ui/visual-acceptance.md -->
 
@@ -275,7 +275,7 @@ project-root/
 ### 请求/数据交互规范
 - 本项目无后端 API，所有数据通过 localStorage 管理
 - 模拟异步操作（如保存延迟）使用 `Promise` + `setTimeout`，保持异步一致性
-- 数据初始化时从 `data/mock.js` 加载默认数据（仅在 localStorage 为空时）
+- 开发预览按需从 `data/mock.js` 加载 Fake；发布版不得加载假数据，localStorage 为空时使用空状态或用户明确要求的真实初始化数据
 
 ### 图表规范
 - 图表统一使用 Chart.js，通过 `js/components.js` 封装统一配置

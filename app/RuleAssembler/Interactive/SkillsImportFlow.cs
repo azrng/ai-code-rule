@@ -132,6 +132,18 @@ internal static class SkillsImportFlow
             return 0;
 
         Console.WriteLine($"按配方同步 Skills 到 {targetDirectory}（同名技能先删后写，按内置内容整体重写）：");
-        return new SkillImporter().Import(targetDirectory, targets, skills, skillsStore);
+        return new SkillImporter().Import(targetDirectory, targets, skills, skillsStore,
+            record.SkillExclusions?.ToHashSet(StringComparer.OrdinalIgnoreCase));
+    }
+
+    internal static HashSet<string> RecordedConflicts(string targetDirectory, RecipeRecord record, SkillsStore store)
+    {
+        var skills = store.Discover().Where(skill =>
+            record.Skills?.Contains(skill.Id, StringComparer.OrdinalIgnoreCase) == true).ToList();
+        var targets = (record.SkillTargets ?? new List<string>()).Select(SkillTargets.Find)
+            .Where(target => target is not null).Cast<SkillTarget>().ToList();
+        var conflicts = new SkillImporter().DetectConflicts(targetDirectory, targets, skills);
+        conflicts.ExceptWith(record.SkillExclusions ?? new List<string>());
+        return conflicts;
     }
 }
