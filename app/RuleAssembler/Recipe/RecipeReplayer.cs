@@ -154,18 +154,25 @@ internal sealed class RecipeReplayer
 
         // 旧配方兼容：配方记录后规则新增的维度（如 deploy-topology）不在 selection 里，
         // 记录时未问即缺省语义，按 wizard steps 的 absent 值补全后再解析，
-        // 否则组件 when 锚定新维度会把旧配方重放判成「证据不足」，阻断 --recipe / --upgrade 升级
+        // 否则组件 when 锚定新维度会把旧配方重放判成「证据不足」，阻断 --recipe / --upgrade 升级。
+        // 补全只在原样解析失败时进行：问答本就不问这些维度的配方（如漫画、通用项目）原样可解析，
+        // 无条件补全会把一串无关维度写回配方并误报「按缺省值补全」
+        var planner = new CompositionPlanner(_manifest);
         var filledDimensions = new List<string>();
-        foreach (var step in _manifest.Wizard.Steps)
+        var plan = TryPlan(planner, selection);
+        if (plan is null)
         {
-            if (step.Absent.Length > 0 && !selection.Dimensions.ContainsKey(step.Trait))
+            foreach (var step in _manifest.Wizard.Steps)
             {
-                selection.Dimensions[step.Trait] = step.Absent;
-                filledDimensions.Add($"{step.Trait}={step.Absent}");
+                if (step.Absent.Length > 0 && !selection.Dimensions.ContainsKey(step.Trait))
+                {
+                    selection.Dimensions[step.Trait] = step.Absent;
+                    filledDimensions.Add($"{step.Trait}={step.Absent}");
+                }
             }
-        }
 
-        var plan = new CompositionPlanner(_manifest).Plan(selection);
+            plan = planner.Plan(selection);
+        }
 
         // 组件集合是配方结构一致性的锚点：当前 manifest 解析不出同一组件集，说明组合已演进
         if (recipe.ComponentIds is { Count: > 0 }
@@ -222,6 +229,19 @@ internal sealed class RecipeReplayer
         record = RecipeRecorder.WithSkills(record, recipe.Skills, recipe.SkillTargets);
 
         return new ReplayResult(plan, features, files, record, notes);
+    }
+
+    // 原样解析：组合无法解析（如证据不足）时返回 null，由调用方按缺省值补全后重试；补全后仍失败则错误原样抛出
+    private static CompositionPlan? TryPlan(CompositionPlanner planner, Selection selection)
+    {
+        try
+        {
+            return planner.Plan(selection);
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
     }
 
     // 旧配方兼容：早期记录只有 profile_id，经兼容样例反查完整维度组合

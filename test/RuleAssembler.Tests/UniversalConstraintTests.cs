@@ -108,18 +108,26 @@ public sealed class UniversalConstraintTests
     [Fact]
     public void EveryProfile_CollaborationRule_ContainsFeedbackLoop()
     {
-        // 规则效果反馈闭环：所有 Profile 的协作子规则都带反馈登记口径，根文件触发提示覆盖该章节
+        // 规则效果反馈闭环：所有 Profile 都带反馈登记口径——软件项目在协作子规则，漫画形态（无协作子规则）在漫画根规则
         var manifest = new ManifestLoader(new ResourceStore()).Load();
         var renderer = new RuleRenderer(new ResourceStore());
 
-        foreach (var caseItem in manifest.CompatibilityCases.Where(item => item.Family != "comic"))
+        foreach (var caseItem in manifest.CompatibilityCases)
         {
             var plan = new CompositionPlanner(manifest).Plan(new Selection { Dimensions = new Dictionary<string, string>(caseItem.Selection, StringComparer.Ordinal) });
             var files = renderer.Plan(manifest, plan, FeatureSelection.Defaults(manifest, plan));
+            var root = Assert.Single(files, file => file.Output == "AGENTS.md");
+            if (caseItem.Family == "comic")
+            {
+                // 与协作子规则同文由 ComicProjectTests 逐行比对，这里只断言闭环存在
+                Assert.Contains("## 规则效果反馈", root.Content);
+                Assert.Contains(".ai-rule-feedback.md", root.Content);
+                continue;
+            }
+
             var collaboration = Assert.Single(files, file => file.Output == "collaboration-AGENTS.md");
             Assert.Contains("## 规则效果反馈", collaboration.Content);
             Assert.Contains(".ai-rule-feedback.md", collaboration.Content);
-            var root = Assert.Single(files, file => file.Output == "AGENTS.md");
             Assert.Contains("重复问题回顾或规则效果反馈", root.Content);
         }
     }

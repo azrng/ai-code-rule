@@ -123,7 +123,9 @@ internal static class InteractiveSession
             Console.WriteLine("将释放以下文件：");
             foreach (var file in files)
                 Console.WriteLine($"  - {file.Output}");
-            Console.WriteLine("（不释放 TASK.md / rulelog / devlog）");
+            // 这条提示只对引用 TASK.md 的软件项目规则有意义；漫画等独立核心规则的产物不提这些文件，不制造无关信息
+            if (files.Any(file => file.Content.Contains("TASK.md", StringComparison.Ordinal)))
+                Console.WriteLine("（不释放 TASK.md / rulelog / devlog）");
             Console.WriteLine();
 
             // 汇总确认：能力开关可能增减产物，所有路径在此统一确认一次

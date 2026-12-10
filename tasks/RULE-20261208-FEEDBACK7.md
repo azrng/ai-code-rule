@@ -51,6 +51,7 @@
 
 - TASK.md 滚动：FEEDBACK7 置 DONE 移入最近完成表，表超 5 条；淘汰 RULE-20261206-FEEDBACK4 行并删档案——无在途任务引用，逐条结论在 808e006 提交信息与规则正文，回执由 `tasks/RULE-20261206-FEEDBACK5.md` 的 7 条合并口径承接（FEEDBACK4 档案另有的两点目标项目注意事项已在 808e006「风险」行：已定制 design-system.yaml 的项目升级后以 yaml 为准；手改过的 infra-AGENTS.md 需 `--force` 才更新）。DEPLOY 行因 DEPLOY-T2 待启动节与 SKILLS3 回执要点仍由其档案承接而保留（DEDUP 行因 DEDUP-T2 引用其档案同款先例）。tasks/ 目录 6 个档案与两表任务一一对应，无孤儿档。
 - DEPLOY-T2 目标版本顺延为 3.35.0 → 3.36.0（TASK.md 行与 `tasks/RULE-20261204-DEPLOY.md` 待启动节同步）。
+- 2026-12-09 追记：3.36.0 / 3.36.1 已被 RULE-20261209-COMIC 小红书漫画批占用，DEPLOY-T2 目标版本再顺延为 3.37.0（TASK.md 行、`tasks/RULE-20261204-DEPLOY.md` 待启动节与本条三处同步）。
 - artifacts 清理：本会话创建的测试输出、emit 对照、审计报告目录与 /tmp 对照源在收口时全部删除。
 
 ## 回执口径

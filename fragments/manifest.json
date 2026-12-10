@@ -1,7 +1,7 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.36.0",
+    "version": "3.36.1",
     "last_updated": "2026-12-09"
   },
   "schema_version": 3,
@@ -138,7 +138,6 @@
     }
   ],
   "families": [
-    { "id": "comic", "label": "漫画创作", "desc": "面向小红书的漫画图文创作" },
     {
       "id": "dotnet-backend",
       "label": ".NET 后端",
@@ -365,7 +364,8 @@
       "id": "general",
       "label": "通用项目",
       "desc": "技术栈未定或混合形态，子规则按需命中"
-    }
+    },
+    { "id": "comic", "label": "漫画创作", "desc": "面向小红书的漫画图文创作" }
   ],
   "wizard": {
     "steps": [

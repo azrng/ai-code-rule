@@ -31,7 +31,7 @@ dependency:
 | 输入方式 | 能力说明 | 使用示例 |
 |----------|----------|----------|
 | 💬 直接贴文案 | 粘贴笔记文案，一键检测 | `帮我看下这段笔记有没有违禁词：这款美白神器真的太有效了……` |
-| 📎 上传文件 | 支持 TXT、DOC、DOCX，自动读取检测 | 直接上传文档，无需手动复制 |
+| 📎 上传文件 | 支持 TXT、DOCX（旧版 .doc 需先另存为 .docx），自动读取检测 | 直接上传文档，无需手动复制 |
 | 🖼️ 上传图片 | 自动提取图中文字进行检测 | 上传笔记截图/海报即可 |
 | 🌐 粘贴链接 | 自动抓取网页内容检测 | `帮我检测这个网页：https://example.com/article` |
 
@@ -41,7 +41,7 @@ dependency:
 - **🔗 跨平台内容提取** —— 内置 Playwright 无头浏览器，支持 JS 动态渲染的 SPA 页面内容提取
 - **🌐 英文误匹配过滤** —— 自动识别英文单词内部子串误判（如 "Glasswing" 中的 "ass"），无需手动排查
 - **🔒 数据安全** —— 检测内容通过加密 HTTPS 发送，不在本地存储
-- **📄 一键导出** —— 自动生成纯文本优化文案文件并以卡片形式发送，可直接下载使用
+- **📄 优化文案** —— 直接给出仅替换违禁词后的可发布版本，需要时再保存为纯文本文件
 
 **限制说明**：平台固定为小红书，无需指定。PDF 不支持，需转为图片或文本文件后上传。
 
@@ -87,8 +87,6 @@ export REDFOX_API_KEY=ak_xxxxxxxx
 | 变量名 | 必填 | 说明 |
 |--------|------|------|
 | `REDFOX_API_KEY` | 是 | 红狐Hub API 访问密钥，格式 `ak_xxxxxxxx` |
-| `XHS_SENSITIVE_WORD_API_URL` | 否 | 自定义 API 端点地址（默认使用 红狐Hub 官方） |
-| `XHS_SENSITIVE_WORD_VERIFY_SSL` | 否 | SSL 证书校验开关，默认 `1`（开启） |
 
 ## 使用指南
 
@@ -98,9 +96,9 @@ export REDFOX_API_KEY=ak_xxxxxxxx
 
 > 用户：帮我看下这段笔记有没有违禁词：这款美白神器真的太有效了，用了三天就白了一个度
 >
-> 助手输出：🔍 **违禁词检测结果** → 💡 **修改建议** → ✏️ **优化文案** + 纯文本文件卡片
+> 助手输出：🔍 **违禁词检测结果** → 💡 **修改建议** → ✏️ **优化文案**
 
-**📎 上传文件** —— 直接上传 TXT、DOC、DOCX 文件，助手自动提取内容检测
+**📎 上传文件** —— 直接上传 TXT、DOCX 文件，助手自动提取内容检测
 
 **🖼️ 上传图片** —— 上传笔记截图或海报，助手提取图中文字后检测（仅提取文字，不分析图片视觉）
 
@@ -112,14 +110,12 @@ export REDFOX_API_KEY=ak_xxxxxxxx
 
 **仅提取文字预览**：调用脚本 `--extract-only` 参数可仅提取文字不检测，返回文本内容和长度
 
-**自定义 API 端点**：设置 `XHS_SENSITIVE_WORD_API_URL` 环境变量指向自建检测服务
-
 ### 命令速查
 
 | 输入形态 | 助手动作 |
 |---|---|
 | 纯文本 | 计算字数 → 字数闸门 → `--content="..."` → 三板块输出 |
-| 上传 TXT/DOC/DOCX | `--file=path --extract-only` 查字数 → 按规则检测 → 三板块输出 |
+| 上传 TXT/DOCX | `--file=path --extract-only` 查字数 → 按规则检测 → 三板块输出 |
 | 上传图片 | 仅提取图中文字 → 计算字数 → `--content="提取文字"` → 三板块输出 |
 | 粘贴 `https://...` | `--url=... --extract-only` 查字数 → 按规则检测 → 三板块输出 |
 | 超长文案 | 发出询问语，**收到用户明确回复后再继续** |
@@ -147,7 +143,7 @@ export REDFOX_API_KEY=ak_xxxxxxxx
 **使用方式**：
 1. 将笔记文案直接粘贴发给助手
 2. 查看违禁词检测结果和替换建议
-3. 复制优化后文案或下载纯文本文件直接发布
+3. 复制优化后文案直接发布
 
 **预期收益**：一次改对，安心发布，减少反复修改和审核等待时间
 
@@ -158,9 +154,9 @@ export REDFOX_API_KEY=ak_xxxxxxxx
 **需求**：活动海报文案、商品详情页、多篇推广文案批量检测
 
 **使用方式**：
-1. 将多段文案整理为 DOC/DOCX 文档上传
+1. 将多段文案整理为 DOCX 文档上传
 2. 助手自动提取内容，分批检测全部文案
-3. 获取每批检测结果和汇总优化文件
+3. 获取每批检测结果和汇总后的优化文案
 
 **预期收益**：批量扫雷提升效率，避免活动上线后被投诉下架
 
@@ -173,7 +169,7 @@ export REDFOX_API_KEY=ak_xxxxxxxx
 **使用方式**：
 1. 逐条或批量提交投放文案
 2. 按助手替换建议修改违禁词
-3. 下载优化后文案提交合规审核
+3. 复制优化后文案提交合规审核
 
 **预期收益**：缩短审核周期，提高投放素材通过率
 
@@ -198,16 +194,16 @@ export REDFOX_API_KEY=ak_xxxxxxxx
 xiaohongshu-prohibited-word/
 ├── SKILL.md                          # Skill 主文档（本文件）
 ├── skill-card.md                     # 技能市场卡片描述
-├── _meta.json                        # 元数据
 ├── scripts/
 │   └── check_sensitive_words.py      # 核心检测脚本
 │       ├── _get_api_key()            #   API Key 获取（环境变量 → Shell配置 → 提示）
 │       ├── _http_request()           #   HTTP 请求（urllib 原生，内置重试）
-│       ├── extract_from_file()       #   文件文本提取（DOC/DOCX/TXT/CSV/MD 等）
+│       ├── extract_from_file()       #   文件文本提取（DOCX/TXT/CSV/MD 等）
 │       ├── extract_from_web()        #   网页文本提取（Playwright → urllib 回退）
 │       └── check_sensitive_words()   #   违禁词检测（API 调用 + 结果解析）
 └── references/
-    └── core_workflow.md              # 核心工作流（操作步骤、输出模板、格式铁律、示例）
+    ├── core_workflow.md              # 核心工作流（操作步骤、输出模板、格式铁律、示例）
+    └── alipay-recharge.md            # 积分不足时的支付宝充值流程（须经用户明确授权）
 ```
 
 ### 技术栈
@@ -216,7 +212,7 @@ xiaohongshu-prohibited-word/
 |------|------|------|
 | **运行环境** | Python 3.8+ | 标准 Python 环境 |
 | **HTTP 请求** | `urllib.request`（标准库） | 原生 HTTP 请求，内置重试与超时处理 |
-| **文档解析** | `python-docx` | Word 文档文本提取 |
+| **文档解析** | `python-docx` | Word（DOCX）文档文本提取 |
 | **网页解析** | `beautifulsoup4` + `playwright` | 静态 HTML + JS 动态渲染双引擎 |
 | **API 服务** | 红狐Hub 违禁词检测 API | HTTPS POST，JSON 格式，X-API-KEY 鉴权 |
 

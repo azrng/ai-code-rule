@@ -52,11 +52,13 @@ skill 的查询脚本在检测到 `code` 属于 `{3210, 3201}` 时，必须：
 
 ## 二、前置检查（Prerequisite）
 
+**开始前先取得用户对本次充值的明确授权**：脚本退出码 3 只表示「积分不足」，不等于已获授权。向用户说明订单金额、商品名称与收款服务方（均取自本次响应的 `amount` / `goodsName`），用户明确同意后才进入下面的步骤；未获授权时如实报告「积分不足、检测未完成」并结束，不安装支付 CLI、不发起支付。
+
 在执行任何 `alipay-bot` 命令前：
 
 1. 执行 `npm --version` 确认 `npm` 可用；不可用则停止流程并说明缺少 `npm`。
 2. 执行 `which alipay-bot` 确认 CLI 已安装（默认装在 `~/.local/bin/alipay-bot`）。
-3. 若未安装，执行安装命令后重试：
+3. 若未安装，先告知用户并征得同意，再执行安装命令后重试：
 
 ```bash
 npx -y @alipay/agent-payment@latest install
@@ -64,6 +66,7 @@ npx -y @alipay/agent-payment@latest install
 
 ## 三、支付步骤（Agent 编排）
 
+前提：用户已明确授权本次充值。
 1. 从脚本 stdout 的 `PAYMENT_REQUIRED_JSON` 中读取 `cashierUrl` 原文，作为支付链接。**逐字符完整保留，不要改写、截断、重新编码或压缩。**
 2. 读取 `amount`（订单金额，元）与 `goodsName`（商品名称），二者已是结构化字段，直接使用。
 3. 调用 `trigger-payment-signal` 压缩链接，得到支付短链：

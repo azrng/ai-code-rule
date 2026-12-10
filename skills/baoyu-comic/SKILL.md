@@ -251,7 +251,7 @@ Text correction policy:
 
 - If dialogue, sound effects, panel labels, or any other rendered text is misspelled, garbled, hard to read, or visually weak, do not patch the bitmap with code.
 - For text-correction regenerations, write a new prompt file and a new output path so the flawed candidate is preserved for comparison.
-- Post-processing is limited to crop, resize, compression, or format conversion that does not alter text or the main composition.
+- Post-processing is limited to crop, resize, compression, or format conversion that does not alter text or the main composition, except lettering placed onto areas reserved as blank artwork per the **Text finishing** rule above.
 
 ## Notes
 

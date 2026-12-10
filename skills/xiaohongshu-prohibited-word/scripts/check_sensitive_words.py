@@ -185,7 +185,7 @@ def _http_request(url, method="GET", json_body=None, query_params=None, headers_
 
 
 def extract_from_file(file_path):
-    """从文件中提取文本（支持DOC、DOCX、TXT等文本类型文件）"""
+    """从文件中提取文本（支持DOCX、TXT等文本类型文件）"""
     if not os.path.exists(file_path):
         raise Exception(f"文件不存在: {file_path}")
 
@@ -193,7 +193,10 @@ def extract_from_file(file_path):
 
     if file_ext == '.pdf':
         raise Exception("不支持PDF文件，请上传图片、TXT等文本类型文件")
-    elif file_ext in ['.doc', '.docx']:
+    elif file_ext == '.doc':
+        # python-docx 只能读取 OOXML 格式的 .docx，旧版二进制 .doc 会直接报错，这里提前给出可操作的提示
+        raise Exception("不支持旧版 .doc 文件，请先另存为 .docx 后重试")
+    elif file_ext == '.docx':
         doc = Document(file_path)
         text = ""
         for paragraph in doc.paragraphs:
@@ -206,7 +209,7 @@ def extract_from_file(file_path):
         with open(file_path, 'r', encoding='utf-8', errors='replace') as f:
             return f.read().strip()
     else:
-        raise Exception(f"不支持的文件类型: {file_ext}，仅支持图片、TXT、DOC、DOCX等文本类型文件")
+        raise Exception(f"不支持的文件类型: {file_ext}，仅支持图片、TXT、DOCX等文本类型文件")
 
 
 def extract_from_web(url):
@@ -402,7 +405,7 @@ def main():
 
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--content", help="直接传入文案文本")
-    group.add_argument("--file", help="文件路径（支持TXT、DOC、DOCX等文本类型文件）")
+    group.add_argument("--file", help="文件路径（支持TXT、DOCX等文本类型文件）")
     group.add_argument("--url", help="网页地址")
 
     parser.add_argument("--extract-only", action="store_true", help="仅提取文本不检测，返回提取的文本内容和长度")
