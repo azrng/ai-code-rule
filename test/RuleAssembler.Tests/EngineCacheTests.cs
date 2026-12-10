@@ -198,7 +198,7 @@ public sealed class EngineCacheTests : IDisposable
     }
 
     [Fact]
-    public void RegisterCurrentEngine_PrunesOldVersionsKeepingCurrentAndTopThree()
+    public void RegisterCurrentEngine_PrunesOldVersionsKeepingCurrentAndHighest()
     {
         var cacheRoot = NewDir();
         for (var minor = 1; minor <= 5; minor++)
@@ -210,12 +210,12 @@ public sealed class EngineCacheTests : IDisposable
             Assert.True(EngineCache.RegisterCurrentEngine("3.8.1", exePath));
 
             var engineRoot = Path.Combine(cacheRoot, "engine");
-            // 保留：当前 3.8.1 + 最高三版 3.8.5 / 3.8.4 / 3.8.3；剔除 3.8.2
+            // 保留：当前 3.8.1 + 最高一版 3.8.5（未安装的更新源）；其余旧版全部剔除
             Assert.True(Directory.Exists(Path.Combine(engineRoot, "3.8.1")));
-            Assert.True(Directory.Exists(Path.Combine(engineRoot, "3.8.3")));
-            Assert.True(Directory.Exists(Path.Combine(engineRoot, "3.8.4")));
             Assert.True(Directory.Exists(Path.Combine(engineRoot, "3.8.5")));
             Assert.False(Directory.Exists(Path.Combine(engineRoot, "3.8.2")));
+            Assert.False(Directory.Exists(Path.Combine(engineRoot, "3.8.3")));
+            Assert.False(Directory.Exists(Path.Combine(engineRoot, "3.8.4")));
         });
     }
 

@@ -10,7 +10,9 @@ namespace RuleAssembler;
 internal static class EngineCache
 {
     private const string MetaFile = "meta.json";
-    private const int KeepVersions = 3;
+    // 缓存只留最新一版：升级成功后旧版本字节没有复用价值（在线轨道按哈希命中、
+    // 本地回退只要比当前新的条目），多版留存纯占 20MB+/版 磁盘
+    private const int KeepVersions = 1;
 
     // sidecar 契约：version 与目录名一致、sha256 为目录内 exe 的 SHA-256（大写十六进制）。
     // 自背书只防损坏（写中断 / 字节漂移）不防篡改——能写缓存根的攻击者直接改项目 exe 更省事，
