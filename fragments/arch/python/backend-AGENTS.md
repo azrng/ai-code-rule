@@ -271,7 +271,7 @@ FastAPI 自带 Swagger UI 和 ReDoc，确保：
 ### 测试框架
 
 - **pytest** + **pytest-asyncio** 作为测试框架
-- **httpx** 用于 API 集成测试（`AsyncClient`）
+- API 集成测试使用 `httpx.AsyncClient` 与 `httpx.ASGITransport`。测试依赖启动或关闭钩子时，由 fixture 管理应用生命周期。
 - 测试中使用 `aiosqlite` 内存数据库，不依赖真实数据库
 
 ### 测试分类
@@ -280,7 +280,7 @@ FastAPI 自带 Swagger UI 和 ReDoc，确保：
 |------|------|------|
 | 单元测试 | Mock 外部依赖，测试单一函数/类 | Service 层逻辑测试 |
 | 集成测试 | 测试多组件协作，使用内存数据库 | Repository 数据访问测试 |
-| API 测试 | 通过 TestClient 测试完整请求链路 | 端到端接口测试 |
+| API 测试 | 通过 ASGITransport 在进程内发起异步请求 | 验证路由、参数校验、响应与异常映射 |
 
 ### 测试规范
 
@@ -294,7 +294,7 @@ FastAPI 自带 Swagger UI 和 ReDoc，确保：
 
 Python 验证优先使用 uv 的临时依赖执行方式，不要求预装开发依赖：
 
-- 测试：`uv run --with pytest pytest ...`
+- 测试：`uv run --with pytest --with pytest-asyncio --with httpx python -m pytest ...`
 - 代码质量检查：`uv run --with ruff ruff check ...`
 
 <!-- include: shared/no-test-fallback.md -->

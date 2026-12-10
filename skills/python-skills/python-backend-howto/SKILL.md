@@ -17,13 +17,13 @@ uv init
 uv add fastapi uvicorn sqlalchemy alembic
 
 # 添加开发依赖
-uv add --dev pytest pytest-asyncio ruff
+uv add --dev pytest pytest-asyncio httpx ruff
 
 # 安装所有依赖
 uv sync
 ```
 
-验证优先用 uv 临时依赖执行：`uv run --with pytest pytest ...`、`uv run --with ruff ruff check ...`。
+在项目根目录临时运行 API 测试使用 `uv run --with pytest --with pytest-asyncio --with httpx python -m pytest ...`，运行 Ruff 使用 `uv run --with ruff ruff check ...`。
 
 ## API 路由层（Controller）
 
@@ -189,6 +189,13 @@ alembic downgrade -1
 ```
 
 ## pytest fixture 与 API 测试示例
+
+本示例的 client fixture 按测试函数创建。新项目可在 `pyproject.toml` 中显式设置事件循环作用域；已有共用异步 fixture 的项目沿用已配置的作用域。
+
+```toml
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
+```
 
 ```python
 import pytest
