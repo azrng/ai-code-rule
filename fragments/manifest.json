@@ -1,8 +1,8 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.36.1",
-    "last_updated": "2026-12-09"
+    "version": "3.37.0",
+    "last_updated": "2026-12-10"
   },
   "schema_version": 3,
   "line_ending": "LF",
@@ -31,6 +31,7 @@
   "skills": [
     { "id": "cognitive-path-comic-content", "group": "漫画创作", "when": { "form": "xiaohongshu-comic" } },
     { "id": "baoyu-comic", "group": "漫画创作", "when": { "form": "xiaohongshu-comic" } },
+    { "id": "comic-story-master", "group": "漫画创作", "when": { "form": "xiaohongshu-comic" } },
     { "id": "red-alarm", "group": "漫画创作", "when": { "form": "xiaohongshu-comic" } },
     { "id": "xiaohongshu-prohibited-word", "group": "漫画创作", "when": { "form": "xiaohongshu-comic" } },
     { "id": "dotnet-best-practices", "group": ".NET 后端", "when": { "backend": "dotnet" } },

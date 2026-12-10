@@ -6,7 +6,8 @@
 
 | ID | 任务名称 | 任务目标 | 当前阶段 | 负责人 | 状态 | 优先级 | 最近更新 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| RULE-20261204-DEPLOY-T2 | 部署拓扑维度批次 2 | 同进程 web（blazor 族）与 backend-only（python / dotnet）组合补 none 非容器化拓扑变体；评估检测器 Dockerfile / compose 文件证据探测；升 3.36.1 → 3.37.0（3.35.0 / 3.36.0 / 3.36.1 已由 RULE-20261208-FEEDBACK7 / RULE-20261209-COMIC 占用） | 待启动 | 主仓 | 待启动 | 中 | 2026-12-09 |
+| RULE-20261210-COMIC-SKILLS | 漫画技能扩展批（故事向技能 + 目录归组） | 新增本地改编技能 comic-story-master（manga-script-master + comic-webtoon-scriptwriter 两上游合并去漫剧化：秒/完播率轴改页/上滑动力，剔 Seedance 视频、转场动效、配音 BGM，融气泡约束与 SFX；README 留上游溯源）；4 个漫画技能归 comic-skills/ 分层目录；manifest 登记 + 漫画根规则分工句 + skills/README 更新；升 3.36.1 → 3.37.0 | 实施中 | 主仓 | 进行中 | 高 | 2026-12-10 |
+| RULE-20261204-DEPLOY-T2 | 部署拓扑维度批次 2 | 同进程 web（blazor 族）与 backend-only（python / dotnet）组合补 none 非容器化拓扑变体；评估检测器 Dockerfile / compose 文件证据探测；升 3.37.0 → 3.38.0（3.35.0 / 3.36.0 / 3.36.1 / 3.37.0 已由 RULE-20261208-FEEDBACK7 / RULE-20261209-COMIC / RULE-20261210-COMIC-SKILLS 占用） | 待启动 | 主仓 | 待启动 | 中 | 2026-12-10 |
 | RULE-20261129-DEDUP-T2 | 规则精简 Tier 2 家族收敛 | 按相似度从重到轻逐家族抽 shared 骨架片段去同构正文：winforms↔wpf（application J=0.82）→ electron↔electron-dotnet↔tauri 骨架三胞胎 → next↔nuxt → dotnetConsole↔dotnetWorker → generalFrontend↔generalProject → angular/vue/react Only 三兄弟 → doc-directory 双件 → dotnet-core-single↔dotnet-layered；每家族一批、升版刷基线 | 待启动（家族清单与扫描数据见 tasks/RULE-20261129-DEDUP.md 遗留项） | 主仓 | 待启动 | 中 | 2026-11-29 |
 | RULE-20261129-TESTFRAG | 测试片段收敛批 | 测试分类合并提取：① dotnet-layered/dotnet-core-single 内嵌「后端测试」节改 include shared/backend-testing.md（分层措辞泛化、HTTP 冒烟敏感字面量条并入 shared、补齐 smoke 缺口）② 测试框架声明行 8 处抽单行 shared 片段（解决 backend-testing 首条与 stack 行产物内重复）③ frontend 4 测试片段重叠度先查再定；④ dotnetConsole/dotnetWorker 留对应家族批次 | 待启动（遗留项整备见 tasks/RULE-20261129-TESTFRAG.md） | 主仓 | 待启动 | 高 | 2026-11-29 |
 

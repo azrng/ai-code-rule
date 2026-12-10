@@ -34,7 +34,7 @@ internal sealed class SkillsStore
 
     public IReadOnlyList<SkillInfo> Discover()
     {
-        // 技能资源来自内嵌程序集或内容包目录，进程内不可变；发现结果含 49 个 SKILL.md 的
+        // 技能资源来自内嵌程序集或内容包目录，进程内不可变；发现结果含全量 SKILL.md 的
         // frontmatter 解析，--check 与交互流程会多次调用，这里缓存避免重复枚举解析
         _discovered ??= DiscoverCore();
         return _discovered;
