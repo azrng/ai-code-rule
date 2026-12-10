@@ -128,6 +128,8 @@ public sealed class RecipeRecorderTests : IDisposable
         Assert.Contains(".learnings/", content);
         Assert.Contains("artifacts/", content);
         Assert.Contains(".env", content);
+        Assert.Contains(".env.local", content);
+        Assert.Contains(".env.*.local", content);
         Assert.DoesNotContain("node_modules/", content);
     }
 

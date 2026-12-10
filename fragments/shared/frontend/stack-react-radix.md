@@ -6,4 +6,5 @@
 - TanStack Query（异步数据状态）
 - React Hook Form + Zod（表单与校验）
 - Zustand（仅用于客户端跨组件共享状态）
-- 图表库仅在实际存在图表需求时引入，默认不安装；引入后统一封装并接入 `design-system.yaml` token 主题
+- 图表库仅在实际存在图表需求时引入，默认不安装；引入后统一封装并接入 `design-system.yaml` token 主题 <!-- if-feature: design-system -->
+- 图表库仅在实际存在图表需求时引入，默认不安装；引入后统一封装并接入项目已有图表主题或语义 token <!-- unless-feature: design-system -->

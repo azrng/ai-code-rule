@@ -252,7 +252,7 @@ internal static class InteractiveFlow
             new List<UiChoice>
             {
                 new("补答确认（保留已确认结果，只回答缺失项）", ""),
-                new("问答选择（重新回答）", ""),
+                new("问答选择（可更正检测结果）", "从项目形态重新确认所有维度"),
                 new("经典选择（兼容）", "技术大类 → 组合")
             });
         if (choice is null)

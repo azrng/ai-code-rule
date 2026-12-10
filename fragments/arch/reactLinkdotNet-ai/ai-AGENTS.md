@@ -71,7 +71,8 @@ dependencies: [agents-root]
 ### 配置规范
 - 模型相关配置统一走 `IOptions<AIOptions>` 或等价强类型配置，来源为环境变量 / `appsettings.json`
 - 必须可配置项：`Provider`、`Endpoint`（Base URL）、`ApiKey`、`ModelId`；可选：`Temperature`、`MaxOutputTokens`、`Timeout`
-- `ApiKey` 不得写入仓库、不得写入镜像；通过环境变量注入，示例见 `infra-AGENTS.md` 与 `.env.example`
+- `ApiKey` 不得写入仓库、不得写入镜像；通过环境变量注入，示例见 `infra-AGENTS.md` 与 `.env.example` <!-- if-feature: infra -->
+- `ApiKey` 不得写入仓库、不得写入镜像；通过环境变量注入，示例见项目部署与发布约定与 `.env.example` <!-- unless-feature: infra -->
 - 切换模型（DeepSeek ↔ Azure OpenAI ↔ GitHub Models ↔ 本地）只改配置与 DI 注册，不改业务层
 
 ### 调用层级选择
@@ -145,7 +146,8 @@ backend/src/YourProject/
 - 对话或长文本生成优先用流式输出，前端呈现打字机效果；后端用框架提供的流式 API，不要自己拼 SSE 轮子（除非有明确理由）
 - 流式响应需处理：中途取消、网络中断、超时、空响应
 - 长任务（多步 Agent / 工具链）需向用户暴露进度或阶段，避免长时间无反馈；进度结构应前后端约定一致
-- 流式接口的契约（事件类型、字段）变更时，按 `doc-AGENTS.md` 的契约流程同步前端
+- 流式接口的契约（事件类型、字段）变更时，按 `doc-AGENTS.md` 的契约流程同步前端 <!-- if-feature: doc -->
+- 流式接口的契约（事件类型、字段）变更时，按项目现有契约流程同步前端 <!-- unless-feature: doc -->
 
 ---
 

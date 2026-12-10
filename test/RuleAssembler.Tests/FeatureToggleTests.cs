@@ -81,7 +81,7 @@ public sealed class FeatureToggleTests
     [Fact]
     public void Toggle_AllToggleableOff_KeepsCoreFilesOnly()
     {
-        var plan = PlanOf("reactLinkdotNet");
+        var plan = PlanOf("reactLinkdotNetSingle-single-container");
         var features = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         var files = _renderer.Plan(_manifest, plan, features);
@@ -90,10 +90,14 @@ public sealed class FeatureToggleTests
         Assert.Equal(
             new[] { "AGENTS.md", "collaboration-AGENTS.md", "frontend-AGENTS.md", "backend-AGENTS.md", "CLAUDE.md", "GEMINI.md", "GROK.md" },
             files.Select(file => file.Output));
-        var root = Assert.Single(files, file => file.Output == "AGENTS.md");
-        Assert.DoesNotContain("doc-AGENTS.md", root.Content, StringComparison.Ordinal);
-        Assert.DoesNotContain("infra-AGENTS.md", root.Content, StringComparison.Ordinal);
-        Assert.DoesNotContain("design-system.yaml", root.Content, StringComparison.Ordinal);
+        Assert.All(files, file =>
+        {
+            Assert.DoesNotContain("doc-AGENTS.md", file.Content, StringComparison.Ordinal);
+            Assert.DoesNotContain("infra-AGENTS.md", file.Content, StringComparison.Ordinal);
+            Assert.DoesNotContain("design-system.yaml", file.Content, StringComparison.Ordinal);
+        });
+        var frontend = Assert.Single(files, file => file.Output == "frontend-AGENTS.md");
+        Assert.Contains("把敲定的视觉规范同步到项目现有的主题或样式资源", frontend.Content);
     }
 
     [Fact]

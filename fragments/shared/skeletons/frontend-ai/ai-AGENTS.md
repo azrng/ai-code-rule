@@ -64,7 +64,8 @@ dependencies: [agents-root]
 ### 密钥红线
 - 浏览器产物中不得出现任何模型服务的主密钥：不写入源码、不写入 `VITE_` / `NEXT_PUBLIC_` 前缀变量、不进打包产物与 source map
 - 模型调用必须经托管网关或服务端代理；浏览器直连仅限 Provider 明确支持的公开端点且经用户确认
-- 网关 / 代理地址、模型名通过环境变量注入并同步 `.env.example`（细则见 `infra-AGENTS.md`）
+- 网关 / 代理地址、模型名通过环境变量注入并同步 `.env.example`（细则见 `infra-AGENTS.md`） <!-- if-feature: infra -->
+- 网关 / 代理地址、模型名通过环境变量注入并同步 `.env.example` <!-- unless-feature: infra -->
 - 域名白名单、CORS、Referer 限制按 Provider / 网关官方文档配置并记录到文档
 
 ### 封装层规范
@@ -90,7 +91,8 @@ src/
 - 必须处理：用户主动中断（AbortController）、网络中断、超时、空响应、错误事件
 - 渲染节流：增量内容合并渲染，避免每个分片触发全列表重渲；长回复按块追加
 - 生成中禁止重复提交；中断后的续传或重试策略必须明确
-- 流式事件契约（事件类型、字段、状态流转）变更时，按 `doc-AGENTS.md` 的口径变更流程同步文档
+- 流式事件契约（事件类型、字段、状态流转）变更时，按 `doc-AGENTS.md` 的口径变更流程同步文档 <!-- if-feature: doc -->
+- 流式事件契约（事件类型、字段、状态流转）变更时，按项目现有契约变更流程同步文档 <!-- unless-feature: doc -->
 
 ---
 
@@ -123,7 +125,8 @@ src/
 - 生成中提供停止按钮；失败提供可读原因与重试
 - Markdown 与代码块渲染必须经过安全处理（sanitize / 白名单），禁止把未消毒内容直接注入 DOM（如 `innerHTML` / `v-html`）
 - 输入区支持多行与快捷键发送，生成中禁用；必要时展示字数 / token 提示
-- 页面状态覆盖 loading / streaming / empty / error，与 `design-system.yaml` 的页面状态规范一致
+- 页面状态覆盖 loading / streaming / empty / error，与 `design-system.yaml` 的页面状态规范一致 <!-- if-feature: design-system -->
+- 页面状态覆盖 loading / streaming / empty / error，与项目现有主题与样式资源的页面状态规范一致 <!-- unless-feature: design-system -->
 
 ---
 

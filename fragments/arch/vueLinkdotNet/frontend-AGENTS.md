@@ -53,21 +53,21 @@ project-root/
 │   │   │   └── element-theme.ts  # Element Plus 主题配置
 │   │   ├── App.vue
 │   │   └── main.ts
-│   ├── 部署文件            # 按 infra-AGENTS.md 部署拓扑生成
+│   ├── 部署文件            # 按 infra-AGENTS.md 部署拓扑生成 <!-- if-feature: infra -->
 │   ├── package.json
 │   ├── vite.config.ts
 │   └── tsconfig.json
 ├── doc/
 │   ├── design/
 │   └── requirement.md
-├── 部署文件               # 按 infra-AGENTS.md 部署拓扑生成
+├── 部署文件               # 按 infra-AGENTS.md 部署拓扑生成 <!-- if-feature: infra -->
 ├── .env.example
 ├── .gitignore
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── GEMINI.md
 ├── GROK.md
-├── design-system.yaml
+├── design-system.yaml <!-- if-feature: design-system -->
 └── TASK.md
 ```
 
@@ -82,7 +82,8 @@ project-root/
 <!-- include: shared/ui/mock-boundary.md -->
 
 **工作内容**：
-1. 按设计文档实现页面和组件，遵循 `design-system.yaml` 和 Element Plus 规范
+1. 按设计文档实现页面和组件，遵循 `design-system.yaml` 和 Element Plus 规范 <!-- if-feature: design-system -->
+1. 按设计文档实现页面和组件，遵循项目现有主题与样式资源和 Element Plus 规范 <!-- unless-feature: design-system -->
 2. 数据层使用 mock（静态 mock 数据），不依赖真实后端接口
 3. 同步输出接口说明文档，供后端开发参考
 
@@ -112,7 +113,8 @@ project-root/
 
 ### 样式规则
 - 优先使用 Element Plus 组件内置样式和 class
-- 自定义样式使用 SCSS，变量来自 `design-system.yaml`
+- 自定义样式使用 SCSS，变量来自 `design-system.yaml` <!-- if-feature: design-system -->
+- 自定义样式使用 SCSS，变量来自项目现有主题与样式资源<!-- unless-feature: design-system -->
 - 禁止 inline style，禁止硬编码颜色值（如 `#1A90FF`）
 - 响应式设计遵循移动优先原则，必须在不同断点下测试；存量样式文件已是桌面优先写法（max-width 查询）时，增量改动沿用该文件既有约定，不整体重写扩大 diff，新增文件仍遵循移动优先
 

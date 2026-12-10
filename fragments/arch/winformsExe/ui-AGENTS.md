@@ -40,7 +40,8 @@ dependencies: [agents-root]
 
 ### 设计系统
 <!-- include: shared/ui/design-system-liveness.md -->
-- 遵循 `design-system.yaml` 中定义的设计 token
+- 遵循 `design-system.yaml` 中定义的设计 token <!-- if-feature: design-system -->
+- 遵循项目现有主题与样式资源中定义的设计 token <!-- unless-feature: design-system -->
 - 颜色、字体、间距、圆角必须来自语义化样式资源，禁止散落在控件属性中硬编码
 - 使用 AntdUI 时通过 `Style.TextColor`、`Style.BorderColor`、`Style.Primary` 等样式类与自定义 `Theme` 统一管理色值，禁止在控件属性中直接写 Color 字面量
 
@@ -94,7 +95,7 @@ project-root/
 ├── CLAUDE.md
 ├── GEMINI.md
 ├── GROK.md
-├── design-system.yaml
+├── design-system.yaml <!-- if-feature: design-system -->
 └── TASK.md
 ```
 
@@ -111,7 +112,8 @@ WinForms 项目默认沉淀型真栈原型：窗体直接在正式工程内实�
 <!-- include: shared/ui/prototype-workflow.md -->
 
 **工作内容**：
-1. 按设计文档实现窗体和控件，遵循 `design-system.yaml` 和 WinForms 样式规范
+1. 按设计文档实现窗体和控件，遵循 `design-system.yaml` 和 WinForms 样式规范 <!-- if-feature: design-system -->
+1. 按设计文档实现窗体和控件，遵循项目现有主题与样式资源和 WinForms 样式规范 <!-- unless-feature: design-system -->
 2. 数据层按「mock 边界与数据注入」执行：接口定义 + Fake 实现，不依赖真实服务
 3. 同步输出接口契约文件 `src/AppName/Models/DTOs/`，定义所有数据传输对象
 

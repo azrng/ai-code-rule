@@ -23,7 +23,7 @@ internal static class SkillTargets
 }
 
 // 技能释放：按 <目标目录>/<RelativeRoot>/<技能ID>/ 整体写入，字节级原样拷贝；导入是追加语义，未选中的技能不动。
-// 同名技能（以 SKILL.md 为准）整目录先删后写，消除上游删改文件造成的残留；无 SKILL.md 的目录不算同名技能。
+// 同名技能（以 SKILL.md 为准）先准备完整版本再替换目录，清理旧文件；无 SKILL.md 的目录沿用追加语义。
 // 技能不单独加入 .gitignore，但 .claude/ 等工具目录已随生成器默认忽略，需共享技能的项目自行取反（如 !.claude/skills/）
 internal sealed class SkillImporter
 {
@@ -52,7 +52,8 @@ internal sealed class SkillImporter
         IReadOnlyList<SkillTarget> targets,
         IReadOnlyList<SkillInfo> skills,
         SkillsStore store,
-        IReadOnlySet<string>? skipKeys = null)
+        IReadOnlySet<string>? skipKeys = null,
+        Action<string, Exception>? onFailure = null)
     {
         var written = 0;
         foreach (var target in targets)
@@ -65,38 +66,89 @@ internal sealed class SkillImporter
                     continue;
                 }
 
-                // 同名技能（以 SKILL.md 为准）先删后写，配方外的技能与其他内容不受影响
-                var skillRoot = PathGuard.GetPathWithin(rootDirectory, $"{target.RelativeRoot}/{skill.Id}");
-                if (File.Exists(Path.Combine(skillRoot, "SKILL.md")))
-                    Directory.Delete(skillRoot, recursive: true);
-
-                foreach (var file in store.ReadFiles(skill))
+                try
                 {
-                    var output = $"{target.RelativeRoot}/{skill.Id}/{file.RelativePath}";
-                    var path = PathGuard.GetPathWithin(rootDirectory, output);
-                    var directory = Path.GetDirectoryName(path);
-                    if (!string.IsNullOrEmpty(directory))
-                        Directory.CreateDirectory(directory);
-                    File.WriteAllBytes(path, file.Content);
-                    written++;
+                    written += ImportSkill(rootDirectory, target, skill, store);
                 }
-
-                // 旧目录迁移：历史版本写入 LegacyRoot 的同名技能是工具不读取的死文件，本次写入后顺手删除
-                var migratedFrom = target.LegacyRoot is not null
-                    && File.Exists(Path.Combine(
-                        PathGuard.GetPathWithin(rootDirectory, $"{target.LegacyRoot}/{skill.Id}"), "SKILL.md"))
-                    ? target.LegacyRoot
-                    : null;
-                if (migratedFrom is not null)
-                    Directory.Delete(
-                        PathGuard.GetPathWithin(rootDirectory, $"{migratedFrom}/{skill.Id}"), recursive: true);
-
-                Console.WriteLine(migratedFrom is null
-                    ? $"  [{target.Id}] {skill.Id}（{skill.FileCount} 个文件）"
-                    : $"  [{target.Id}] {skill.Id}（{skill.FileCount} 个文件，已从 {migratedFrom} 迁移）");
+                catch (Exception ex) when (onFailure is not null && ex is IOException or UnauthorizedAccessException)
+                {
+                    onFailure($"{target.Id}/{skill.Id}", ex);
+                }
             }
         }
 
         return written;
+    }
+
+    private static int ImportSkill(string rootDirectory, SkillTarget target, SkillInfo skill, SkillsStore store)
+    {
+        var skillRoot = PathGuard.GetPathWithin(rootDirectory, $"{target.RelativeRoot}/{skill.Id}");
+        var files = store.ReadFiles(skill);
+        var previousVersion = File.Exists(Path.Combine(skillRoot, "SKILL.md"));
+        if (Directory.Exists(skillRoot) && !previousVersion)
+        {
+            // 不属于已有技能的目录沿用追加语义，保留里面的其他文件。
+            WriteSkillFiles(skillRoot, files);
+        }
+        else
+        {
+            var temporary = $"{skillRoot}.staging-{Guid.NewGuid():N}";
+            var backup = $"{temporary}.backup";
+            try
+            {
+                WriteSkillFiles(temporary, files);
+                if (previousVersion)
+                    Directory.Move(skillRoot, backup);
+                try
+                {
+                    Directory.Move(temporary, skillRoot);
+                }
+                catch
+                {
+                    if (Directory.Exists(backup))
+                        Directory.Move(backup, skillRoot);
+                    throw;
+                }
+
+                TryRemoveTemporaryDirectory(backup);
+            }
+            finally
+            {
+                TryRemoveTemporaryDirectory(temporary);
+            }
+        }
+
+        if (target.LegacyRoot is not null)
+        {
+            var legacyPath = PathGuard.GetPathWithin(rootDirectory, $"{target.LegacyRoot}/{skill.Id}");
+            if (File.Exists(Path.Combine(legacyPath, "SKILL.md")))
+                TryRemoveTemporaryDirectory(legacyPath);
+        }
+
+        Console.WriteLine($"  [{target.Id}] {skill.Id}（{files.Count} 个文件）");
+        return files.Count;
+    }
+
+    private static void WriteSkillFiles(string directory, IReadOnlyList<SkillFile> files)
+    {
+        foreach (var file in files)
+        {
+            var path = PathGuard.GetPathWithin(directory, file.RelativePath);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllBytes(path, file.Content);
+        }
+    }
+
+    private static void TryRemoveTemporaryDirectory(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path))
+                Directory.Delete(path, recursive: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"未能清理 Skills 旧目录 {path}：{ex.Message}");
+        }
     }
 }

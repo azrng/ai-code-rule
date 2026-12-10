@@ -106,7 +106,16 @@ internal sealed class RecipeRecorder
             Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         });
         // WriteIndented 的缩进换行随系统为 CRLF，仓库约定生成文件统一 LF
-        File.WriteAllText(path, json.Replace("\r\n", "\n") + "\n", new UTF8Encoding(false));
+        var temporaryPath = $"{path}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            File.WriteAllText(temporaryPath, json.Replace("\r\n", "\n") + "\n", new UTF8Encoding(false));
+            File.Move(temporaryPath, path, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporaryPath);
+        }
     }
 
     // 返回给用户看的说明文案；.gitignore 缺失时按技术栈创建默认模板

@@ -39,20 +39,18 @@ public sealed class ProjectDetectorTests : IDisposable
         File.WriteAllText(
             Path.Combine(_root, "package.json"),
             "{\"dependencies\":{\"react\":\"^18.0.0\"}}");
-        // csproj 须落在检测扫描深度（≤2）以内
         Directory.CreateDirectory(Path.Combine(_root, "backend", "src"));
-        foreach (var name in new[] { "Api", "Application", "Infrastructure" })
-        {
-            File.WriteAllText(
-                Path.Combine(_root, "backend", "src", name + ".csproj"),
-                "<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
-        }
+        File.WriteAllText(Path.Combine(_root, "backend", "src", "Api.csproj"),
+            """<Project Sdk="Microsoft.NET.Sdk.Web"><ItemGroup><ProjectReference Include="Application.csproj" /></ItemGroup></Project>""");
+        File.WriteAllText(Path.Combine(_root, "backend", "src", "Application.csproj"),
+            """<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="Infrastructure.csproj" /></ItemGroup></Project>""");
+        File.WriteAllText(Path.Combine(_root, "backend", "src", "Infrastructure.csproj"),
+            """<Project Sdk="Microsoft.NET.Sdk" />""");
 
         var result = new ProjectDetector(_manifest).Detect(_root);
 
         Assert.NotNull(result);
-        // 3 个 csproj 的 Web 工程按分层收敛；arch-style 证据在检测阶段即确认；
-        // 部署拓扑是用户选择而非文件证据，经典 / 单容器 / 非容器化三候选待确认
+        // 三个生产工程由宿主引用链相连，部署拓扑仍留给用户选择。
         Assert.False(result!.Converged);
         Assert.Equal("layered", result.Confirmed["arch-style"]);
         Assert.Contains("deploy-topology", result.Unconfirmed);
@@ -79,6 +77,39 @@ public sealed class ProjectDetectorTests : IDisposable
         // 单项目后端：arch-style=single 证据确认，候选含单项目变体（AI 与否留待补答）
         Assert.Equal("single", result!.Confirmed["arch-style"]);
         Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkdotNetSingle");
+    }
+
+    [Fact]
+    public void Detect_WebHostWithTwoTestProjects_ConfirmsSingleProductionProject()
+    {
+        File.WriteAllText(Path.Combine(_root, "package.json"), """{"dependencies":{"react":"*"}}""");
+        File.WriteAllText(Path.Combine(_root, "Api.csproj"), """<Project Sdk="Microsoft.NET.Sdk.Web" />""");
+        Directory.CreateDirectory(Path.Combine(_root, "tests"));
+        File.WriteAllText(Path.Combine(_root, "tests", "Unit.csproj"),
+            """<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="Microsoft.NET.Test.Sdk" /><ProjectReference Include="../Api.csproj" /></ItemGroup></Project>""");
+        File.WriteAllText(Path.Combine(_root, "tests", "Integration.csproj"),
+            """<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup><IsTestProject>true</IsTestProject></PropertyGroup><ItemGroup><ProjectReference Include="../Api.csproj" /></ItemGroup></Project>""");
+
+        var result = new ProjectDetector(_manifest).Detect(_root);
+
+        Assert.NotNull(result);
+        Assert.Equal("single", result.Confirmed["arch-style"]);
+        Assert.DoesNotContain(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkdotNet");
+    }
+
+    [Fact]
+    public void Detect_WebHostWithOneCompanionProject_LeavesArchitectureOpen()
+    {
+        File.WriteAllText(Path.Combine(_root, "package.json"), """{"dependencies":{"react":"*"}}""");
+        File.WriteAllText(Path.Combine(_root, "Api.csproj"),
+            """<Project Sdk="Microsoft.NET.Sdk.Web"><ItemGroup><ProjectReference Include="Data.csproj" /></ItemGroup></Project>""");
+        File.WriteAllText(Path.Combine(_root, "Data.csproj"), """<Project Sdk="Microsoft.NET.Sdk" />""");
+
+        var result = new ProjectDetector(_manifest).Detect(_root);
+
+        Assert.NotNull(result);
+        Assert.Contains("arch-style", result.Unconfirmed);
+        Assert.DoesNotContain("arch-style", result.Confirmed.Keys);
     }
 
     [Fact]

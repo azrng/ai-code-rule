@@ -38,7 +38,8 @@ dependencies: [agents-root]
 - 发布正式版本优先走 CI，保证产物来源可追踪
 
 ### 文档站（如有）
-- 文档站由 XML 文档构建产物生成时，包工程保持 XML 文档生成开启（`GenerateDocumentationFile`），文档口径见 `doc-AGENTS.md`
+- 文档站由 XML 文档构建产物生成时，包工程保持 XML 文档生成开启（`GenerateDocumentationFile`），文档口径见 `doc-AGENTS.md` <!-- if-feature: doc -->
+- 文档站由 XML 文档构建产物生成时，包工程保持 XML 文档生成开启（`GenerateDocumentationFile`） <!-- unless-feature: doc -->
 - 文档站工作流触发范围（源码路径 / 生成器目录）变更时，同步核对触达条件
 
 ---

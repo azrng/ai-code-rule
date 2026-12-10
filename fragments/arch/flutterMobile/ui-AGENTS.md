@@ -24,7 +24,8 @@ dependencies: [agents-root]
 
 ### 设计系统
 <!-- include: shared/ui/design-system-liveness.md -->
-- 使用 `design-system.yaml` 中定义的设计 token
+- 使用 `design-system.yaml` 中定义的设计 token <!-- if-feature: design-system -->
+- 使用项目现有主题与样式资源中定义的设计 token <!-- unless-feature: design-system -->
 - 样式必须使用 Flutter ThemeData + Material 3 Token，禁止硬编码颜色、间距、圆角
 - 颜色通过 `Theme.of(context).colorScheme` 获取
 - 主题定制统一通过 `ThemeData` + `ColorScheme` 配置
@@ -80,7 +81,8 @@ Flutter 项目默认沉淀型真栈原型：页面直接在正式工程内实现
 <!-- include: shared/ui/prototype-workflow.md -->
 
 **工作内容**：
-1. 按设计文档实现页面和 Widget，遵循 `design-system.yaml` 和 Material 3 样式规范。
+1. 按设计文档实现页面和 Widget，遵循 `design-system.yaml` 和 Material 3 样式规范。 <!-- if-feature: design-system -->
+1. 按设计文档实现页面和 Widget，遵循项目现有主题与样式资源和 Material 3 样式规范。 <!-- unless-feature: design-system -->
 2. 数据层按「mock 边界与数据注入」执行：接口定义 + Fake 实现，不依赖真实服务。
 3. 同步明确数据契约：drift 表定义（`lib/data/database/`）与视图 DTO（`lib/data/models/`）。
 
@@ -105,7 +107,8 @@ Flutter 项目默认沉淀型真栈原型：页面直接在正式工程内实现
 ### 样式规则
 - 所有样式使用 Flutter ThemeData + Material 3 Token，禁止在 Widget 中直接硬编码颜色、间距、圆角
 - 所有颜色通过 `Theme.of(context).colorScheme` 获取语义化 token
-- 所有间距使用统一的常量或 `design-system.yaml` 中定义的 spacing scale
+- 所有间距使用统一的常量或 `design-system.yaml` 中定义的 spacing scale <!-- if-feature: design-system -->
+- 所有间距使用统一的常量或项目现有主题与样式资源中定义的 spacing scale <!-- unless-feature: design-system -->
 - 字体统一通过 `Theme.of(context).textTheme` 获取
 
 ### 移动端适配规则
@@ -146,7 +149,8 @@ Flutter 项目默认沉淀型真栈原型：页面直接在正式工程内实现
 ### 弹窗规则
 - 简单提示使用 `ScaffoldMessenger.of(context).showSnackBar`
 - 确认弹窗使用 `showDialog` / `showAdaptiveDialog`
-- 底部弹窗使用 `showModalBottomSheet`（动效参考 design-system.yaml 的 spring_physics）
+- 底部弹窗使用 `showModalBottomSheet`（动效参考 design-system.yaml 的 spring_physics） <!-- if-feature: design-system -->
+- 底部弹窗使用 `showModalBottomSheet`（动效沿用项目现有约定） <!-- unless-feature: design-system -->
 - 弹窗内容如果复杂，应抽取为独立 Widget
 - 弹窗结果通过异步返回（`await showDialog<T>`），禁止依赖隐式全局状态
 - 危险操作需提供明确的二次确认
@@ -167,7 +171,8 @@ Flutter 项目默认沉淀型真栈原型：页面直接在正式工程内实现
 ## 动效规则
 
 ### 通用原则
-- 动效参数统一参考 `design-system.yaml` 的 `animation` 区域
+- 动效参数统一参考 `design-system.yaml` 的 `animation` 区域 <!-- if-feature: design-system -->
+- 动效参数沿用项目现有动效配置 <!-- unless-feature: design-system -->
 - 动效服务于交互反馈，不用于装饰
 - 保持克制：避免过度弹跳、旋转、闪烁等分散注意力的动画
 - 所有动效必须可通过 `MediaQuery.disableAnimations` 关闭（无障碍支持）

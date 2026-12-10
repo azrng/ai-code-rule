@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Xml;
+using System.Xml.Linq;
 
 namespace RuleAssembler;
 
@@ -261,8 +263,8 @@ internal sealed class ProjectDetector
         // 方案形态已被 UI 工程或桌面壳（Wails / Tauri / Electron）定义时，
         // Microsoft.NET.Sdk.Web 工程视为辅助工程（tests/tools 下的测试 API、Mock 等），
         // 不声明方案级证据——否则桌面方案携带测试 API 时形态证据互相冲突，候选只剩通配兜底
-        var kinds = signals.CsprojContents
-            .Select(content => ClassifyDotnetProject(content, signals.HasRazorFiles))
+        var kinds = signals.ProductionProjects.Values
+            .Select(project => ClassifyDotnetProject(project.Content, signals.HasRazorFiles))
             .ToList();
         var uiFormDefined = kinds.Any(kind => kind is DotnetProjectKind.MauiMobile
             or DotnetProjectKind.WpfDesktop
@@ -276,16 +278,17 @@ internal sealed class ProjectDetector
         // 打包类库工程与 Web 宿主工程的数量对比：启用 NuGet 打包的类库工程占多数时，
         // 本仓库是「类库 / 包仓库」，Web 宿主只是示例 / 演示工程，
         // 不再声明 form / arch-style 方案级证据（与 uiFormDefined 同一守卫思路）
-        var packLibraryCount = signals.CsprojContents
+        var packLibraryCount = signals.ProductionProjects.Values
             .Zip(kinds)
             .Count(pair => pair.Second == DotnetProjectKind.Plain
-                && (pair.First.Contains("<PackageId", StringComparison.OrdinalIgnoreCase)
-                    || pair.First.Contains("GeneratePackageOnBuild", StringComparison.OrdinalIgnoreCase)));
+                && (pair.First.Content.Contains("<PackageId", StringComparison.OrdinalIgnoreCase)
+                    || pair.First.Content.Contains("GeneratePackageOnBuild", StringComparison.OrdinalIgnoreCase)));
         var webServiceCount = kinds.Count(kind => kind == DotnetProjectKind.WebService);
         var packageRepoDominant = packLibraryCount >= 2 && packLibraryCount > webServiceCount;
 
-        foreach (var (content, kind) in signals.CsprojContents.Zip(kinds))
+        foreach (var (project, kind) in signals.ProductionProjects.Zip(kinds))
         {
+            var content = project.Value.Content;
             switch (kind)
             {
                 case DotnetProjectKind.MauiMobile:
@@ -345,10 +348,8 @@ internal sealed class ProjectDetector
                             ? "Web 工程伴随前端框架依赖（前后端分离）"
                             : "csproj 使用 Microsoft.NET.Sdk.Web（ASP.NET Core 服务）"));
                     evidence.Add(new("backend", "dotnet", "发现 .NET 工程（csproj）"));
-                    if (signals.CsprojCount >= 3)
-                        evidence.Add(new("arch-style", "layered", $"发现 {signals.CsprojCount} 个 csproj，符合多项目分层结构"));
-                    else
-                        evidence.Add(new("arch-style", "single", $"仅发现 {signals.CsprojCount} 个 csproj，按单层结构处理"));
+                    if (webServiceCount == 1 && DetectWebArchitecture(project.Key, signals) is { } architecture)
+                        evidence.Add(architecture);
                     continue;
                 default:
                     continue;
@@ -476,15 +477,29 @@ internal sealed class ProjectDetector
                 continue;
             foreach (var file in EnumerateShallow(sampleRoot, new[] { "*.csproj" }, 4))
             {
-                if (signals.CsprojContents.Count >= 20)
+                if (sampled.Count >= 20)
                     break;
                 if (!sampled.Add(Path.GetFullPath(file)))
                     continue;
                 try
                 {
-                    signals.CsprojContents.Add(File.ReadAllText(file));
+                    var content = File.ReadAllText(file);
+                    var project = XDocument.Parse(content);
+                    var elements = project.Descendants();
+                    if (elements.Any(element =>
+                        (element.Name.LocalName == "IsTestProject" && element.Value.Trim().Equals("true", StringComparison.OrdinalIgnoreCase))
+                        || (element.Name.LocalName == "PackageReference"
+                            && string.Equals((string?)element.Attribute("Include"), "Microsoft.NET.Test.Sdk", StringComparison.OrdinalIgnoreCase))))
+                        continue;
+
+                    var references = elements.Where(element => element.Name.LocalName == "ProjectReference")
+                        .Select(element => (string?)element.Attribute("Include"))
+                        .OfType<string>()
+                        .Where(reference => !string.IsNullOrWhiteSpace(reference))
+                        .ToList();
+                    signals.ProductionProjects.Add(Path.GetFullPath(file), (content, references));
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or XmlException)
                 {
                     // 读不动的工程文件直接跳过，不影响整体检测
                 }
@@ -505,6 +520,33 @@ internal sealed class ProjectDetector
             && !signals.HasPackageJson
             && !signals.HasSln;
         return signals;
+    }
+
+    private static DetectionEvidence? DetectWebArchitecture(string host, ScanSignals signals)
+    {
+        var projects = signals.ProductionProjects;
+        if (projects[host].References.Count == 0)
+            return new("arch-style", "single", "只发现一个 ASP.NET Core 宿主，且它没有工程引用");
+
+        var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { host };
+        var remaining = new Stack<string>();
+        remaining.Push(host);
+        while (remaining.TryPop(out var project))
+        {
+            foreach (var reference in projects[project].References)
+            {
+                // MSBuild 表达式、通配或扫描范围外的引用不足以判断分层。
+                if (reference.IndexOfAny(['$', '@', '*', '?', ';']) >= 0)
+                    continue;
+                var path = Path.GetFullPath(reference.Replace('\\', '/'), Path.GetDirectoryName(project)!);
+                if (projects.ContainsKey(path) && visited.Add(path))
+                    remaining.Push(path);
+            }
+        }
+
+        return visited.Count >= 3
+            ? new("arch-style", "layered", $"ASP.NET Core 宿主的工程引用链包含 {visited.Count} 个生产工程")
+            : null;
     }
 
     // 找名为 Components 的目录（深度 ≤maxDepth，跳过 bin/obj 等），其子树存在 .razor 即命中。

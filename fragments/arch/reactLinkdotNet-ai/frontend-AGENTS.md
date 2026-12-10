@@ -30,7 +30,8 @@ dependencies: [agents-root]
 
 ### 设计系统
 <!-- include: shared/ui/design-system-liveness.md -->
-- 视觉 token 定义在 `design-system.yaml`，落地为 Tailwind CSS 4 主题（`globals.css` 的 `@theme`）与 shadcn 的 CSS 变量（`src/styles/globals.css`）
+- 视觉 token 定义在 `design-system.yaml`，落地为 Tailwind CSS 4 主题（`globals.css` 的 `@theme`）与 shadcn 的 CSS 变量（`src/styles/globals.css`） <!-- if-feature: design-system -->
+- 视觉 token 定义在项目现有主题与样式资源，落地为 Tailwind CSS 4 主题（`globals.css` 的 `@theme`）与 shadcn 的 CSS 变量（`src/styles/globals.css`） <!-- unless-feature: design-system -->
 - 优先复用 `src/components/ui/` 下 shadcn 组件与 Radix 能力，再考虑自定义组件
 - 禁止 inline style 硬编码颜色 / 间距 / 圆角；颜色统一走语义化 Tailwind 类或 shadcn CSS 变量
 
@@ -41,7 +42,8 @@ dependencies: [agents-root]
 - 新增组件优先用 CLI（`npx shadcn@latest add <component>`）拉取到本地，再按需定制；不要手写已被 shadcn 覆盖的基础组件
 <!-- include: shared/frontend/shadcn-cli.md -->
 <!-- include: shared/frontend/shadcn-a11y.md -->
-- 复制进来的组件仍受本规则与 `design-system.yaml` 约束（颜色用 token、尺寸用 Tailwind 工具类）
+- 复制进来的组件仍受本规则与 `design-system.yaml` 约束（颜色用 token、尺寸用 Tailwind 工具类） <!-- if-feature: design-system -->
+- 复制进来的组件仍受本规则与项目现有主题与样式资源约束（颜色用 token、尺寸用 Tailwind 工具类） <!-- unless-feature: design-system -->
 
 <!-- include: shared/application/tech-choice.md -->
 
@@ -79,7 +81,7 @@ frontend/
 │   ├── App.tsx
 │   └── main.tsx
 ├── components.json        # shadcn 配置
-├── 部署文件                # 按 infra-AGENTS.md 部署拓扑生成
+├── 部署文件                # 按 infra-AGENTS.md 部署拓扑生成 <!-- if-feature: infra -->
 ├── package.json
 ├── vite.config.ts
 └── tsconfig.json
@@ -96,7 +98,8 @@ frontend/
 <!-- include: shared/ui/mock-boundary.md -->
 
 **工作内容**：
-1. 按设计文档实现页面和组件，遵循 `design-system.yaml` 和 Tailwind + shadcn/ui 规范
+1. 按设计文档实现页面和组件，遵循 `design-system.yaml` 和 Tailwind + shadcn/ui 规范 <!-- if-feature: design-system -->
+1. 按设计文档实现页面和组件，遵循项目现有主题与样式资源和 Tailwind + shadcn/ui 规范 <!-- unless-feature: design-system -->
 2. 数据层使用 mock（静态 mock 数据），不依赖真实后端接口；流式交互允许用本地模拟事件流演示
 3. 同步输出接口说明文档（含流式事件契约），供后端开发参考
 
@@ -129,7 +132,8 @@ frontend/
 ### 样式规则
 - 唯一样式引擎为 Tailwind CSS；颜色、间距、圆角、阴影统一使用 Tailwind 工具类或 shadcn CSS 变量，禁止硬编码
 - 组件变体统一用 `class-variance-authority`（shadcn 标配），类名合并统一用 `cn()`（上游 `cn` 包）
-- 自定义样式使用 Tailwind 工具类为主；确需全局或复杂样式时用 CSS Modules 或 `globals.css`，变量来自 `design-system.yaml`
+- 自定义样式使用 Tailwind 工具类为主；确需全局或复杂样式时用 CSS Modules 或 `globals.css`，变量来自 `design-system.yaml` <!-- if-feature: design-system -->
+- 自定义样式使用 Tailwind 工具类为主；确需全局或复杂样式时用 CSS Modules 或 `globals.css`，变量来自项目现有主题与样式资源<!-- unless-feature: design-system -->
 - 禁止 inline style 硬编码颜色值（如 `style={{ color: '#1677ff' }}`）
 - 暗色模式通过 shadcn 的 `dark` 类与 CSS 变量切换，不另建一套颜色
 - 响应式设计遵循移动优先原则，使用 Tailwind 断点（`sm:` / `md:` / `lg:` ...）；存量 CSS 已是桌面优先写法（max-width 查询）时，增量改动沿用该文件既有约定，不整体重写扩大 diff，新增文件仍遵循移动优先
@@ -145,7 +149,8 @@ frontend/
 - 必须处理：流式进行中（loading / 可取消）、流式完成、网络中断、空响应、超时
 - Agent 中间产物（候选选题、草稿、步骤进度）用结构化卡片展示，让用户能"选择 / 确认 / 编辑"后继续，而不只是一段文字
 - 涉及用户确认的关键节点（高风险动作、下一步分支）必须有明确的确认按钮，不靠用户猜
-- 流式事件结构以后端契约为准（见 `doc-AGENTS.md`），前端只做渲染与状态管理
+- 流式事件结构以后端契约为准（见 `doc-AGENTS.md`），前端只做渲染与状态管理 <!-- if-feature: doc -->
+- 流式事件结构以后端契约为准，前端只做渲染与状态管理 <!-- unless-feature: doc -->
 
 <!-- include: shared/frontend/request-rules.md -->
 - 流式接口单独封装（基于 fetch + ReadableStream 或 EventSource），与普通 Axios 请求分层，命名用 `streamXxx`

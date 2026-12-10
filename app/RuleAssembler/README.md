@@ -7,7 +7,7 @@
 1. **检测优先**：`ProjectDetector` 浅层扫描目标目录（深度 ≤2，跳过 node_modules/bin/obj 等），把 sln/csproj、package.json 依赖、wails.json、go.mod、src-tauri、pubspec、fastapi 依赖等信号映射为维度证据。证据按维度归并：同维度唯一才确认，冲突维度留待人工；候选 = 与已确认维度相容的兼容样例（`compatibilityCases` 是组件口径事实来源，样例未携带的维度视为通配）。候选唯一时给出推荐组合与判断依据；证据不足时输出部分结果（已确认维度、待确认维度、候选组合），不伪造推荐。
 2. **问答决策树与补答（P2 阶段 3 起走组合内核）**：问答由 `SelectionEngine` 驱动——候选是 manifest 的 `components` 而非 Profile 列表，问题顺序沿用 `wizard.steps`（项目形态 → 前端/界面 → 桌面壳 → 后端 → 细分项）。只提问「存续组件之间仍有分歧」的维度：唯一取值自动推导（配方来源 `derived`），选项经可行性剪枝（先过钳制约束，再做结构锚定校验——已回答的非 absent 维度必须仍被存续组件表达，兼容样例不参与剪枝，新组件接入后其组合即可经问答到达）。输入 0 可返回上一步。检测推荐与补答同样产出 `Selection` 走 `CompositionPlanner` 组合路径。
 3. **经典选择**：技术大类 → 兼容样例的浏览式兜底入口（样例携带 label / desc / family 展示元数据）；选中样例的维度选择直接进入组合内核渲染与配方。
-4. **Q5 能力开关**：组合确定后统一出现，只列出当前组合可用的能力（doc / infra / design-system / ai-capability，默认勾选 = 当前组合；不可用能力隐藏）。`ai-capability` 的启用由 AI 维度的问答选择这一唯一事实来源决定，Q5 只展示不调整。关闭能力会同步移除对应输出文件与根导航引用（含 reading-order 编号重排与根模板行级条件）。
+4. **Q5 能力开关**：组合确定后统一出现，只列出当前组合可用的能力（doc / infra / design-system / ai-capability，默认勾选 = 当前组合；不可用能力隐藏）。`ai-capability` 的启用由 AI 维度的问答选择这一唯一事实来源决定，Q5 只展示不调整。关闭能力时同步调整根导航和子规则引用，保留适用于现有项目的执行口径。
 5. **交互层**：`IConsoleUi` 两个实现——`SpectreConsoleUi`（交互终端，方向键 + 回车）与 `PlainConsoleUi`（编号输入，stdin 重定向的管道/CI 场景自动使用）。实现选择集中在 `Program.CreateUi` 一处（交互主流程见 `InteractiveSession`）；启动菜单提供规则生成、Skills 导入和只读组合检测；生成模式下已存在配方记录时优先提供「按配方重放」（与 `--upgrade` 共享 `UpgradeFlow` 同一实现）；`--check` / `--emit` / `--detect` 始终纯文本输出。
 6. **收尾**：所有路径共用「列出实际生成文件 → 汇总确认 → 生成」；写入成功后 `RecipeRecorder` 在目标项目生成 `.ai-rule-profile.json` 配方记录（mode / `profile_id` / `selection` 维度选择 / `component_ids` 命中组件 / `answer_sources` 回答来源 / `features` 能力开关 / skills / 版本 / 文件清单），并确保目标项目 `.gitignore` 忽略该记录、生成器本体（`use-ai-rule*` 通配，覆盖 exe、无扩展名与带 RID 后缀的副本）、规则效果反馈记录（`.ai-rule-feedback.md`，本地产物不随项目提交）与 AI 工具本地目录（`.zcode/` 等七项，见 `GitignoreTemplates.AiToolEntries`）；没有 `.gitignore` 时按所选技术栈创建默认模板（精选自 github/gitignore 标准内容）。
 
@@ -55,8 +55,8 @@ manifest 的 `components` / `constraints` / `compatibilityCases` 节点承载组
 
 - `features` 注册能力 ID（doc / infra / ai-capability / design-system）；片段 `output` 可声明 `feature`（能力归属）与 `merge`（replace / append），同一输出允许一个 replace 基底和多个 append 贡献，全局 `outputs.referenced-existing` 维护「根规则提到但生成器不创建」的文件（如 TASK.md）。
 - `RootConsistencyValidator` 按 `RuleRenderer.Plan` 同序遍历推导声明，与实际产物三向比对（声明未生成 / 实际未声明 / referenced-existing 被生成），`--check` 集成该校验。
-- 根导航条目（subrule-index / dev-stage / reading-order / extra-sections）支持三种形态：纯文本、`{ "line": "...", "features": ["doc"] }`（能力条件）、`{ "when": [多档文案] }`（按启用能力取档）；reading-order 中连续的「1. 」编号行在能力行移除后自动重排。根模板支持行尾 `<!-- if-feature: doc -->` 行级条件。
-- `FeatureSelection` 从输出声明推导每个组合的可用能力与默认勾选集；关闭能力后产物与导航联动收敛，根入口不会引用不存在的子规则文件。
+- 根导航条目（subrule-index / dev-stage / reading-order / extra-sections）支持三种形态：纯文本、`{ "line": "...", "features": ["doc"] }`（能力条件）、`{ "when": [多档文案] }`（按启用能力取档）；reading-order 中连续的「1. 」编号行在能力行移除后自动重排。根模板和子规则共用行级能力条件。行尾 `<!-- if-feature: doc -->` 在启用时输出本行，`<!-- unless-feature: doc -->` 在关闭时输出本行。
+- `FeatureSelection` 从输出声明推导每个组合的可用能力与默认勾选集；`--check` 渲染每个样例的全部可切换能力组合，检查每个生成文件对可选文件的引用。
 
 ### 新增模块清单
 
@@ -78,7 +78,8 @@ manifest 的 `components` / `constraints` / `compatibilityCases` 节点承载组
 3. 无配方时自动检测并给出推荐组合与判断依据（证据不足时展示待确认维度与候选，补答后继续）
 4. 选「使用推荐组合」，或改走问答决策树 / 经典大类 → 组合
 5. Q5 能力开关：按需勾选文档 / 基础设施 / 设计系统等能力（默认 = 当前组合）
-6. 确认文件清单后自动释放，并写入 .ai-rule-profile.json 配方记录
+6. 确认规则文件清单后生成规则，同时保存 .ai-rule-profile.json 并补齐 .gitignore
+7. 可选导入 Skills。推荐项集中在首组，旧配方的目标工具可沿用，首次由用户勾选。若部分导入失败，规则配方仍可使用，失败项可重新导入。
 ```
 
 生成时已有同名文件会在确认前列出，确认后覆盖；按配方重放默认保留检测到的本地修改。`design-system.yaml` 仅在本地不存在或 `meta.status` 仍为「基线待定制」时刷新，已定制（或状态无法识别）时保留并提示。交互重放会展示配方中跳过的目标 / Skill，允许逐项恢复同步；同名 Skill 覆盖前另行确认。文件先写入临时目录，提交失败会回滚规则文件。不会释放 `TASK.md`（属于目标项目自己的运行时文件）、`rulelog` 或 `devlog`。

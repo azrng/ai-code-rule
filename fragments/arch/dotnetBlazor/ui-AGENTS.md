@@ -22,7 +22,8 @@ dependencies: [agents-root]
 
 ### 设计系统
 <!-- include: shared/ui/design-system-liveness.md -->
-- 使用所选组件库的主题系统，所有视觉规范在 `design-system.yaml` 中定义（基线以 BootstrapBlazor 语义书写；项目用 MudBlazor 时组件映射与 CSS 变量按 `mudblazor` skill 或官方文档换算，色彩 / 间距 token 语义仍适用）
+- 使用所选组件库的主题系统，所有视觉规范在 `design-system.yaml` 中定义（基线以 BootstrapBlazor 语义书写；项目用 MudBlazor 时组件映射与 CSS 变量按 `mudblazor` skill 或官方文档换算，色彩 / 间距 token 语义仍适用） <!-- if-feature: design-system -->
+- 使用所选组件库的主题系统，所有视觉规范在项目现有主题与样式资源中定义（基线以 BootstrapBlazor 语义书写；项目用 MudBlazor 时组件映射与 CSS 变量按 `mudblazor` skill 或官方文档换算，色彩 / 间距 token 语义仍适用） <!-- unless-feature: design-system -->
 - 优先使用所选组件库的组件和样式，禁止 inline style，禁止硬编码颜色 / 间距 / 圆角
 - 组件库的具体参数与用法不在本规则展开：环境提供 `bootstrap-blazor` 或 `mudblazor` skill 时优先遵循（按项目实际选库对应者），否则以项目锁定版本的官方文档为准；禁止从非所选组件库借参数或样式类
 
@@ -76,7 +77,8 @@ Blazor 属编译型 UI 栈，默认沉淀型真栈原型：页面直接在正式
 <!-- include: shared/ui/prototype-workflow.md -->
 
 **工作内容**：
-1. 按设计文档实现 Razor 页面、布局、导航和组件，遵循 `design-system.yaml` 与所选组件库规范。
+1. 按设计文档实现 Razor 页面、布局、导航和组件，遵循 `design-system.yaml` 与所选组件库规范。 <!-- if-feature: design-system -->
+1. 按设计文档实现 Razor 页面、布局、导航和组件，遵循项目现有主题与样式资源与所选组件库规范。 <!-- unless-feature: design-system -->
 2. 补齐页面的 `loading`、`empty`、`error`、`no-permission` 等关键状态。
 3. 先搭建完整可交互的页面骨架（数据经「mock 边界与数据注入」注入），再逐步接入服务层能力。
 4. 需要共享状态时，优先通过 Scoped 服务或 `CascadingValue` 管理。

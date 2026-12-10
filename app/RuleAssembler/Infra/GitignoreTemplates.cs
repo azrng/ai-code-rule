@@ -37,7 +37,9 @@ internal static class GitignoreTemplates
     {
         ".artifacts/",
         "artifacts/",
-        ".env"
+        ".env",
+        ".env.local",
+        ".env.*.local"
     };
 
     // EnsureGitignored 对已存在 .gitignore 的追加清单：生成器本地产物、AI 工具目录与本地调试产物

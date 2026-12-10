@@ -10,12 +10,14 @@ dependencies: [agents-root]
 ## 适用范围
 
 - 作用域：NuGet 包实现（类库工程）、示例宿主、数据访问、缓存、异常处理与逐包测试
-- 本仓库主体是多包单仓库：多数改动对象是无宿主的类库工程，包的「契约」即公开 API（公开接口、DTO、Options、扩展方法）；公开面改动先评估破坏性，版本口径见 `infra-AGENTS.md`「发布纪律」
+- 本仓库主体是多包单仓库：多数改动对象是无宿主的类库工程，包的「契约」即公开 API（公开接口、DTO、Options、扩展方法）；公开面改动先评估破坏性，版本口径见 `infra-AGENTS.md`「发布纪律」 <!-- if-feature: infra -->
+- 本仓库主体是多包单仓库：多数改动对象是无宿主的类库工程，包的「契约」即公开 API（公开接口、DTO、Options、扩展方法）；公开面改动先评估破坏性，版本口径见项目部署与发布约定「发布纪律」 <!-- unless-feature: infra -->
 - 示例宿主（如有）只是包的真实消费方：结构保持最小（`Program.cs` / `Startup.cs` + 少量 Controller），不套用服务端分层模板、不承载业务
 - 触发场景：涉及包公开 API、包实现、示例宿主、数据访问、缓存、权限、异常处理或测试时阅读
 
 ### 常见任务入口
-- 改包公开 API：先看「包公开 API 契约」，版本影响评估见 `infra-AGENTS.md`「发布纪律」
+- 改包公开 API：先看「包公开 API 契约」，版本影响评估见 `infra-AGENTS.md`「发布纪律」 <!-- if-feature: infra -->
+- 改包公开 API：先看「包公开 API 契约」，版本影响评估见项目部署与发布约定「发布纪律」 <!-- unless-feature: infra -->
 - 新增包 / 新增测试工程：先看「包仓库组织」的登记口径
 - 改示例宿主：先看「示例宿主规则」
 - 补测试：先看「逐包测试」与「提交前最小回归」
@@ -50,7 +52,10 @@ dependencies: [agents-root]
 - 测试工程跟随包的最低目标框架；新包落地时同提交测试工程骨架与登记
 
 ### 新增包清单
-新增一个包在同一次提交内完成：csproj 元数据（`PackageId` / `Version` / `RepositoryUrl` / `PackageReadmeFile`）、包目录 `README.md`、登记打包解决方案与域解决方案、测试工程骨架；文档口径见 `doc-AGENTS.md`，发布登记见 `infra-AGENTS.md`
+新增一个包在同一次提交内完成：csproj 元数据（`PackageId` / `Version` / `RepositoryUrl` / `PackageReadmeFile`）、包目录 `README.md`、登记打包解决方案与域解决方案、测试工程骨架。
+
+- 文档口径见 `doc-AGENTS.md`。 <!-- if-feature: doc -->
+- 发布登记见 `infra-AGENTS.md`。 <!-- if-feature: infra -->
 
 ---
 
@@ -58,7 +63,8 @@ dependencies: [agents-root]
 
 ### 公开面纪律
 - 包对外只通过公开 API 表达能力：公开接口、DTO、Options、扩展方法、异常类型；公开面即契约，先设计后实现
-- 破坏性判定（升 major，细则见 `infra-AGENTS.md`「发布纪律」）：删除 / 重命名公开类型或成员、签名变化（参数、返回类型、可空性）、行为语义反转、目标框架收窄、配置项移除或改义
+- 破坏性判定（升 major，细则见 `infra-AGENTS.md`「发布纪律」）：删除 / 重命名公开类型或成员、签名变化（参数、返回类型、可空性）、行为语义反转、目标框架收窄、配置项移除或改义 <!-- if-feature: infra -->
+- 破坏性判定（升 major，细则见项目部署与发布约定「发布纪律」）：删除 / 重命名公开类型或成员、签名变化（参数、返回类型、可空性）、行为语义反转、目标框架收窄、配置项移除或改义 <!-- unless-feature: infra -->
 - 新增公开 API、新增注册入口、行为增强按 minor；缺陷修复按 patch；判定拿不准时按破坏性处理并说明理由
 - `internal` 实现不进公开面；测试需要访问内部类型时用 `InternalsVisibleTo` 指向对应测试工程，不为测试放宽公开面
 - 公开 API 不泄漏内部实现类型、数据库实体或宿主环境假设（如 `HttpContext`）；需要环境信息走显式参数或自有抽象
@@ -79,7 +85,8 @@ dependencies: [agents-root]
 ### XML 注释
 - 公开类型与公开成员必须有 `<summary>`：说清该能力做什么、关键参数含义与单位、可预期的异常与副作用；不写实现细节
 - 接口已注释时实现不重复注释，也不加 `/// <inheritdoc />`
-- `GenerateDocumentationFile` 保持开启：XML 注释是 IntelliSense 与文档站的唯一来源（文档口径见 `doc-AGENTS.md`）
+- `GenerateDocumentationFile` 保持开启：XML 注释是 IntelliSense 与文档站的唯一来源（文档口径见 `doc-AGENTS.md`） <!-- if-feature: doc -->
+- `GenerateDocumentationFile` 保持开启：XML 注释是 IntelliSense 与文档站的唯一来源 <!-- unless-feature: doc -->
 
 ---
 
@@ -141,7 +148,8 @@ dependencies: [agents-root]
 - 默认执行：受影响包测试工程的编译与既有测试（输出目录隔离见「.NET 并行隔离」）
 - 公开 API 行为改动：至少补一项该包测试工程的验证（新用例或既有用例更新），并在交付说明写明覆盖点
 - 缺陷修复：补回归用例锁定原始复现场景；无法自动化时用脚本 / 命令行等价验证并说明
-- 涉及打包链路 / 版本号：按 `infra-AGENTS.md`「提交前最小回归」补 `dotnet pack` 等价验证与版本三处一致核对
+- 涉及打包链路 / 版本号：按 `infra-AGENTS.md`「提交前最小回归」补 `dotnet pack` 等价验证与版本三处一致核对 <!-- if-feature: infra -->
+- 涉及打包链路 / 版本号：按项目部署与发布约定「提交前最小回归」补 `dotnet pack` 等价验证与版本三处一致核对 <!-- unless-feature: infra -->
 
 <!-- include: shared/backend/general-requirements.md -->
 
@@ -150,12 +158,14 @@ dependencies: [agents-root]
 ### 逐包测试
 - 测试框架：xUnit；隔离依赖优先手写 Fake，确需动态替身再引 Moq；测试放对应 `test/<包名>.Test`，不跨包混放
 - 单元测试 mock 外部依赖（网络、时间、文件系统），不真实调用第三方服务；测试数据最小化、可读、可重复执行
-- 涉及真实外部差异的包（数据库方言、消息代理语义、缓存行为、HTTP 行为）：用环境变量门控连真实实例，未设置即跳过对应用例并在输出中说明跳过原因；环境变量命名沿用仓库既有前缀（见 `infra-AGENTS.md`「环境变量」）
+- 涉及真实外部差异的包（数据库方言、消息代理语义、缓存行为、HTTP 行为）：用环境变量门控连真实实例，未设置即跳过对应用例并在输出中说明跳过原因；环境变量命名沿用仓库既有前缀（见 `infra-AGENTS.md`「环境变量」） <!-- if-feature: infra -->
+- 涉及真实外部差异的包（数据库方言、消息代理语义、缓存行为、HTTP 行为）：用环境变量门控连真实实例，未设置即跳过对应用例并在输出中说明跳过原因；环境变量命名沿用仓库既有前缀（见项目部署与发布约定「环境变量」） <!-- unless-feature: infra -->
 - 内存 Provider 只覆盖基础行为；PostgreSQL 时间语义、JSON 映射、SQL 方言差异必须连真实库验证，InMemory 无法暴露此类差异
 - 消费方视角用例：公开 API 从组合根注册后真实调用，验证「注册即可用」，防止扩展方法与实现脱节
 
 <!-- include: shared/backend/dotnet-build-isolation.md -->
-- NuGet 打包验证输出独立目录：`dotnet pack <包>.csproj -o artifacts/packages/<任务名>`，不与其他会话共用输出目录（见 `infra-AGENTS.md`「提交前最小回归」）
+- NuGet 打包验证输出独立目录：`dotnet pack <包>.csproj -o artifacts/packages/<任务名>`，不与其他会话共用输出目录（见 `infra-AGENTS.md`「提交前最小回归」） <!-- if-feature: infra -->
+- NuGet 打包验证输出独立目录：`dotnet pack <包>.csproj -o artifacts/packages/<任务名>`，不与其他会话共用输出目录（见项目部署与发布约定「提交前最小回归」） <!-- unless-feature: infra -->
 
 <!-- include: shared/external-dependencies.md -->
 

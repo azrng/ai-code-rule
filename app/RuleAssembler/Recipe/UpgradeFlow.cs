@@ -133,16 +133,16 @@ internal static class UpgradeFlow
         }
 
         var written = new OutputWriter().WriteFiles(targetDirectory, plan.FilesToWrite);
-        var skillWritten = SkillsImportFlow.ImportRecordedSkills(targetDirectory, plan.Record, skillsStore);
         var recorder = new RecipeRecorder();
-        recorder.Write(targetDirectory, plan.Record);
         var gitignoreMessage = recorder.EnsureGitignored(
             targetDirectory,
             RecipeRecorder.StackKeyForComposition(manifest, replay.Plan));
+        recorder.Write(targetDirectory, plan.Record);
+        Console.WriteLine($"已写入配方记录 {RecipeRecorder.RecordFileName}（{gitignoreMessage}）");
+        var skillWritten = SkillsImportFlow.ImportRecordedSkills(targetDirectory, plan.Record, skillsStore);
 
         Console.WriteLine($"完成：已升级 {written} 个文件（规则版本 {manifest.Vars.Version}）" +
             (skillWritten > 0 ? $"，另同步 Skills {skillWritten} 个文件" : ""));
-        Console.WriteLine($"已写入配方记录 {RecipeRecorder.RecordFileName}（{gitignoreMessage}）");
         return 0;
     }
 }

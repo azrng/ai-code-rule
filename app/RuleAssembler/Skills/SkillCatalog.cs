@@ -44,7 +44,7 @@ internal static class SkillCatalog
     // 分组构建：manifest 登记顺序优先（group 首次出现顺序），未登记技能归「其他」兜底，
     // 保证任何技能都会出现且只出现一次
     public static IReadOnlyList<SkillGroupChoice> BuildGroups(
-        Manifest manifest, IReadOnlyList<SkillInfo> skills)
+        Manifest manifest, IReadOnlyList<SkillInfo> skills, IReadOnlyList<int>? recommended = null)
     {
         var defs = manifest.Skills
             .Where(def => !string.IsNullOrWhiteSpace(def.Id))
@@ -61,8 +61,11 @@ internal static class SkillCatalog
             title => title, _ => new List<int>(), StringComparer.Ordinal);
         var fallback = new List<int>();
 
+        var recommendedIndices = recommended?.ToHashSet() ?? [];
         for (var index = 0; index < skills.Count; index++)
         {
+            if (recommendedIndices.Contains(index))
+                continue;
             if (defs.TryGetValue(skills[index].Id, out var def)
                 && buckets.TryGetValue(def.Group, out var bucket))
                 bucket.Add(index);
@@ -71,9 +74,11 @@ internal static class SkillCatalog
         }
 
         var groups = groupTitles
-            .Where(buckets.ContainsKey)
+            .Where(title => buckets[title].Count > 0)
             .Select(title => new SkillGroupChoice(title, buckets[title]))
             .ToList();
+        if (recommended is { Count: > 0 })
+            groups.Insert(0, new SkillGroupChoice("本次推荐", recommended));
         if (fallback.Count > 0)
             groups.Add(new SkillGroupChoice(FallbackGroup, fallback));
         return groups;

@@ -33,7 +33,8 @@ dependencies: [agents-root]
 
 ### 设计系统
 <!-- include: shared/ui/design-system-liveness.md -->
-- 使用 Bootstrap 5 主题系统，所有视觉规范在 `design-system.yaml` 中定义
+- 使用 Bootstrap 5 主题系统，所有视觉规范在 `design-system.yaml` 中定义 <!-- if-feature: design-system -->
+- 使用 Bootstrap 5 主题系统，所有视觉规范在项目现有主题与样式资源中定义 <!-- unless-feature: design-system -->
 - 优先使用 Bootstrap 组件和工具类，禁止 inline style，禁止硬编码颜色/间距/圆角
 
 <!-- include: shared/ui/spec-lock.md -->
@@ -97,7 +98,7 @@ project-root/
 ├── CLAUDE.md
 ├── GEMINI.md
 ├── GROK.md
-├── design-system.yaml
+├── design-system.yaml <!-- if-feature: design-system -->
 └── TASK.md
 ```
 
@@ -122,7 +123,8 @@ project-root/
 
 ---
 
-阶段 0 的产物要求、门控规则与例外口径统一见 `doc-AGENTS.md`「阶段 0 设计文档」，本文件不重复维护；实现页面前须确认该阶段已由用户放行。
+阶段 0 的产物要求、门控规则与例外口径统一见 `doc-AGENTS.md`「阶段 0 设计文档」，本文件不重复维护；实现页面前须确认该阶段已由用户放行。 <!-- if-feature: doc -->
+按根规则确认阶段 0 的需求、设计与放行条件，记录到项目现有文档。实现页面前须确认该阶段已由用户放行。 <!-- unless-feature: doc -->
 
 ### 阶段 1 — 页面实现（AI Agent）
 
@@ -137,7 +139,8 @@ project-root/
 **工作内容**：
 1. 按设计文档实现 HTML 页面和交互逻辑
 2. 确认前通过接口注入开发用 Fake；确认后数据层使用 localStorage 持久化，发布版以空数据或用户明确要求的真实初始化数据起步
-3. 严格遵循 `design-system.yaml` 和 Bootstrap 5 规范
+3. 严格遵循 `design-system.yaml` 和 Bootstrap 5 规范 <!-- if-feature: design-system -->
+3. 严格遵循项目现有主题与样式资源和 Bootstrap 5 规范 <!-- unless-feature: design-system -->
 4. 确认后所有 CRUD 操作必须真实生效，刷新页面后数据保留
 
 **产物**：
@@ -155,7 +158,8 @@ project-root/
 
 ## 使用方式
 - 确认当前开发阶段及其入场条件；小改动只读命中的规则段落，不默认通读全文
-- `design-system.yaml` 用于处理颜色、间距、圆角、排版、页面状态与组件选择
+- `design-system.yaml` 用于处理颜色、间距、圆角、排版、页面状态与组件选择 <!-- if-feature: design-system -->
+-项目现有主题与样式资源用于处理颜色、间距、圆角、排版、页面状态与组件选择 <!-- unless-feature: design-system -->
 - 修改页面前先看该页面与相近页面的现有实现，优先复用当前结构，再决定是否新增文件
 
 进行页面开发时：
@@ -279,7 +283,8 @@ project-root/
 
 ### 图表规范
 - 图表统一使用 Chart.js，通过 `js/components.js` 封装统一配置
-- 图表颜色来自 `design-system.yaml` 中的 token 定义
+- 图表颜色来自 `design-system.yaml` 中的 token 定义 <!-- if-feature: design-system -->
+- 图表颜色来自项目现有主题与样式资源中的 token 定义 <!-- unless-feature: design-system -->
 - 图表必须处理 loading、empty、error 三种状态
 - 图表实例在页面卸载时必须销毁（`chart.destroy()`）
 
@@ -297,8 +302,10 @@ project-root/
 - 动效使用 CSS transition / animation，保持流畅自然
 
 ### CSS 变量命名
-- 全部设计 token（颜色 / 间距 / 圆角 / 阴影）统一在 `css/variables.css` 以 `--app-*` 前缀定义，取值以 `design-system.yaml` 的 `tokens` 为唯一事实源，不在规则或页面层维护第二份值清单
-- 新增变量先补进 `design-system.yaml` 再落地 `css/variables.css`，两处不一致时以 `design-system.yaml` 为准并当场修正
+- 全部设计 token（颜色 / 间距 / 圆角 / 阴影）统一在 `css/variables.css` 以 `--app-*` 前缀定义，取值以 `design-system.yaml` 的 `tokens` 为唯一事实源，不在规则或页面层维护第二份值清单 <!-- if-feature: design-system -->
+- 全部设计 token（颜色 / 间距 / 圆角 / 阴影）统一在 `css/variables.css` 以 `--app-*` 前缀定义，取值以项目现有样式变量为准，不在规则或页面层维护第二份值清单 <!-- unless-feature: design-system -->
+- 新增变量先补进 `design-system.yaml` 再落地 `css/variables.css`，两处不一致时以 `design-system.yaml` 为准并当场修正 <!-- if-feature: design-system -->
+- 新增变量在 `css/variables.css` 中定义，沿用现有命名和引用方式 <!-- unless-feature: design-system -->
 
 ---
 

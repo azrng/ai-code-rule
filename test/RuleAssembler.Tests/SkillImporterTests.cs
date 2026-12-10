@@ -59,6 +59,24 @@ public sealed class SkillImporterTests : IDisposable
     }
 
     [Fact]
+    public void ImportSelected_BlockedTarget_DoesNotPreventOtherTargetsOrEnterRecipe()
+    {
+        File.WriteAllText(Path.Combine(_root, ".agents"), "阻止导入的文件");
+        var skill = _store.Find("brainstorming")!;
+        var selection = new SkillsImportFlow.SkillImportSelection(
+            [skill], [SkillTargets.Find("codex")!, SkillTargets.Find("pi")!], null);
+
+        var imported = SkillsImportFlow.ImportSelected(_root, selection, _store);
+        var record = imported.UpdateRecipe(new RecipeRecord(), selection);
+
+        Assert.Equal(skill.FileCount, imported.Written);
+        Assert.Equal($"codex/{skill.Id}", Assert.Single(imported.Failed));
+        Assert.Equal("pi", Assert.Single(record.SkillTargets!));
+        Assert.Equal(skill.Id, Assert.Single(record.Skills!));
+        Assert.True(File.Exists(Path.Combine(_root, ".pi", "skills", skill.Id, "SKILL.md")));
+    }
+
+    [Fact]
     public void Import_OverwriteDeletesSameNameSkillBeforeWriting_WhenNoSkipKeys()
     {
         // 重放 / 升级路径语义：同名技能（以 SKILL.md 为准）先删后写，

@@ -18,7 +18,8 @@
 
 - Redis 仅在项目实际启用 `Common.Cache.Redis` 时才纳入 Compose 编排，并同样补充健康检查或启动等待策略。
 - 若宿主机端口冲突，优先调整 Compose 映射端口（宿主机侧），容器内端口保持不变
-- 前端 API 基址：开发环境按 `design-system.yaml` `api_base_url` 配置（基线变量 `VITE_API_BASE_URL`）；生产构建后由后端同进程同端口供静态与 API，请求走同源相对路径，生产构建未注入开发用变量时请求层按空基址处理，不允许硬编码
+- 前端 API 基址：开发环境按 `design-system.yaml` `api_base_url` 配置（基线变量 `VITE_API_BASE_URL`）；生产构建后由后端同进程同端口供静态与 API，请求走同源相对路径，生产构建未注入开发用变量时请求层按空基址处理，不允许硬编码 <!-- if-feature: design-system -->
+- 开发环境通过项目环境变量配置 API 基址，基线变量为 VITE_API_BASE_URL；生产部署走同源相对路径，未注入开发变量时使用空基址。 <!-- unless-feature: design-system -->
 <!-- include: shared/infra/ports-source-of-truth.md -->
 
 ### 模型相关环境变量（AI 产品核心配置）

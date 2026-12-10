@@ -1,7 +1,7 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.37.3",
+    "version": "3.37.4",
     "last_updated": "2026-12-10"
   },
   "schema_version": 3,
@@ -217,7 +217,7 @@
           "1. 先读当前文件，确认全局规则、任务阶段和交付要求。",
           "2. 根据任务类型命中对应子规则，不预读全部文件。",
           {
-            "line": "3. 涉及界面时，在命中 `frontend-AGENTS.md` 后再读 `design-system.yaml`；`design-system.yaml` 中的读取建议不得覆盖本文件定义的根规则优先级。",
+            "line": "3. 涉及界面时，在命中 `frontend-AGENTS.md` 后，按任务查阅 `design-system.yaml` 对应章节。样式查 token，组件、表单、图表或状态任务只查相关章节。读取顺序以本文件为准。",
             "features": [
               "design-system"
             ]
@@ -278,7 +278,7 @@
           "1. 先读当前文件，确认全局规则、任务阶段和交付要求。",
           "2. 根据任务类型命中对应子规则，不预读全部文件。",
           {
-            "line": "3. 涉及界面时，在命中 `ui-AGENTS.md` 后再读 `design-system.yaml`；`design-system.yaml` 中的读取建议不得覆盖本文件定义的根规则优先级。",
+            "line": "3. 涉及界面时，在命中 `ui-AGENTS.md` 后，按任务查阅 `design-system.yaml` 对应章节。样式查 token，组件、表单、图表或状态任务只查相关章节。读取顺序以本文件为准。",
             "features": [
               "design-system"
             ]
@@ -313,7 +313,7 @@
           "1. 先读当前文件，确认全局规则、任务阶段和交付要求。",
           "2. 根据任务类型命中对应子规则，不预读全部文件。",
           {
-            "line": "3. 涉及界面时，在命中 `frontend-AGENTS.md` 后再读 `design-system.yaml`；`design-system.yaml` 中的读取建议不得覆盖本文件定义的根规则优先级。",
+            "line": "3. 涉及界面时，在命中 `frontend-AGENTS.md` 后，按任务查阅 `design-system.yaml` 对应章节。样式查 token，组件、表单、图表或状态任务只查相关章节。读取顺序以本文件为准。",
             "features": [
               "design-system"
             ]
@@ -342,7 +342,7 @@
           "1. 先读当前文件，确认全局规则、任务阶段和交付要求。",
           "2. 根据任务类型命中对应子规则，不预读全部文件。",
           {
-            "line": "3. 涉及界面时，在命中 `ui-AGENTS.md` 后再读 `design-system.yaml`；`design-system.yaml` 中的读取建议不得覆盖本文件定义的根规则优先级。",
+            "line": "3. 涉及界面时，在命中 `ui-AGENTS.md` 后，按任务查阅 `design-system.yaml` 对应章节。样式查 token，组件、表单、图表或状态任务只查相关章节。读取顺序以本文件为准。",
             "features": [
               "design-system"
             ]
@@ -407,7 +407,7 @@
       },
       {
         "trait": "deploy-topology",
-        "question": "部署拓扑用哪种？",
+        "question": "部署规则采用哪种拓扑？（本步骤选择规则模板）",
         "absent": "multi-container"
       }
     ],
@@ -592,8 +592,8 @@
           "desc": "仓库级单多阶段 Dockerfile，前端构建产物并入后端镜像，同一进程同端口供静态与 API"
         },
         "none": {
-          "label": "不生成 Docker 部署文件",
-          "desc": "产物不含 Dockerfile / Compose 与容器化验证，按 dotnet publish / systemd / IIS 口径交付"
+          "label": "非容器化部署规则",
+          "desc": "按 dotnet publish / systemd / IIS 或项目现有主机进程方式部署"
         }
       }
     }
@@ -978,7 +978,7 @@
           "1. 先读当前文件，确认全局规则、任务阶段和交付要求。",
           "2. 根据任务类型命中对应子规则，不预读全部文件。",
           {
-            "line": "3. 涉及界面时，在命中 `frontend-AGENTS.md` 后再读 `design-system.yaml`；`design-system.yaml` 中的读取建议不得覆盖本文件定义的根规则优先级。",
+            "line": "3. 涉及界面时，在命中 `frontend-AGENTS.md` 后，按任务查阅 `design-system.yaml` 对应章节。样式查 token，组件、表单、图表或状态任务只查相关章节。读取顺序以本文件为准。",
             "features": [
               "design-system"
             ]
@@ -1079,7 +1079,7 @@
           "1. 先读当前文件，确认全局规则、任务阶段和交付要求。",
           "2. 根据任务类型命中对应子规则，不预读全部文件。",
           {
-            "line": "3. 涉及界面时，在命中 `frontend-AGENTS.md` 后再读 `design-system.yaml`；`design-system.yaml` 中的读取建议不得覆盖本文件定义的根规则优先级。",
+            "line": "3. 涉及界面时，在命中 `frontend-AGENTS.md` 后，按任务查阅 `design-system.yaml` 对应章节。样式查 token，组件、表单、图表或状态任务只查相关章节。读取顺序以本文件为准。",
             "features": [
               "design-system"
             ]
@@ -3652,7 +3652,7 @@
         "destructive-nouns": "删除包 / 测试工程、环境清理",
         "boundary-nouns": "跨包职责",
         "extra-sections": [
-          "## 包版本与变更记录\n- 包目录 `README.md` 只保留项目定位、安装方式、主要用法和当前版本的简要变更；版本历史持续增长、明显影响使用说明阅读时，将历史记录迁移到同目录的 `CHANGELOG.md`，迁移保留原有条目，不改写发布事实\n- `CHANGELOG.md` 按版本号倒序维护，每个版本独立成节；README 指向变更记录的链接使用绝对仓库 HTTPS 地址，确保包源页面渲染后可直接访问\n- 发布或升版前核对三处一致：csproj `<Version>`、README 安装示例 `--version`、README / CHANGELOG 最新版本号；细则见 `doc-AGENTS.md`「包文档结构与版本记录」与 `infra-AGENTS.md`「发布纪律」"
+          "## 包版本与变更记录\n- 包目录 `README.md` 只保留项目定位、安装方式、主要用法和当前版本的简要变更；版本历史持续增长、明显影响使用说明阅读时，将历史记录迁移到同目录的 `CHANGELOG.md`，迁移保留原有条目，不改写发布事实\n- `CHANGELOG.md` 按版本号倒序维护，每个版本独立成节；README 指向变更记录的链接使用绝对仓库 HTTPS 地址，确保包源页面渲染后可直接访问\n- 发布或升版前核对三处一致：csproj `<Version>`、README 安装示例 `--version`、README / CHANGELOG 最新版本号\n- 文档细则见 `doc-AGENTS.md`「包文档结构与版本记录」 <!-- if-feature: doc -->\n- 发布细则见 `infra-AGENTS.md`「发布纪律」 <!-- if-feature: infra -->"
         ]
       },
       "files": [
@@ -4085,7 +4085,7 @@
           "1. 先读当前文件，确认全局规则、任务阶段和交付要求。",
           "2. 根据任务类型命中对应子规则，不预读全部文件。",
           {
-            "line": "3. 涉及界面时，在命中 `frontend-AGENTS.md` 后再读 `design-system.yaml`；`design-system.yaml` 中的读取建议不得覆盖本文件定义的根规则优先级。",
+            "line": "3. 涉及界面时，在命中 `frontend-AGENTS.md` 后，按任务查阅 `design-system.yaml` 对应章节。样式查 token，组件、表单、图表或状态任务只查相关章节。读取顺序以本文件为准。",
             "features": [
               "design-system"
             ]
@@ -4414,7 +4414,7 @@
           "1. 先读当前文件，确认全局规则、任务阶段和交付要求。",
           "2. 根据任务类型命中对应子规则，不预读全部文件。",
           {
-            "line": "3. 涉及界面时，在命中 `ui-AGENTS.md` 后再读 `design-system.yaml`；`design-system.yaml` 中的读取建议不得覆盖本文件定义的根规则优先级。",
+            "line": "3. 涉及界面时，在命中 `ui-AGENTS.md` 后，按任务查阅 `design-system.yaml` 对应章节。样式查 token，组件、表单、图表或状态任务只查相关章节。读取顺序以本文件为准。",
             "features": [
               "design-system"
             ]
@@ -4853,7 +4853,7 @@
           "1. 先读当前文件，确认全局规则、任务阶段和交付要求。",
           "2. 根据任务类型命中对应子规则，不预读全部文件。",
           {
-            "line": "3. 涉及界面时，在命中 `frontend-AGENTS.md` 后再读 `design-system.yaml`；`design-system.yaml` 中的读取建议不得覆盖本文件定义的根规则优先级。",
+            "line": "3. 涉及界面时，在命中 `frontend-AGENTS.md` 后，按任务查阅 `design-system.yaml` 对应章节。样式查 token，组件、表单、图表或状态任务只查相关章节。读取顺序以本文件为准。",
             "features": [
               "design-system"
             ]
@@ -4953,7 +4953,7 @@
           "1. 先读当前文件，确认全局规则、任务阶段和交付要求。",
           "2. 根据任务类型命中对应子规则，不预读全部文件。",
           {
-            "line": "3. 涉及界面时，在命中 `frontend-AGENTS.md` 后再读 `design-system.yaml`；`design-system.yaml` 中的读取建议不得覆盖本文件定义的根规则优先级。",
+            "line": "3. 涉及界面时，在命中 `frontend-AGENTS.md` 后，按任务查阅 `design-system.yaml` 对应章节。样式查 token，组件、表单、图表或状态任务只查相关章节。读取顺序以本文件为准。",
             "features": [
               "design-system"
             ]
@@ -5436,7 +5436,7 @@
     {
       "profile": "reactLinkdotNet-none",
       "label": "React + .NET 非容器化",
-      "desc": "不生成 Docker 部署文件，按 dotnet publish 口径交付",
+      "desc": "采用非容器化部署，按 dotnet publish 口径交付",
       "family": "web-fullstack",
       "selection": {
         "form": "web",
@@ -5484,7 +5484,7 @@
     {
       "profile": "vueLinkdotNet-none",
       "label": "Vue + .NET 非容器化",
-      "desc": "不生成 Docker 部署文件，按 dotnet publish 口径交付",
+      "desc": "采用非容器化部署，按 dotnet publish 口径交付",
       "family": "web-fullstack",
       "selection": {
         "form": "web",
@@ -5532,7 +5532,7 @@
     {
       "profile": "reactLinkdotNetSingle-none",
       "label": "React + .NET 非容器化（单项目后端）",
-      "desc": "单项目后端不生成 Docker 部署文件，按 dotnet publish 口径交付",
+      "desc": "单项目后端按 dotnet publish 口径交付",
       "family": "web-fullstack",
       "selection": {
         "form": "web",
@@ -5580,7 +5580,7 @@
     {
       "profile": "vueLinkdotNetSingle-none",
       "label": "Vue + .NET 非容器化（单项目后端）",
-      "desc": "单项目后端不生成 Docker 部署文件，按 dotnet publish 口径交付",
+      "desc": "单项目后端按 dotnet publish 口径交付",
       "family": "web-fullstack",
       "selection": {
         "form": "web",
@@ -5724,7 +5724,7 @@
     {
       "profile": "reactLinkdotNet-ai-none",
       "label": "React + .NET + AI 非容器化",
-      "desc": "AI 全栈组合不生成 Docker 部署文件，按 dotnet publish 口径交付",
+      "desc": "AI 全栈组合按 dotnet publish 口径交付",
       "family": "web-fullstack",
       "selection": {
         "form": "web",

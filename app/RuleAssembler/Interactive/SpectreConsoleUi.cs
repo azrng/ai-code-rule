@@ -33,6 +33,7 @@ internal sealed class SpectreConsoleUi : IConsoleUi
         var prompt = new SelectionPrompt<string>()
             .Title(Markup.Escape(title))
             .PageSize(PageBudget(display.Count))
+            .UseConverter(RemoveOrdinal)
             .AddChoices(display);
 
         var selected = _console.Prompt(prompt);
@@ -56,6 +57,7 @@ internal sealed class SpectreConsoleUi : IConsoleUi
             .Title(Markup.Escape(title))
             .InstructionsText("[grey](空格切换勾选，回车确认)[/]")
             .PageSize(PageBudget(display.Count))
+            .UseConverter(RemoveOrdinal)
             .NotRequired()
             .AddChoices(display);
         foreach (var index in selected)
@@ -78,7 +80,9 @@ internal sealed class SpectreConsoleUi : IConsoleUi
         var prompt = new MultiSelectionPrompt<string>()
             .Title(Markup.Escape(title))
             .InstructionsText("[grey](勾选分组即全选组内技能，空格切换勾选，回车确认)[/]")
-            .PageSize(PageBudget(choices.Count + groups.Count))
+            .PageSize(Math.Min(8, PageBudget(choices.Count + groups.Count)))
+            .MoreChoicesText("[grey](继续移动可浏览更多技能)[/]")
+            .UseConverter(RemoveOrdinal)
             .NotRequired();
 
         var display = new List<string>(choices.Count);
@@ -109,6 +113,15 @@ internal sealed class SpectreConsoleUi : IConsoleUi
 
     // Spectre.Console 要求 PageSize >= 3：选项行数不足 3（如汇总确认只有 1 项 + 取消）时取下限，超长列表封顶 12
     internal static int PageBudget(int rowCount) => Math.Clamp(rowCount, 3, 12);
+
+    // 序号用于区分内部选项值，方向键菜单只展示文案。
+    private static string RemoveOrdinal(string value)
+    {
+        var separator = value.IndexOf(". ", StringComparison.Ordinal);
+        return separator > 0 && int.TryParse(value.AsSpan(0, separator), out _)
+            ? value[(separator + 2)..]
+            : value;
+    }
 
     // 是非确认走 Spectre 的 y/n 按键提示（回车取默认值）
     public bool Confirm(string prompt, bool defaultValue)

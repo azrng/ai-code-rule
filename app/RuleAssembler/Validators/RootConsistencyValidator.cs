@@ -11,7 +11,8 @@ internal sealed class RootConsistencyValidator
     // 组合口径（--check 契约校验与 --emit 的生产路径）：契约事实来源是 CompositionPlan
     // （模块、组件文件贡献、design-system 来源），不依赖 Profile 声明；label 用于错误定位
     public List<string> Validate(
-        Manifest manifest, RuleRenderer renderer, CompositionPlan plan, IReadOnlySet<string> features, string label)
+        Manifest manifest, RuleRenderer renderer, CompositionPlan plan, IReadOnlySet<string> features, string label,
+        List<PlannedFile>? rendered = null)
     {
         var errors = new List<string>();
         var sink = new DeclarationSink(manifest, $"组合 {label}", features, errors);
@@ -52,7 +53,7 @@ internal sealed class RootConsistencyValidator
         if (errors.Count > 0)
             return errors;
 
-        return CompareWithActual(sink, renderer.Plan(manifest, plan, features), $"组合 {label}", errors);
+        return CompareWithActual(sink, rendered ?? renderer.Plan(manifest, plan, features), $"组合 {label}", errors);
     }
 
     private static List<string> CompareWithActual(

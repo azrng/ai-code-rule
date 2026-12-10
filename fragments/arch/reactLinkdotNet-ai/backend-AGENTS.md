@@ -88,7 +88,7 @@ backend/
 ├── tests/
 │   ├── YourProject.UnitTests/
 │   └── YourProject.IntegrationTests/
-├── 部署文件                # 按 infra-AGENTS.md 部署拓扑生成
+├── 部署文件                # 按 infra-AGENTS.md 部署拓扑生成 <!-- if-feature: infra -->
 └── backend.sln
 ```
 
@@ -146,7 +146,8 @@ Endpoints → Application → Domain ← Infrastructure / AI
 - 迁移脚本必须保证在两种 Provider 下都可执行或分别提供，避免只跑通一边
 
 <!-- include: shared/backend/response-format.md -->
-- 流式接口（如 Agent 输出）可不套 `ResultModel<T>`，按 `ai-AGENTS.md` 与 `doc-AGENTS.md` 约定的事件结构返回
+- 流式接口（如 Agent 输出）可不套 `ResultModel<T>`，按 `ai-AGENTS.md` 与 `doc-AGENTS.md` 约定的事件结构返回 <!-- if-feature: doc -->
+- 流式接口（如 Agent 输出）可不套 `ResultModel<T>`，按 `ai-AGENTS.md` 约定的事件结构返回 <!-- unless-feature: doc -->
 
 <!-- include: shared/backend/exception-handling.md -->
 - 模型调用异常（超时、限流、空响应）需转换为可读的业务异常，不向上层泄漏 SDK 细节

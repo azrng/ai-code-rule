@@ -22,16 +22,16 @@ internal static class RecipeCommand
             Console.WriteLine($"  - {file.Output}");
 
         var written = new OutputWriter().WriteFiles(targetDirectory, result.Files);
-        var skillWritten = SkillsImportFlow.ImportRecordedSkills(targetDirectory, result.Record, skillsStore);
         var recorder = new RecipeRecorder();
-        recorder.Write(targetDirectory, result.Record);
         var gitignoreMessage = recorder.EnsureGitignored(
             targetDirectory,
             RecipeRecorder.StackKeyForComposition(manifest, result.Plan));
+        recorder.Write(targetDirectory, result.Record);
+        Console.WriteLine($"已写入配方记录 {RecipeRecorder.RecordFileName}（{gitignoreMessage}）");
+        var skillWritten = SkillsImportFlow.ImportRecordedSkills(targetDirectory, result.Record, skillsStore);
 
         Console.WriteLine($"完成：已重放 {written} 个文件到 {targetDirectory}" +
             (skillWritten > 0 ? $"，另同步 Skills {skillWritten} 个文件" : ""));
-        Console.WriteLine($"已写入配方记录 {RecipeRecorder.RecordFileName}（{gitignoreMessage}）");
         return 0;
     }
 }

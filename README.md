@@ -50,7 +50,7 @@ doc/                  # 反馈承接、规则退役、归属处理等仓库级�
 
 1. 从 GitHub Release 下载 `use-ai-rule.exe`（或本地构建：`./app/RuleAssembler/publish.ps1`，产物在 `dist/`）。
 2. 复制到目标项目根目录并运行，先选模式：生成规则文件（含可选 Skills 导入）、检测当前目录组合（仅查看）、仅导入 Skills。
-3. 生成模式：exe 自动检测目录特征推荐组合，证据不足时走补答 / 问答决策树；组合确定后勾选能力开关（文档 / 基础设施 / 设计系统）与 Skills，统一确认后落盘。
+3. 生成模式：exe 自动检测目录特征推荐组合，证据不足时走补答 / 问答决策树；组合确定后勾选能力开关（文档 / 基础设施 / 设计系统）并确认生成规则。规则与配方落盘后，可选导入 Skills 并勾选目标工具。
 4. 生成后目标项目根出现 `AGENTS.md` 与子规则（部分组合含 `design-system.yaml`）、配方记录 `.ai-rule-profile.json`（供 `--recipe` / `--upgrade` 重放）。
 5. 升级：`use-ai-rule.exe --recipe .ai-rule-profile.json` 按记录重放；`--upgrade` 原地升级（本地修改默认保留，`--force` 全覆盖）。
    旧配方缺少需要确认的选项时，请运行交互模式并选择「按配方重放」补选，命令行不会自动替用户选择。

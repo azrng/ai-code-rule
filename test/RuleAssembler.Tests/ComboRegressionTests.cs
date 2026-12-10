@@ -103,10 +103,10 @@ public sealed class ComboRegressionTests : IDisposable
         {
             File.WriteAllText(
                 Path.Combine(root, "Web.csproj"),
-                "<Project Sdk=\"Microsoft.NET.Sdk.Web\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
+                """<Project Sdk="Microsoft.NET.Sdk.Web"><ItemGroup><ProjectReference Include="Application.csproj" /></ItemGroup></Project>""");
             File.WriteAllText(
                 Path.Combine(root, "Application.csproj"),
-                "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");
+                """<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="Domain.csproj" /></ItemGroup></Project>""");
             File.WriteAllText(
                 Path.Combine(root, "Domain.csproj"),
                 "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup></Project>");

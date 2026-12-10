@@ -10,12 +10,13 @@ internal static class InteractiveSession
     {
         Console.WriteLine(Banner);
         Console.WriteLine($"当前目录：{Environment.CurrentDirectory}");
-        Console.WriteLine("（菜单为键盘交互：方向键 / 编号 + 回车，不支持鼠标点击）");
-        Console.WriteLine();
-
         // 交互实现只在入口处决定一次：stdin 重定向（管道冒烟/CI）强制走纯文本编号输入；
         // 终端不支持 ANSI 光标控制时 SelectionPrompt 无法擦除上一帧（旧版 conhost 会叠屏），同样回退编号输入
         IConsoleUi ui = Program.CreateUi();
+        Console.WriteLine(ui is SpectreConsoleUi
+            ? "方向键移动，空格切换勾选，回车确认。"
+            : "输入编号后按回车，按各菜单提示选择或确认。");
+        Console.WriteLine();
         var renderer = new RuleRenderer(resources);
         var wizard = new ConsoleWizard(ui);
         var planner = new CompositionPlanner(manifest);
@@ -46,6 +47,7 @@ internal static class InteractiveSession
         // 交互模式同样尊重已有配方：当前目录存在 .ai-rule-profile.json 时优先提供按配方重放，
         // 避免第二次使用仍走目录检测误判（嵌套子目录检测不到特征文件时尤其明显）
         var recipePath = Path.Combine(Environment.CurrentDirectory, RecipeRecorder.RecordFileName);
+        IReadOnlyList<string>? previousSkillTargets = null;
         if (File.Exists(recipePath))
         {
             var replayChoice = ui.Choose(
@@ -64,6 +66,8 @@ internal static class InteractiveSession
             if (replayChoice == 0)
                 return UpgradeFlow.Run(
                     manifest, resources, skillsStore, ui, Environment.CurrentDirectory, force: false, interactive: true);
+
+            previousSkillTargets = ReadSkillTargets(recipePath);
         }
 
         while (true)
@@ -123,6 +127,7 @@ internal static class InteractiveSession
             Console.WriteLine("将释放以下文件：");
             foreach (var file in files)
                 Console.WriteLine($"  - {file.Output}");
+            Console.WriteLine($"另写入 {RecipeRecorder.RecordFileName}，并补齐 .gitignore。可选 Skills 导入将单独选择。");
             var existingFiles = files.Where(file => File.Exists(PathGuard.GetPathWithin(Environment.CurrentDirectory, file.Output))).ToList();
             if (existingFiles.Count > 0)
             {
@@ -150,31 +155,36 @@ internal static class InteractiveSession
 
             var written = new OutputWriter().WriteFiles(files);
 
-            // Skills 导入：规则文件落盘后的可选追加步骤，勾选结果随配方记录（--upgrade / --recipe 按配方同步）
-            var skillImport = SkillsImportFlow.OfferSkillsImport(ui, skillsStore, manifest, entry.Selection);
-            var skillWritten = 0;
+            var recorder = new RecipeRecorder();
+            var gitignoreMessage = recorder.EnsureGitignored(Environment.CurrentDirectory, stackKey);
+            recorder.Write(Environment.CurrentDirectory, record);
+            Console.WriteLine($"已生成 {written} 个规则文件并保存 {RecipeRecorder.RecordFileName}（{gitignoreMessage}）。");
+
+            var skillImport = SkillsImportFlow.OfferSkillsImport(
+                ui, skillsStore, manifest, entry.Selection, previousTargets: previousSkillTargets);
             if (skillImport is not null)
             {
                 Console.WriteLine($"导入 Skills 到 {Environment.CurrentDirectory}：");
-                skillWritten = new SkillImporter().Import(
-                    Environment.CurrentDirectory, skillImport.Targets, skillImport.Skills, skillsStore, skillImport.SkipKeys);
+                var result = SkillsImportFlow.ImportSelected(Environment.CurrentDirectory, skillImport, skillsStore);
+                recorder.Write(Environment.CurrentDirectory, result.UpdateRecipe(record, skillImport));
+                return result.Report();
             }
-
-            // 配方保留所选技能与排除对，便于以后重新启用被跳过的目标 / 技能。
-            record = RecipeRecorder.WithSkills(
-                record,
-                skillImport?.Skills.Select(skill => skill.Id).ToList(),
-                skillImport?.Targets.Select(target => target.Id).ToList(),
-                skillImport?.SkipKeys);
-
-            var recorder = new RecipeRecorder();
-            recorder.Write(Environment.CurrentDirectory, record);
-            var gitignoreMessage = recorder.EnsureGitignored(Environment.CurrentDirectory, stackKey);
-
-            Console.WriteLine($"完成：已释放 {written} 个文件到 {Environment.CurrentDirectory}" +
-                (skillWritten > 0 ? $"，另导入 Skills {skillWritten} 个文件" : ""));
-            Console.WriteLine($"已写入配方记录 {RecipeRecorder.RecordFileName}（{gitignoreMessage}）");
             return 0;
+        }
+    }
+
+    private static IReadOnlyList<string>? ReadSkillTargets(string recipePath)
+    {
+        if (!File.Exists(recipePath))
+            return null;
+
+        try
+        {
+            return RecipeReplayer.ParseRecipe(File.ReadAllText(recipePath)).SkillTargets;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
+        {
+            return null;
         }
     }
 
@@ -183,7 +193,9 @@ internal static class InteractiveSession
     // gitignore 按 minimal 处理：仅导入模式不知道技术栈，取最保守模板；已存在时幂等追加 AI 工具目录忽略
     private static int ImportSkillsOnly(IConsoleUi ui, SkillsStore skillsStore, Manifest manifest)
     {
-        var skillImport = SkillsImportFlow.OfferSkillsImport(ui, skillsStore, manifest, context: null, confirmEntry: false);
+        var previousTargets = ReadSkillTargets(Path.Combine(Environment.CurrentDirectory, RecipeRecorder.RecordFileName));
+        var skillImport = SkillsImportFlow.OfferSkillsImport(
+            ui, skillsStore, manifest, confirmEntry: false, previousTargets: previousTargets);
         if (skillImport is null)
         {
             Console.WriteLine("未导入任何 Skills。");
@@ -191,13 +203,8 @@ internal static class InteractiveSession
         }
 
         Console.WriteLine($"导入 Skills 到 {Environment.CurrentDirectory}：");
-        var skillWritten = new SkillImporter().Import(
-            Environment.CurrentDirectory, skillImport.Targets, skillImport.Skills, skillsStore, skillImport.SkipKeys);
         var gitignoreMessage = new RecipeRecorder().EnsureGitignored(Environment.CurrentDirectory, "minimal");
-
-        Console.WriteLine($"完成：已导入 Skills {skillWritten} 个文件" +
-            "（仅导入模式不生成规则文件、不写配方记录，更新技能时重新运行导入即可，同名技能先删后写）");
         Console.WriteLine(gitignoreMessage);
-        return 0;
+        return SkillsImportFlow.ImportSelected(Environment.CurrentDirectory, skillImport, skillsStore).Report();
     }
 }

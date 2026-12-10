@@ -23,7 +23,8 @@ dependencies: [agents-root]
 
 **工作内容**：
 1. 严格按照 DTO 中的类型定义实现 Worker 编排与 Service 层逻辑
-2. 遵循 `Worker → Service → Repository` 的应用层职责边界，持久化与安装部署细则移交 `infrastructure-AGENTS.md`
+2. 遵循 `Worker → Service → Repository` 的应用层职责边界，持久化与安装部署细则移交 `infrastructure-AGENTS.md` <!-- if-feature: infra -->
+2. 遵循 `Worker → Service → Repository` 的应用层职责边界，持久化与安装部署沿用项目的基础设施约定<!-- unless-feature: infra -->
 3. Worker 只负责生命周期编排（启动、停止、调度、取消），不直接编写业务规则与数据访问细节
 4. 每个服务方法都必须可通过单元测试独立验证，不依赖真实宿主进程
 

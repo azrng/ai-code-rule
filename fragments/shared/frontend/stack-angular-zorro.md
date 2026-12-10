@@ -6,5 +6,6 @@
 - Angular Router（页面与导航）；表单默认 Reactive Forms（类型化表单）
 - 信号服务 Store（跨组件共享状态：用户信息、权限、通知等），不默认引入 NgRx / NGXS / Akita
 - `HttpClient`（HTTP 客户端，Angular 内置，不引入 Axios）
-- 图表库（ECharts + ngx-echarts）仅在实际存在图表需求时引入，默认不安装；引入后统一封装并接入 `design-system.yaml` token 主题
+- 图表库（ECharts + ngx-echarts）仅在实际存在图表需求时引入，默认不安装；引入后统一封装并接入 `design-system.yaml` token 主题 <!-- if-feature: design-system -->
+- 图表库（ECharts + ngx-echarts）仅在实际存在图表需求时引入，默认不安装；引入后统一封装并接入项目已有图表主题或语义 token <!-- unless-feature: design-system -->
 - 代码检查：新项目用 ESLint（`ng add @angular-eslint/schematics`），TSLint 已停止维护，不得用于新项目

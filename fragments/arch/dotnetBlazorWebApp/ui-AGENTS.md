@@ -21,7 +21,8 @@ dependencies: [agents-root]
 
 ### 设计系统
 <!-- include: shared/ui/design-system-liveness.md -->
-- 使用所选组件库的主题系统，所有视觉规范在 `design-system.yaml` 中定义（基线以 BootstrapBlazor 语义书写；项目用 MudBlazor 时组件映射与 CSS 变量按 `mudblazor` skill 或官方文档换算，色彩 / 间距 token 语义仍适用）。
+- 使用所选组件库的主题系统，所有视觉规范在 `design-system.yaml` 中定义（基线以 BootstrapBlazor 语义书写；项目用 MudBlazor 时组件映射与 CSS 变量按 `mudblazor` skill 或官方文档换算，色彩 / 间距 token 语义仍适用）。 <!-- if-feature: design-system -->
+- 使用所选组件库的主题系统，所有视觉规范在项目现有主题与样式资源中定义（基线以 BootstrapBlazor 语义书写；项目用 MudBlazor 时组件映射与 CSS 变量按 `mudblazor` skill 或官方文档换算，色彩 / 间距 token 语义仍适用）。 <!-- unless-feature: design-system -->
 - 优先复用现有组件、样式和设计 token，禁止 inline style，禁止硬编码颜色、间距、圆角；组件库以项目实际引用为准（BootstrapBlazor 或 MudBlazor），环境提供 `bootstrap-blazor` / `mudblazor` skill 时按实际选库优先遵循对应技能。
 <!-- include: shared/ui/blazor-scoped-css.md -->
 

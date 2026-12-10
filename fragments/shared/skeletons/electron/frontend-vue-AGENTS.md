@@ -125,7 +125,8 @@ preload/
 
 ### 样式规则
 - 优先使用 Element Plus 组件内置样式和 class
-- 自定义样式使用 SCSS，变量来自 `design-system.yaml`
+- 自定义样式使用 SCSS，变量来自 `design-system.yaml` <!-- if-feature: design-system -->
+- 自定义样式使用 SCSS，变量来自项目现有主题与样式资源<!-- unless-feature: design-system -->
 - 禁止 inline style，禁止硬编码颜色值（如 `#1A90FF`）
 - 以桌面窗口为主要目标，不强制移动端响应式；窗口是否可调整以项目配置为准，可调窗口需处理窄宽度下的布局
 

@@ -26,7 +26,8 @@ dependencies: [agents-root]
 
 ### 设计系统
 <!-- include: shared/ui/design-system-liveness.md -->
-- 使用 `design-system.yaml` 中定义的设计 token
+- 使用 `design-system.yaml` 中定义的设计 token <!-- if-feature: design-system -->
+- 使用项目现有主题与样式资源中定义的设计 token <!-- unless-feature: design-system -->
 - 样式必须使用 MAUI ResourceDictionary（`.xaml`），禁止把颜色、间距、圆角直接硬编码在控件属性中
 - 颜色、间距、圆角必须来自样式资源，使用 `StaticResource` 或 `DynamicResource` 引用
 
@@ -80,7 +81,8 @@ MAUI 项目默认沉淀型真栈原型：页面直接在正式工程内实现，
 <!-- include: shared/ui/prototype-workflow.md -->
 
 **工作内容**：
-1. 按设计文档实现页面和控件，遵循 `design-system.yaml` 和 MAUI 样式规范。
+1. 按设计文档实现页面和控件，遵循 `design-system.yaml` 和 MAUI 样式规范。 <!-- if-feature: design-system -->
+1. 按设计文档实现页面和控件，遵循项目现有主题与样式资源和 MAUI 样式规范。 <!-- unless-feature: design-system -->
 2. 数据层按「mock 边界与数据注入」执行：接口定义 + Fake 实现，不依赖真实服务。
 3. 同步输出接口契约文件 `src/AppName/Models/DTOs/`，定义所有数据传输对象。
 
@@ -104,7 +106,8 @@ MAUI 项目默认沉淀型真栈原型：页面直接在正式工程内实现，
 
 ### 样式规则
 - 所有样式使用 MAUI ResourceDictionary（`.xaml` 文件），禁止在控件中直接设置 `BackgroundColor`、`Margin` 等样式属性
-- 所有颜色来自 `design-system.yaml` 中定义的语义化 token，通过样式资源引用
+- 所有颜色来自 `design-system.yaml` 中定义的语义化 token，通过样式资源引用 <!-- if-feature: design-system -->
+- 所有颜色来自项目现有主题与样式资源中定义的语义化 token，通过样式资源引用 <!-- unless-feature: design-system -->
 - 所有间距使用统一的资源或样式类，禁止硬编码数值
 - 字体统一在 `Resources/Styles/Fonts.xaml` 中定义，页面引用资源名称
 
@@ -151,7 +154,8 @@ MAUI 项目默认沉淀型真栈原型：页面直接在正式工程内实现，
 
 ### 主题规则
 - 默认使用浅色主题，深色主题仅在项目明确要求时扩展
-- 若支持深色模式，所有颜色必须通过 `design-system.yaml` 中的语义化 token 引用，禁止在 XAML 或代码中硬编码颜色值
+- 若支持深色模式，所有颜色必须通过 `design-system.yaml` 中的语义化 token 引用，禁止在 XAML 或代码中硬编码颜色值 <!-- if-feature: design-system -->
+- 若支持深色模式，所有颜色必须通过项目现有主题与样式资源中的语义化 token 引用，禁止在 XAML 或代码中硬编码颜色值 <!-- unless-feature: design-system -->
 - 主题切换通过 `Application.Current.UserAppTheme` 控制，不自建主题切换机制
 - 页面中任何视觉状态（含弹窗、Loading、Error 页面）必须同时验证浅色与深色下的可读性
 

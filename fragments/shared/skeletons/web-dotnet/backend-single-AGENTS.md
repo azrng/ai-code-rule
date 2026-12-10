@@ -59,7 +59,7 @@ backend/
 ├── tests/
 │   ├── YourProject.UnitTests/
 │   └── YourProject.IntegrationTests/
-├── 部署文件                # 按 infra-AGENTS.md 部署拓扑生成
+├── 部署文件                # 按 infra-AGENTS.md 部署拓扑生成 <!-- if-feature: infra -->
 └── backend.sln
 ```
 

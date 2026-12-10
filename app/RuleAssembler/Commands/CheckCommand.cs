@@ -10,6 +10,13 @@ internal static class CheckCommand
         var renderer = new RuleRenderer(resources);
         var validator = new RootConsistencyValidator();
         var planner = new CompositionPlanner(manifest);
+        var optionalOutputs = manifest.Modules.SelectMany(module => module.Files)
+            .Concat(manifest.Components.SelectMany(component => component.Files))
+            .Where(file => !string.IsNullOrWhiteSpace(file.Feature))
+            .Select(file => file.Output)
+            .Append("design-system.yaml")
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
 
         // 契约校验（组合口径）：每个兼容样例经组合内核解析并渲染产物，
         // 声明（模块 + 组件文件贡献 + 指针 + design-system）与实际产物必须一致
@@ -21,20 +28,28 @@ internal static class CheckCommand
                 Dimensions = new Dictionary<string, string>(caseItem.Selection, StringComparer.Ordinal)
             };
             var plan = planner.Plan(selection);
-            var features = FeatureSelection.Defaults(manifest, plan);
-            var files = renderer.Plan(manifest, plan, features);
-            var errors = validator.Validate(manifest, renderer, plan, features, caseItem.Profile);
-            // 产物级重复标题：同文件内 ## / ### 标题重复即 include 叠加或骨架残留的症状
-            foreach (var file in files)
+            var defaults = FeatureSelection.Defaults(manifest, plan);
+            var toggleable = defaults.Where(id => id != "ai-capability").Order().ToArray();
+            var errors = new List<string>();
+            var defaultFileCount = 0;
+            for (var mask = 0; mask < (1 << toggleable.Length); mask++)
             {
-                var duplicatedHeadings = HeadingDuplicationValidator.FindDuplicateHeadings(file.Content);
-                foreach (var heading in duplicatedHeadings)
-                    errors.Add($"{caseItem.Profile}/{file.Output} 存在重复标题：{heading}");
+                var disabled = toggleable.Where((_, index) => (mask & (1 << index)) != 0).ToArray();
+                var features = defaults.Except(disabled).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var label = disabled.Length == 0 ? caseItem.Profile : $"{caseItem.Profile}（关闭 {string.Join("、", disabled)}）";
+                var files = renderer.Plan(manifest, plan, features);
+                if (mask == 0)
+                    defaultFileCount = files.Count;
+                errors.AddRange(validator.Validate(manifest, renderer, plan, features, label, files));
+                ValidateRuleReferences(files, optionalOutputs, label, errors);
+                foreach (var file in files)
+                foreach (var heading in HeadingDuplicationValidator.FindDuplicateHeadings(file.Content))
+                    errors.Add($"{label}/{file.Output} 存在重复标题：{heading}");
             }
 
             if (errors.Count == 0)
             {
-                Console.WriteLine($"通过：{caseItem.Profile}（{files.Count} 个文件）");
+                Console.WriteLine($"通过：{caseItem.Profile}（默认 {defaultFileCount} 个文件，已校验全部能力开关组合）");
                 continue;
             }
 
@@ -77,6 +92,15 @@ internal static class CheckCommand
         Console.WriteLine($"内置技能校验通过：{skillsStore.Discover().Count} 个技能，分组与推荐登记齐全。");
         Console.WriteLine($"校验完成：{manifest.CompatibilityCases.Count} 个兼容样例全部通过。");
         return 0;
+    }
+
+    private static void ValidateRuleReferences(
+        List<PlannedFile> files, IReadOnlyList<string> optionalOutputs, string label, List<string> errors)
+    {
+        var present = files.Select(file => file.Output).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var missing in optionalOutputs.Where(path => !present.Contains(path)))
+        foreach (var file in files.Where(file => file.Content.Contains(missing, StringComparison.OrdinalIgnoreCase)))
+            errors.Add($"{label}/{file.Output} 引用了未生成的能力文件 {missing}");
     }
 
     // --check 的技能资源校验：manifest.Skills 登记必须与可发现技能对得上

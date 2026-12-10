@@ -5,4 +5,5 @@
 - 模型输出按流式增量渲染：合并分片、节流刷新，禁止每个分片触发全列表重渲
 - Markdown / 代码块渲染统一走带 sanitize 白名单的渲染组件（`ai-AGENTS.md` 的安全底线在此落地为组件选型约束）
 - 生成中的停止 / 重试按钮挂在消息组件统一暴露，业务页面不各自实现（状态语义见 `ai-AGENTS.md` 四态定义）
-- 页面状态与 `design-system.yaml` 的页面状态规范对齐，streaming 态由本节的增量渲染规则定义展示形态
+- 页面状态与 `design-system.yaml` 的页面状态规范对齐，streaming 态由本节的增量渲染规则定义展示形态 <!-- if-feature: design-system -->
+- 页面状态与项目现有主题与样式资源的页面状态规范对齐，streaming 态由本节的增量渲染规则定义展示形态 <!-- unless-feature: design-system -->

@@ -23,7 +23,8 @@ dependencies: [agents-root]
 
 **工作内容**：
 1. 严格按照 DTO 中的类型定义实现 ViewModel 命令编排与 Service 层逻辑
-2. 遵循 `ViewModel → Service → Model` 的应用层职责边界，持久化实现细则移交 `infrastructure-AGENTS.md`
+2. 遵循 `ViewModel → Service → Model` 的应用层职责边界，持久化实现细则移交 `infrastructure-AGENTS.md` <!-- if-feature: infra -->
+2. 遵循 `ViewModel → Service → Model` 的应用层职责边界，持久化实现交给基础设施层<!-- unless-feature: infra -->
 3. ViewModel 只负责编排命令、状态与交互反馈，不直接编写数据访问细节
 4. 每个服务方法和关键 ViewModel 命令都必须可通过单元测试独立验证
 5. 无窗体 / 托盘常驻项目按同一口径执行：核心流程收敛为 Service（编排与业务规则可单测），托盘菜单、窗体等入口层只做转调
@@ -55,8 +56,10 @@ dependencies: [agents-root]
 ### 应用层协作边界
 - ViewModel 只依赖 Service 接口，不直接依赖 Repository、数据库连接或 SQL
 - ViewModel 与 Service 不得引用 WinForms 类型（`System.Windows.Forms`、`System.Drawing`）：与 UI 的交互（提示框、托盘气泡、窗口操作）经接口边界由视图层实现
-- 若业务需要持久化能力，可在应用层定义仓储接口或调用边界，但具体实现与数据访问规则统一放在 `infrastructure-AGENTS.md`
-- 涉及缓存、数据库、文件系统或第三方 SDK 的具体接入时，必须同时阅读 `infrastructure-AGENTS.md`
+- 若业务需要持久化能力，可在应用层定义仓储接口或调用边界，但具体实现与数据访问规则统一放在 `infrastructure-AGENTS.md` <!-- if-feature: infra -->
+- 若业务需要持久化能力，可在应用层定义仓储接口或调用边界，但具体实现与数据访问统一交给基础设施层<!-- unless-feature: infra -->
+- 涉及缓存、数据库、文件系统或第三方 SDK 的具体接入时，必须同时阅读 `infrastructure-AGENTS.md` <!-- if-feature: infra -->
+- 涉及缓存、数据库、文件系统或第三方 SDK 的接入时，先核对现有基础设施实现与配置<!-- unless-feature: infra -->
 
 <!-- include: shared/application/code-organization.md -->
 

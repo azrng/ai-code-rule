@@ -21,7 +21,8 @@ dependencies: [agents-root]
 
 ### 设计系统
 <!-- include: shared/ui/design-system-liveness.md -->
-- 使用 Tailwind CSS 4 + shadcn/ui 体系：所有视觉规范在 `design-system.yaml` 中定义，落地为 `src/styles/globals.css` 的 `@theme` token 与 shadcn CSS 变量
+- 使用 Tailwind CSS 4 + shadcn/ui 体系：所有视觉规范在 `design-system.yaml` 中定义，落地为 `src/styles/globals.css` 的 `@theme` token 与 shadcn CSS 变量 <!-- if-feature: design-system -->
+- 使用 Tailwind CSS 4 + shadcn/ui 体系：所有视觉规范在项目现有主题与样式资源中定义，落地为 `src/styles/globals.css` 的 `@theme` token 与 shadcn CSS 变量 <!-- unless-feature: design-system -->
 - 优先复用 `src/components/ui/` 下 shadcn 组件与 Radix 能力，再考虑自定义组件；禁止 inline style，禁止硬编码颜色/间距/圆角
 
 <!-- include: shared/ui/spec-lock.md -->
@@ -103,7 +104,8 @@ project-root/
 ### 样式规则
 - 唯一样式引擎为 Tailwind CSS 4；颜色、间距、圆角、阴影统一使用 Tailwind 工具类或 shadcn CSS 变量，禁止硬编码
 - 组件变体统一用 `class-variance-authority`，类名合并统一用 `cn()`（上游 `cn` 包）
-- 确需全局或复杂样式时写进 `globals.css`，变量来自 `design-system.yaml`
+- 确需全局或复杂样式时写进 `globals.css`，变量来自 `design-system.yaml` <!-- if-feature: design-system -->
+- 确需全局或复杂样式时写进 `globals.css`，变量来自项目现有主题与样式资源<!-- unless-feature: design-system -->
 - 禁止 inline style，禁止硬编码颜色值（如 `#1677ff`）
 - 主题定制统一通过 `globals.css` 的 `@theme` token 与 shadcn CSS 变量配置
 - 响应式设计遵循移动优先原则，使用 Tailwind 断点（`sm:` / `md:` / `lg:` ...）；存量样式文件已是桌面优先写法（max-width 查询）时，增量改动沿用该文件既有约定，不整体重写扩大 diff，新增文件仍遵循移动优先

@@ -113,7 +113,7 @@ internal sealed class RecipeReplayer
         };
     }
 
-    private RecipeRecord ParseRecipe(string recipeJson)
+    internal static RecipeRecord ParseRecipe(string recipeJson)
     {
         RecipeRecord? recipe;
         try

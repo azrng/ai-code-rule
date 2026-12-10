@@ -28,7 +28,8 @@ internal sealed class ScanSignals
     public bool ElectronInPackageJson;
     public bool HasFastapiDependency;
     public int CsprojCount;
-    public List<string> CsprojContents { get; } = new();
+    public Dictionary<string, (string Content, List<string> References)> ProductionProjects { get; } =
+        new(StringComparer.OrdinalIgnoreCase);
 
     public bool DotNetOrNodePresent()
     {

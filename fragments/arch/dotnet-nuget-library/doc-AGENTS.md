@@ -31,7 +31,8 @@ dependencies: [agents-root]
 
 ### 契约要求
 
-- **唯一来源**：包的公开 API（公开接口、DTO、Options、扩展方法签名）与示例宿主的 Controller / DTO 公开定义；破坏性变更口径见 `backend-AGENTS.md`「包公开 API 契约」与 `infra-AGENTS.md`「发布纪律」。
+- **唯一来源**：包的公开 API（公开接口、DTO、Options、扩展方法签名）与示例宿主的 Controller / DTO 公开定义；破坏性变更口径见 `backend-AGENTS.md`「包公开 API 契约」与 `infra-AGENTS.md`「发布纪律」。 <!-- if-feature: infra -->
+- **唯一来源**：包的公开 API（公开接口、DTO、Options、扩展方法签名）与示例宿主的 Controller / DTO 公开定义；破坏性变更口径见 `backend-AGENTS.md`「包公开 API 契约」与项目部署与发布约定「发布纪律」。 <!-- unless-feature: infra -->
 - **验证方式**：包以测试工程 / 示例宿主的真实调用与 XML 注释为准；宿主 Web API 通过 Swagger UI 展示和验证契约，不把 Swagger 文档本身当作手工维护源。
 - **变更规则**：契约变更时，必须先修改公开接口 / DTO 定义，再同步实现、测试、示例与 README / CHANGELOG 版本记录。
 - **回退规则**：实现过程发现契约缺口时，按 `collaboration-AGENTS.md` 的「纠错、回退与重构」回到契约变更流程，不在实现层绕过契约或临时补字段。

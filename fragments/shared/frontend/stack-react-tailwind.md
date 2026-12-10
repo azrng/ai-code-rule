@@ -9,4 +9,5 @@
 - React Router（页面与导航）
 - Zustand（全局状态管理：用户信息、权限、通知等跨组件共享状态）
 - Axios（HTTP 客户端）
-- 图表库（ECharts / recharts 等）仅在实际存在图表需求时引入，默认不安装；引入后统一封装并接入 `design-system.yaml` token 主题
+- 图表库（ECharts / recharts 等）仅在实际存在图表需求时引入，默认不安装；引入后统一封装并接入 `design-system.yaml` token 主题 <!-- if-feature: design-system -->
+- 图表库（ECharts / recharts 等）仅在实际存在图表需求时引入，默认不安装；引入后统一封装并接入项目已有图表主题或语义 token <!-- unless-feature: design-system -->

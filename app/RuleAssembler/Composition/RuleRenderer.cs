@@ -81,7 +81,7 @@ internal sealed class RuleRenderer
         foreach (var file in files)
         {
             if (IsFeatureEnabled(features, file.File.Feature))
-                AddRuleFile(contributions, file, manifest, planSlots, dedup);
+                AddRuleFile(contributions, file, manifest, features, planSlots, dedup);
         }
 
         foreach (var pointer in pointers)
@@ -131,11 +131,13 @@ internal sealed class RuleRenderer
         List<RenderedContribution> contributions,
         FileContribution contribution,
         Manifest manifest,
+        IReadOnlySet<string> features,
         IReadOnlyDictionary<string, string>? planSlots = null,
         IncludeDeduplication? dedup = null)
     {
         var content = CombineSources(contribution.File, manifest, dedup, contribution.File.Output);
         content = ApplyFileSlots(content, contribution.File, planSlots);
+        content = ApplyFeatureMarkers(content, manifest, features);
         AddContribution(
             contributions,
             contribution.File.Output,
@@ -417,22 +419,23 @@ internal sealed class RuleRenderer
         return line.Features.All(feature => features.Contains(feature)) ? line.Text : null;
     }
 
-    // 根模板行级能力条件：行尾 <!-- if-feature: id --> 在能力关闭时移除整行，启用时仅剥掉标记；
-    // 全部启用时输出与 1.39.0 基线一致。行尾只吃本行水平空白与单个换行，不得跨越后续空行
+    // 根模板和子规则共用行级条件。unless-feature 用于在关闭能力时提供现有项目的执行口径。
+    private static readonly Regex FeatureMarker = new(
+        @"^(?<text>[^\r\n]*?)[ \t]*<!--[ \t]*(?<condition>if|unless)-feature:[ \t]*(?<feature>[\w-]+)[ \t]*-->[ \t]*(?:\r?\n|$)",
+        RegexOptions.Multiline | RegexOptions.Compiled);
+
     private static string ApplyFeatureMarkers(string content, Manifest manifest, IReadOnlySet<string> features)
     {
-        var pattern = new Regex(
-            @"^(?<text>.*?)[ \t]*<!--\s*if-feature:\s*(?<feature>[\w-]+)\s*-->[ \t]*(?:\r?\n)?",
-            RegexOptions.Multiline);
-        return pattern.Replace(content, match =>
+        return FeatureMarker.Replace(content, match =>
         {
             var feature = match.Groups["feature"].Value;
             if (!manifest.Features.Any(item => item.Id.Equals(feature, StringComparison.OrdinalIgnoreCase)))
             {
-                throw new InvalidOperationException($"根模板 if-feature 引用了未注册的能力：{feature}");
+                throw new InvalidOperationException($"行级能力条件引用了未注册的能力：{feature}");
             }
 
-            return features.Contains(feature) ? match.Groups["text"].Value + "\n" : "";
+            var enabled = match.Groups["condition"].Value == "if";
+            return features.Contains(feature) == enabled ? match.Groups["text"].Value + "\n" : "";
         });
     }
 
