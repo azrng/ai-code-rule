@@ -83,7 +83,7 @@ internal static class CompositionValidator
     }
 
     // 兼容样例校验：样例是组合空间的唯一注册表（profiles 节点已退役）——ID 唯一且安全、
-    // 展示元数据（label / family）完整且合法、维度取值可表达；检测候选、经典入口与配方重放都按样例收敛
+    // 展示元数据（label / family）完整且合法、维度取值可表达；检测候选与配方重放都按样例收敛
     internal static void ValidateCompatibilityCases(Manifest manifest, ICollection<string> errors)
     {
         var familyIds = manifest.Families

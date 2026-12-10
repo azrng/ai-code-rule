@@ -1,10 +1,10 @@
 namespace RuleAssembler;
 
-// 交互入口流：入口菜单（问答 / 检测推荐 / 经典大类）、组件问答主循环、检测补答、
+// 交互入口流：入口菜单（问答 / 检测推荐）、组件问答主循环、检测补答、
 // 能力开关勾选与展示标签。全部入口只产出 Selection（EntryOutcome），渲染交给组合内核
 internal static class InteractiveFlow
 {
-    // 入口结果：全部入口（问答 / 检测推荐 / 经典大类）都产出 Selection 走组合内核
+    // 入口结果：全部入口（问答 / 检测推荐）都产出 Selection 走组合内核
     internal sealed record EntryOutcome(
         Selection Selection,
         string Mode,
@@ -23,24 +23,13 @@ internal static class InteractiveFlow
         public static EntryFlowResult Back() => new(null, true);
     }
 
-    // 经典大类选择的组合口径转换：选中样例的维度选择直接进入组合内核，
-    // 问答来源整体标记为 classic，配方与渲染走组合路径
-    internal static EntryOutcome ClassicOutcome(CompatibilityCase caseItem)
-    {
-        var answers = new Dictionary<string, string>(caseItem.Selection, StringComparer.Ordinal);
-        var sources = answers.Keys
-            .ToDictionary(key => key, _ => "classic", StringComparer.Ordinal);
-        return SelectionOutcome(
-            new Selection { Dimensions = answers }, "classic", answers, sources);
-    }
-
     private static EntryOutcome SelectionOutcome(
         Selection selection, string mode, Dictionary<string, string> answers, Dictionary<string, string> sources)
     {
         return new EntryOutcome(selection, mode, answers, sources);
     }
 
-    internal static EntryOutcome? OfferEntry(Manifest manifest, ConsoleWizard wizard, IConsoleUi ui)
+    internal static EntryOutcome? OfferEntry(Manifest manifest, IConsoleUi ui)
     {
         // 入口循环：向导第一问按「0 返回上一步」交还到这里，重跑检测、重新展示入口菜单；
         // 各入口菜单自身的 0 项保持「取消」语义，是结束生成器的唯一出口
@@ -49,27 +38,21 @@ internal static class InteractiveFlow
             var detection = TryDetect(manifest, Environment.CurrentDirectory);
             if (detection is null)
             {
-                var choice = ui.Choose(
+                if (ui.Choose(
                     "请选择确定规则组合的方式：",
                     "取消",
                     new List<UiChoice>
                     {
-                        new("问答选择（推荐）", "回答项目形态、前后端技术栈等几个问题"),
-                        new("经典选择（兼容）", "技术大类 → 组合")
-                    });
-                if (choice is null)
+                        new("问答选择（推荐）", "回答项目形态、前后端技术栈等几个问题")
+                    }) is null)
                     return null;
-                if (choice == 0)
+                var entryResult = RunSelectionWizard(manifest, ui, "wizard");
+                if (entryResult.BackToEntry)
                 {
-                    var wizardResult = RunSelectionWizard(manifest, ui, "wizard");
-                    if (wizardResult.BackToEntry)
-                    {
-                        ui.Line("已返回入口选择。");
-                        continue;
-                    }
-                    return wizardResult.Outcome;
+                    ui.Line("已返回入口选择。");
+                    continue;
                 }
-                return wizard.SelectCase(manifest) is { } casePick ? ClassicOutcome(casePick) : null;
+                return entryResult.Outcome;
             }
 
             ui.Head("已检测当前目录，判断依据：");
@@ -80,7 +63,7 @@ internal static class InteractiveFlow
             // 部分检测结果：证据不足以锁定唯一组合，不伪造推荐，进入补答流程
             if (!detection.Converged)
             {
-                var supplement = OfferSupplement(manifest, wizard, ui, detection);
+                var supplement = OfferSupplement(manifest, ui, detection);
                 if (supplement.BackToEntry)
                 {
                     ui.Line("已返回入口选择。");
@@ -97,10 +80,9 @@ internal static class InteractiveFlow
                 "取消",
                 new List<UiChoice>
                 {
-                    new("使用推荐组合", "随后可选择能力开关并确认生成"),
-                    new("问答选择（重新回答）", ""),
-                    new("经典选择（兼容）", "技术大类 → 组合")
-                });
+                new("使用推荐组合", "随后可选择能力开关并确认生成"),
+                new("问答选择（重新回答）", "")
+            });
             if (confirm is null)
                 return null;
             if (confirm == 0)
@@ -112,17 +94,13 @@ internal static class InteractiveFlow
                     selection, "detected", answers,
                     answers.Keys.ToDictionary(key => key, _ => "detected", StringComparer.Ordinal));
             }
-            if (confirm == 1)
+            var wizardResult = RunSelectionWizard(manifest, ui, "wizard");
+            if (wizardResult.BackToEntry)
             {
-                var wizardResult = RunSelectionWizard(manifest, ui, "wizard");
-                if (wizardResult.BackToEntry)
-                {
-                    ui.Line("已返回入口选择。");
-                    continue;
-                }
-                return wizardResult.Outcome;
+                ui.Line("已返回入口选择。");
+                continue;
             }
-            return wizard.SelectCase(manifest) is { } classicPick ? ClassicOutcome(classicPick) : null;
+            return wizardResult.Outcome;
         }
     }
 
@@ -224,7 +202,7 @@ internal static class InteractiveFlow
     // 检测部分结果的补答入口（组合路径）：展示已确认维度与候选组合，
     // 已确认维度作为种子带入组件问答，只回答仍有分歧的维度；
     // 补答向导第一问的「返回上一步」透传为 BackToEntry，交还入口循环
-    private static EntryFlowResult OfferSupplement(Manifest manifest, ConsoleWizard wizard, IConsoleUi ui, DetectionResult detection)
+    private static EntryFlowResult OfferSupplement(Manifest manifest, IConsoleUi ui, DetectionResult detection)
     {
         var questionByTrait = manifest.Wizard.Steps
             .GroupBy(step => step.Trait, StringComparer.Ordinal)
@@ -252,18 +230,14 @@ internal static class InteractiveFlow
             new List<UiChoice>
             {
                 new("补答确认（保留已确认结果，只回答缺失项）", ""),
-                new("问答选择（可更正检测结果）", "从项目形态重新确认所有维度"),
-                new("经典选择（兼容）", "技术大类 → 组合")
+                new("问答选择（可更正检测结果）", "从项目形态重新确认所有维度")
             });
         if (choice is null)
             return EntryFlowResult.Cancel();
 
-        if (choice == 0)
-            return RunSelectionWizard(manifest, ui, "detected", new Dictionary<string, string>(detection.Confirmed, StringComparer.Ordinal));
-        if (choice == 1)
-            return RunSelectionWizard(manifest, ui, "wizard");
-        var classic = wizard.SelectCase(manifest);
-        return classic is null ? EntryFlowResult.Cancel() : EntryFlowResult.Done(ClassicOutcome(classic));
+        return choice == 0
+            ? RunSelectionWizard(manifest, ui, "detected", new Dictionary<string, string>(detection.Confirmed, StringComparer.Ordinal))
+            : RunSelectionWizard(manifest, ui, "wizard");
     }
 
     // 组合路径的展示标签：唯一映射兼容样例时用样例名称，否则列组件

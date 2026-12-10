@@ -38,7 +38,7 @@ internal static class SkillsImportFlow
                 return null;
         }
 
-        // 推荐预选：按本次组合的维度选择推导（检测 / 问答 / 经典入口一致口径），无上下文时全不勾
+        // 推荐预选：按本次组合的维度选择推导（检测 / 问答一致口径），无上下文时全不勾
         var recommended = SkillCatalog.Recommend(manifest, context, skills);
         var groups = SkillCatalog.BuildGroups(manifest, skills, recommended);
         if (groups.Count == 1 && groups[0].Title == SkillCatalog.FallbackGroup)

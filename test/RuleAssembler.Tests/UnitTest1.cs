@@ -13,7 +13,7 @@ public sealed class ManifestLoaderTests
             manifest.Modules.SelectMany(module => module.Pointers),
             pointer => pointer.Equals("GROK.md", StringComparison.OrdinalIgnoreCase));
 
-        // 样例携带展示元数据（label / family），经典入口与配方三件套按样例取值
+        // 样例携带展示元数据（label / family），配方三件套按样例取值
         var reactOnly = Assert.Single(manifest.CompatibilityCases, item => item.Profile == "reactOnly");
         Assert.Equal("web", reactOnly.Selection["form"]);
         Assert.Equal("none", reactOnly.Selection["backend"]);

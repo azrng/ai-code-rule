@@ -14,7 +14,7 @@ internal sealed class RecipeRecord
     [JsonPropertyName("generated_at")]
     public string GeneratedAt { get; init; } = "";
 
-    // classic = 经典大类选择；wizard = 问答决策树；detected = 检测推荐直接确认
+    // wizard = 问答决策树；detected = 检测推荐直接确认；classic = 经典大类选择（入口已退役，仅历史配方出现）
     [JsonPropertyName("mode")]
     public string Mode { get; init; } = "";
 
@@ -39,7 +39,7 @@ internal sealed class RecipeRecord
     [JsonPropertyName("features")]
     public List<string>? Features { get; init; }
 
-    // 组合内核路径（P2 阶段 3）专属：维度选择与命中组件；经典 Profile 路径为 null 且不序列化
+    // 组合内核路径（P2 阶段 3）专属：维度选择与命中组件；退役前的 Profile 路径为 null 且不序列化
     [JsonPropertyName("selection")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<string, string>? Selection { get; init; }

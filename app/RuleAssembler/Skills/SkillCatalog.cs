@@ -5,7 +5,7 @@ namespace RuleAssembler;
 internal sealed record SkillGroupChoice(string Title, IReadOnlyList<int> SkillIndices);
 
 // 技能目录：分组构建与按组合推荐预选。全部口径只依赖 manifest.Skills 与本次维度选择，
-// 检测 / 问答 / 经典入口产出的 Selection 都能直接作为推荐输入
+// 检测 / 问答产出的 Selection 都能直接作为推荐输入
 internal static class SkillCatalog
 {
     internal const string FallbackGroup = "其他";

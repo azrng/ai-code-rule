@@ -37,7 +37,7 @@ public sealed class ComboRegressionTests : IDisposable
         return PlanFor(result.SampleProfileId!);
     }
 
-    // 按样例 ID 解析组合（检测收敛、经典入口、配方重放同口径）
+    // 按样例 ID 解析组合（检测收敛、配方重放同口径）
     private CompositionPlan PlanFor(string caseId)
     {
         var caseItem = _manifest.CompatibilityCases.Single(item =>

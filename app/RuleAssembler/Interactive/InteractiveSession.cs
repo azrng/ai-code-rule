@@ -1,6 +1,6 @@
 namespace RuleAssembler;
 
-// 交互主流程（组件口径）：问答 / 检测 / 经典大类全部产出 Selection 走组合内核渲染（唯一渲染路径）；
+// 交互主流程（组件口径）：问答 / 检测全部产出 Selection 走组合内核渲染（唯一渲染路径）；
 // 更新检查已在 Program 启动阶段统一完成，本流程不再产生网络请求
 internal static class InteractiveSession
 {
@@ -18,7 +18,6 @@ internal static class InteractiveSession
             : "输入编号后按回车，按各菜单提示选择或确认。");
         Console.WriteLine();
         var renderer = new RuleRenderer(resources);
-        var wizard = new ConsoleWizard(ui);
         var planner = new CompositionPlanner(manifest);
 
         // 顶层模式选择：常用路径仍是生成规则文件；已有自维护规则的项目可只拿内置 Skills
@@ -72,7 +71,7 @@ internal static class InteractiveSession
 
         while (true)
         {
-            var entry = InteractiveFlow.OfferEntry(manifest, wizard, ui);
+            var entry = InteractiveFlow.OfferEntry(manifest, ui);
             if (entry is null)
             {
                 Console.WriteLine("已取消。");
