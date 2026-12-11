@@ -6,6 +6,7 @@
 
 | ID | 任务名称 | 任务目标 | 当前阶段 | 负责人 | 状态 | 优先级 | 最近更新 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| RULE-20261211-COMIC-STORY-FEEDBACK | 漫画故事技能两图规格反馈 | 复用角色资料、按需选节奏与产物、按实际格数推进；多页流程保留；升 3.38.0 → 3.38.1；详见 tasks/RULE-20261211-COMIC-STORY-FEEDBACK.md | 技能已修改；55 样例、58 技能和 350 项测试通过；版本戳使原始哈希基线测试失败，按纯技能变更口径未刷新，待统一约定与测试 | 主仓 | 进行中 | 中 | 2026-12-11 |
 | RULE-20261204-DEPLOY-T2 | 部署拓扑维度批次 2 | 同进程 web（blazor 族）与 backend-only（python / dotnet）组合补 none 非容器化拓扑变体；评估检测器 Dockerfile / compose 文件证据探测；升 3.38.0 → 3.39.0（3.38.0 已由 RULE-20261211-COMIC-SYNC 占用，3.35.0—3.37.10 为 FEEDBACK7 / COMIC / COMIC-SKILLS / COMIC-FEEDBACK / COMIC-SYNC 占用） | 待启动 | 主仓 | 待启动 | 中 | 2026-12-11 |
 | RULE-20261129-DEDUP-T2 | 规则精简 Tier 2 家族收敛 | 按相似度从重到轻逐家族抽 shared 骨架片段去同构正文：winforms↔wpf（application J=0.82）→ electron↔electron-dotnet↔tauri 骨架三胞胎 → next↔nuxt → dotnetConsole↔dotnetWorker → generalFrontend↔generalProject → angular/vue/react Only 三兄弟 → doc-directory 双件 → dotnet-core-single↔dotnet-layered；每家族一批、升版刷基线 | 待启动（家族清单与扫描数据见 tasks/RULE-20261129-DEDUP.md 遗留项） | 主仓 | 待启动 | 中 | 2026-11-29 |
 | RULE-20261129-TESTFRAG | 测试片段收敛批 | 测试分类合并提取：① dotnet-layered/dotnet-core-single 内嵌「后端测试」节改 include shared/backend-testing.md（分层措辞泛化、HTTP 冒烟敏感字面量条并入 shared、补齐 smoke 缺口）② 测试框架声明行 8 处抽单行 shared 片段（解决 backend-testing 首条与 stack 行产物内重复）③ frontend 4 测试片段重叠度先查再定；④ dotnetConsole/dotnetWorker 留对应家族批次 | 待启动（遗留项整备见 tasks/RULE-20261129-TESTFRAG.md） | 主仓 | 待启动 | 高 | 2026-11-29 |
