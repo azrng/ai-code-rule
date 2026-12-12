@@ -8,7 +8,11 @@ internal static class SkillsImportFlow
     internal sealed record SkillImportSelection(
         IReadOnlyList<SkillInfo> Skills,
         IReadOnlyList<SkillTarget> Targets,
-        IReadOnlySet<string>? SkipKeys);
+        IReadOnlySet<string>? SkipKeys)
+    {
+        public IReadOnlySet<string> Unchanged { get; init; } = new HashSet<string>();
+        public bool ShouldWrite(string key) => !Unchanged.Contains(key) && SkipKeys?.Contains(key) != true;
+    }
 
     // Skills 导入：推荐优先展示；目标工具以配方记录预选，首次需主动勾选。
     // 同名技能先问覆盖还是跳过；任何一步取消或零勾选都视为跳过导入。
@@ -40,69 +44,81 @@ internal static class SkillsImportFlow
 
         // 推荐预选：按本次组合的维度选择推导（检测 / 问答一致口径），无上下文时全不勾
         var recommended = SkillCatalog.Recommend(manifest, context, skills);
-        var groups = SkillCatalog.BuildGroups(manifest, skills, recommended);
-        if (groups.Count == 1 && groups[0].Title == SkillCatalog.FallbackGroup)
-            Console.WriteLine($"[pack] 告警：内容包缺少技能登记，全部技能归入「其他」且无推荐预选；请升级内容包后重试（当前 {manifest.Vars.Version}）");
-        var picked = ui.ChooseManyGrouped(
-            recommended.Count > 0
-                ? $"选择要导入的 Skills（已按技术栈预选 {recommended.Count} 个，可调整，可多选）："
-                : "选择要导入的 Skills（可多选）：",
-            skills.Select(skill => new UiChoice(skill.Id, TruncateDescription(skill.Description))).ToList(),
-            groups,
-            recommended);
+        var local = LocalSkill.Scan(Environment.CurrentDirectory, skills, skillsStore);
+        var picker = SkillPicker.Create("选择要追加的 Skills，未勾选的技能保持原样", manifest, skills, local, recommended, false);
+        var picked = ui.SelectSkills(picker);
         if (picked.Count == 0)
         {
             Console.WriteLine("未勾选任何 Skill，跳过导入。");
             return null;
         }
 
+        var selectedTargets = ChooseTargets(ui, previousTargets);
+        if (selectedTargets.Count == 0)
+            return null;
+
+        var selectedSkills = picked.Select(index => skills[index]).ToList();
+        var conflicts = local.Where(copy => copy.Different && selectedTargets.Contains(copy.Target)
+            && selectedSkills.Contains(copy.Skill)).Select(copy => copy.Key).ToHashSet();
+        var selection = ResolveConflicts(ui, selectedSkills, selectedTargets, conflicts, managed: confirmEntry);
+        if (selection is null)
+            return null;
+        var overwrite = conflicts.Where(selection.ShouldWrite).ToList();
+        if (overwrite.Count > 0)
+        {
+            ui.Bullets(overwrite.Select(key => $"覆盖  {key}"));
+            if (ui.Review("覆盖会丢弃所列目录内的本地修改，是否继续？", [new("确认导入", "")], true) is null)
+                return null;
+        }
+        return selection with
+        {
+            Unchanged = local.Select(copy => copy.Key).Except(conflicts).ToHashSet()
+        };
+    }
+
+    internal static List<SkillTarget> ChooseTargets(IConsoleUi ui, IReadOnlyList<string>? previousTargets, bool sync = false)
+    {
         var targetDefaults = Enumerable.Range(0, SkillTargets.All.Count)
             .Where(index => previousTargets?.Contains(SkillTargets.All[index].Id, StringComparer.OrdinalIgnoreCase) == true)
             .ToList();
         var targetPicked = ui.ChooseMany(
-            targetDefaults.Count > 0
+            sync ? "选择同步工具（只对勾选的工具增删，全部取消则退出）：" : targetDefaults.Count > 0
                 ? "选择导入到哪些工具（已预选上次记录的目标）："
                 : "请选择至少一个导入目标（项目级目录，可多选）：",
             SkillTargets.All.Select(target => new UiChoice(target.Label, $"{target.RelativeRoot}/<skill>/")).ToList(),
             targetDefaults);
         if (targetPicked.Count == 0)
-        {
-            Console.WriteLine("未选择任何目标工具，跳过导入。");
+            ui.Line("未选择任何目标工具，跳过导入。");
+        return targetPicked.Select(index => SkillTargets.All[index]).ToList();
+    }
+
+    internal static SkillImportSelection? ResolveConflicts(
+        IConsoleUi ui, IReadOnlyList<SkillInfo> selectedSkills, IReadOnlyList<SkillTarget> selectedTargets,
+        IReadOnlySet<string> conflicts, bool managed = true)
+    {
+        if (conflicts.Count == 0)
+            return new SkillImportSelection(selectedSkills, selectedTargets, null);
+        var keys = conflicts.Order(StringComparer.Ordinal).ToList();
+        ui.Line("以下技能与内置版本有差异，覆盖会替换整个目录。");
+        ui.Bullets(keys);
+        var choice = ui.Choose("如何处理已有 Skills？", "取消，不写入",
+        [
+            new("保留本地版本", managed ? "以后升级也跳过，直到重新纳入同步" : "只导入新增技能"),
+            new("全部覆盖", "清理本地改动并使用内置版本"),
+            new("逐项选择", "只覆盖下一步勾选的技能")
+        ]);
+        if (choice is null)
             return null;
-        }
-
-        var selectedSkills = picked.Select(index => skills[index]).ToList();
-        var selectedTargets = targetPicked.Select(index => SkillTargets.All[index]).ToList();
-
-        // 同名冲突处置：追加导入的前提是同名技能显式确认；取消则整体放弃导入
-        var conflicts = new SkillImporter().DetectConflicts(Environment.CurrentDirectory, selectedTargets, selectedSkills);
-        IReadOnlySet<string>? skipKeys = null;
-        if (conflicts.Count > 0)
+        var skip = keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (choice == 1)
+            skip.Clear();
+        if (choice == 2)
         {
-            Console.WriteLine($"检测到 {conflicts.Count} 个同名 Skills 已存在于目标目录：");
-            foreach (var conflict in conflicts.Take(8))
-            {
-                var separator = conflict.IndexOf('/');
-                Console.WriteLine($"  - [{conflict[..separator]}] {conflict[(separator + 1)..]}");
-            }
-
-            if (conflicts.Count > 8)
-                Console.WriteLine($"  …等共 {conflicts.Count} 个");
-            var overwrite = ui.Choose(
-                "同名 Skills 如何处理？（未命中的新增技能照常导入）",
-                "取消导入",
-                new List<UiChoice>
-                {
-                    new("覆盖已存在的", "用完整内置版本替换本地同名技能目录，清理残留文件"),
-                    new("跳过已存在的", "保留本地版本不动，只导入新增技能")
-                });
-            if (overwrite is null)
-                return null;
-            if (overwrite == 1)
-                skipKeys = conflicts;
+            var overwrite = ui.ChooseMany("勾选要覆盖的技能，其他保留本地版本",
+                keys.Select(key => new UiChoice(key, "")).ToList(), []);
+            skip.ExceptWith(overwrite.Select(i => keys[i]));
         }
-
-        return new SkillImportSelection(selectedSkills, selectedTargets, skipKeys);
+        return new SkillImportSelection(selectedSkills, selectedTargets, skip);
     }
 
     internal sealed record ImportResult(int Written, IReadOnlySet<string> Failed)
@@ -128,25 +144,37 @@ internal static class SkillsImportFlow
             if (Failed.Count == 0)
                 return 0;
 
-            Console.Error.WriteLine($"{Failed.Count} 项 Skills 导入失败。修正上述路径后，可从「仅导入 Skills」重试失败项。");
+            Console.Error.WriteLine($"{Failed.Count} 项 Skills 导入失败。修正上述路径后，可从「管理 Skills」重试失败项。");
             return 1;
         }
     }
 
-    internal static ImportResult ImportSelected(string directory, SkillImportSelection selection, SkillsStore store)
+    internal static ImportResult ImportSelected(string directory, SkillImportSelection selection, SkillsStore store,
+        ProjectChanges? changes = null)
     {
         var importer = new SkillImporter();
         var failed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var written = importer.Import(directory, selection.Targets, selection.Skills, store, selection.SkipKeys,
-            (key, error) =>
+        var written = 0;
+        foreach (var target in selection.Targets)
+        foreach (var skill in selection.Skills)
+        {
+            var key = $"{target.Id}/{skill.Id}";
+            if (!selection.ShouldWrite(key))
+                continue;
+            try
+            {
+                written += changes?.Install(target, skill, store) ?? importer.Import(directory, [target], [skill], store);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 failed.Add(key);
-                Console.Error.WriteLine($"Skills 导入失败 [{key}]：{error.Message}");
-            });
+                Console.Error.WriteLine($"Skills 导入失败 [{key}]：{ex.Message}");
+            }
+        }
         return new ImportResult(written, failed);
     }
 
-    private static string TruncateDescription(string description)
+    internal static string TruncateDescription(string description)
     {
         if (string.IsNullOrWhiteSpace(description))
             return "（SKILL.md 未提供 description）";

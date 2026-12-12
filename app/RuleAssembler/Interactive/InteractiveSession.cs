@@ -1,205 +1,144 @@
 namespace RuleAssembler;
 
-// 交互主流程（组件口径）：问答 / 检测全部产出 Selection 走组合内核渲染（唯一渲染路径）；
-// 更新检查已在 Program 启动阶段统一完成，本流程不再产生网络请求
 internal static class InteractiveSession
 {
-    internal const string Banner = "AI Rule 拼接器 — 把一套完整 AI rule 释放到当前目录";
+    internal const string Banner = "AI Rule 项目管理";
+    private enum Action { Generate, Upgrade, Skills, Configure, Detect, View }
 
-    internal static int Run(Manifest manifest, ResourceStore resources, SkillsStore skillsStore)
+    internal static int Run(Manifest manifest, ResourceStore resources, SkillsStore store)
     {
-        Console.WriteLine(Banner);
-        Console.WriteLine($"当前目录：{Environment.CurrentDirectory}");
-        // 交互实现只在入口处决定一次：stdin 重定向（管道冒烟/CI）强制走纯文本编号输入；
-        // 终端不支持 ANSI 光标控制时 SelectionPrompt 无法擦除上一帧（旧版 conhost 会叠屏），同样回退编号输入
-        IConsoleUi ui = Program.CreateUi();
-        Console.WriteLine(ui is SpectreConsoleUi
-            ? "方向键移动，空格切换勾选，回车确认。"
-            : "输入编号后按回车，按各菜单提示选择或确认。");
-        Console.WriteLine();
-        var renderer = new RuleRenderer(resources);
-        var planner = new CompositionPlanner(manifest);
-
-        // 顶层模式选择：常用路径仍是生成规则文件；已有自维护规则的项目可只拿内置 Skills
-        var mode = ui.Choose(
-            "请选择要执行的操作：",
-            "取消",
-            new List<UiChoice>
-            {
-                new("生成规则文件（含可选 Skills 导入）", "检测 / 问答选择组合并释放 AGENTS.md 等规则文件"),
-                new("检测当前目录组合（仅查看）", "只检测项目技术栈并展示推荐或待确认组合，不写入文件"),
-                new("仅导入 Skills", "不生成规则文件，只把内置 Skills 导入到 Codex / ZCode / Claude Code / pi")
-            });
-        if (mode is null)
-        {
-            Console.WriteLine("已取消。");
-            return 0;
-        }
-
-        if (mode == 1)
-            return DetectCommand.Run(manifest, ui, Environment.CurrentDirectory);
-
-
-        if (mode == 2)
-            return ImportSkillsOnly(ui, skillsStore, manifest);
-
-        // 交互模式同样尊重已有配方：当前目录存在 .ai-rule-profile.json 时优先提供按配方重放，
-        // 避免第二次使用仍走目录检测误判（嵌套子目录检测不到特征文件时尤其明显）
-        var recipePath = Path.Combine(Environment.CurrentDirectory, RecipeRecorder.RecordFileName);
-        IReadOnlyList<string>? previousSkillTargets = null;
-        RecipeRecord? previousRecipe = null;
-        if (File.Exists(recipePath))
-        {
-            var replayChoice = ui.Choose(
-                $"检测到已有配方记录 {RecipeRecorder.RecordFileName}（上次生成的选择留档）：",
-                "取消",
-                new List<UiChoice>
-                {
-                    new("按配方重放（推荐）", "沿用上次选择的组合与能力升级规则，可识别本地修改"),
-                    new("重新选择组合", "忽略配方，重新检测 / 问答选择后生成（覆盖配方，旧组合残留可勾选清理）")
-                });
-            if (replayChoice is null)
-            {
-                Console.WriteLine("已取消。");
-                return 0;
-            }
-            if (replayChoice == 0)
-                return UpgradeFlow.Run(
-                    manifest, resources, skillsStore, ui, Environment.CurrentDirectory, force: false, interactive: true);
-
-            // 旧配方留作产物清单对账的依据：换栈 / 关闭能力后不再产出的文件与不再适用的技能据此识别
-            previousRecipe = RecipeReplayer.TryReadRecipe(Environment.CurrentDirectory);
-            previousSkillTargets = previousRecipe?.SkillTargets;
-        }
-
+        var ui = Program.CreateUi();
+        var directory = Environment.CurrentDirectory;
+        ui.Line(ui is SpectreConsoleUi ? "方向键移动，空格勾选，回车确认。" : "输入编号后按回车，按菜单提示操作。");
         while (true)
         {
-            var entry = InteractiveFlow.OfferEntry(manifest, ui);
-            if (entry is null)
-            {
-                Console.WriteLine("已取消。");
+            var recipe = RecipeReplayer.TryReadRecipe(directory);
+            var exists = File.Exists(Path.Combine(directory, RecipeRecorder.RecordFileName));
+            var invalid = exists && (recipe is null || recipe.Answers is null || recipe.AnswerSources is null
+                || recipe.Selection is not { Count: > 0 } && string.IsNullOrWhiteSpace(recipe.ProfileId));
+            var newer = !invalid && recipe is not null && PackResolver.IsNewer(recipe.ManifestVersion, manifest.Vars.Version);
+            var local = LocalSkill.Scan(directory, store.Discover());
+            var action = Home(ui, directory, manifest, recipe, invalid, newer, local);
+            if (action is null)
                 return 0;
-            }
-
-            List<PlannedFile> files;
-            string summaryLabel;
-            RecipeRecord record;
-            string stackKey;
-            CompositionPlan plan;
+            var exit = 0;
             try
             {
-                plan = planner.Plan(entry.Selection);
+                switch (action)
+                {
+                    case Action.Upgrade:
+                    case Action.Configure:
+                        exit = UpgradeFlow.Run(manifest, resources, store, ui, directory, false, true, action == Action.Configure);
+                        break;
+                    case Action.Skills:
+                        exit = recipe is null ? ImportOnly(ui, store, manifest, directory)
+                            : SkillsSyncFlow.Run(directory, ui, store, manifest, recipe);
+                        break;
+                    case Action.View:
+                        ui.Bullets(local.Select(copy => copy.RelativePath));
+                        if (local.Count == 0)
+                            ui.Line("未检测到已安装的内置技能。");
+                        continue;
+                    case Action.Detect:
+                        var result = new ProjectDetector(manifest).Detect(directory);
+                        if (!OfferDetection(ui, result, newer))
+                            continue;
+                        var entry = InteractiveFlow.UseDetection(manifest, ui, result);
+                        if (entry is null)
+                            continue;
+                        exit = GenerateFlow.Run(manifest, resources, store, ui, recipe, entry);
+                        break;
+                    default:
+                        exit = GenerateFlow.Run(manifest, resources, store, ui, recipe);
+                        break;
+                }
             }
-            catch (InvalidOperationException ex)
+            catch (OperationCanceledException)
             {
-                // 组合无法解析时回到入口菜单，不让用户从头再来
-                Console.WriteLine($"组合无法解析：{ex.Message}");
-                Console.WriteLine();
+                ui.Line("已取消当前操作。");
                 continue;
             }
-
-            var features = InteractiveFlow.ChooseFeaturesForPlan(manifest, ui, plan);
-            files = renderer.Plan(manifest, plan, features);
-            // 产物清单对账：旧配方记录的产物、带生成器规则头的存量文件、不再适用的技术栈技能
-            var stale = StaleArtifactGuard.Find(
-                manifest, Environment.CurrentDirectory, previousRecipe, files, entry.Selection);
-            summaryLabel = InteractiveFlow.DescribeCompositionLabel(manifest, plan);
-            stackKey = RecipeRecorder.StackKeyForComposition(manifest, plan);
-            record = RecipeRecorder.BuildComposition(
-                manifest, entry.Selection, plan.ComponentIds, entry.Mode,
-                entry.Answers, entry.AnswerSources, features, files);
-
-            // 已定制的设计系统文件属于产品资产：本次计划包含 design-system.yaml 且本地已是定制版时，保留本地不覆盖
-            if (files.Any(file => file.Output.Equals("design-system.yaml", StringComparison.OrdinalIgnoreCase))
-                && DesignSystemGuard.ShouldPreserve(Environment.CurrentDirectory))
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
             {
-                // 保留前比对技术栈锚点：本地文件疑似旧组合基线时告警提示重置，不静默保留
-                var baselineContent = files
-                    .First(file => file.Output.Equals("design-system.yaml", StringComparison.OrdinalIgnoreCase))
-                    .Content;
-                var stackWarning = DesignSystemGuard.GetTechStackMismatchWarning(Environment.CurrentDirectory, baselineContent);
-                files = files
-                    .Where(file => !file.Output.Equals("design-system.yaml", StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-                Console.WriteLine("检测到已定制的 design-system.yaml：保留本地版本，本次不覆盖（如需重置基线，删除该文件后再生成）");
-                if (stackWarning is not null)
-                    Console.WriteLine(stackWarning);
+                ui.Line($"操作失败。{ex.Message} {ex.InnerException?.Message}");
+                exit = 1;
             }
-
-            Console.WriteLine();
-            Console.WriteLine($"已选择：{summaryLabel}");
-            Console.WriteLine($"命中组件：{string.Join("、", record.ComponentIds ?? new List<string>())}");
-            Console.WriteLine("将释放以下文件：");
-            foreach (var file in files)
-                Console.WriteLine($"  - {file.Output}");
-            Console.WriteLine($"另写入 {RecipeRecorder.RecordFileName}，并补齐 .gitignore。可选 Skills 导入将单独选择。");
-            var existingFiles = files.Where(file => File.Exists(PathGuard.GetPathWithin(Environment.CurrentDirectory, file.Output))).ToList();
-            if (existingFiles.Count > 0)
-            {
-                Console.WriteLine("以下已有文件将被覆盖（包括本地修改）：");
-                foreach (var file in existingFiles)
-                    Console.WriteLine($"  - {file.Output}");
-            }
-            // 这条提示只对引用 TASK.md 的软件项目规则有意义；漫画等独立核心规则的产物不提这些文件，不制造无关信息
-            if (files.Any(file => file.Content.Contains("TASK.md", StringComparison.Ordinal)))
-                Console.WriteLine("（不释放 TASK.md / rulelog / devlog）");
-            Console.WriteLine();
-
-            // 旧组合残留先勾选、新规则落盘后再删除：汇总确认取消时旧文件原样保留
-            var staleToDelete = stale.Count > 0 ? StaleArtifactFlow.Choose(ui, stale) : new List<StaleArtifact>();
-
-            // 汇总确认：能力开关可能增减产物，所有路径在此统一确认一次
-            var confirm = ui.Choose(
-                $"确认在当前目录生成 {files.Count} 个文件？",
-                "取消",
-                new List<UiChoice> { existingFiles.Count > 0
-                    ? new("覆盖列出的已有文件并生成", "已有内容将被替换；保留本地修改请取消并使用按配方重放")
-                    : new("开始生成", "") });
-            if (confirm is null)
-            {
-                Console.WriteLine("已取消。");
-                return 0;
-            }
-
-            var written = new OutputWriter().WriteFiles(files);
-
-            var recorder = new RecipeRecorder();
-            var gitignoreMessage = recorder.EnsureGitignored(Environment.CurrentDirectory, stackKey);
-            recorder.Write(Environment.CurrentDirectory, record);
-            Console.WriteLine($"已生成 {written} 个规则文件并保存 {RecipeRecorder.RecordFileName}（{gitignoreMessage}）。");
-            if (staleToDelete.Count > 0)
-                StaleArtifactFlow.ReportFailures(StaleArtifactFlow.Remove(Environment.CurrentDirectory, staleToDelete).Failures);
-
-            var skillImport = SkillsImportFlow.OfferSkillsImport(
-                ui, skillsStore, manifest, entry.Selection, previousTargets: previousSkillTargets);
-            if (skillImport is not null)
-            {
-                Console.WriteLine($"导入 Skills 到 {Environment.CurrentDirectory}：");
-                var result = SkillsImportFlow.ImportSelected(Environment.CurrentDirectory, skillImport, skillsStore);
-                recorder.Write(Environment.CurrentDirectory, result.UpdateRecipe(record, skillImport));
-                return result.Report();
-            }
-            return 0;
+            if (ui.Choose("下一步", "退出", [new("返回首页", "")]) is null)
+                return exit;
         }
     }
 
-    // 仅导入 Skills：不生成规则文件、不写配方记录（配方是组合口径，空组合会让 --upgrade / --recipe
-    // 尝试渲染规则文件，违背只要技能的意图）；更新技能重新运行导入即可（同名技能先删后写）。
-    // gitignore 按 minimal 处理：仅导入模式不知道技术栈，取最保守模板；已存在时幂等追加 AI 工具目录忽略
-    private static int ImportSkillsOnly(IConsoleUi ui, SkillsStore skillsStore, Manifest manifest)
+    private static Action? Home(IConsoleUi ui, string directory, Manifest manifest, RecipeRecord? recipe,
+        bool invalid, bool newer, List<LocalSkill> local)
     {
-        var previousTargets = RecipeReplayer.TryReadRecipe(Environment.CurrentDirectory)?.SkillTargets;
-        var skillImport = SkillsImportFlow.OfferSkillsImport(
-            ui, skillsStore, manifest, confirmEntry: false, previousTargets: previousTargets);
-        if (skillImport is null)
+        ui.Head(Banner);
+        ui.Line($"当前项目  {directory}");
+        var menu = new List<(Action Action, UiChoice Choice)>();
+        if (invalid)
+            ui.Line("配方异常或无法读取。可查看本地技能，修复配方后再同步，或重新初始化。");
+        else if (recipe is null)
+            ui.Line("项目状态  尚未初始化");
+        else
         {
-            Console.WriteLine("未导入任何 Skills。");
-            return 0;
+            var label = string.IsNullOrWhiteSpace(recipe.ProfileLabel) ? recipe.ProfileId : recipe.ProfileLabel;
+            ui.Line($"项目类型  {(string.IsNullOrWhiteSpace(label) ? "自定义组合" : label)}");
+            var version = string.IsNullOrWhiteSpace(recipe.ManifestVersion) ? "未记录" : recipe.ManifestVersion;
+            ui.Line($"规则版本  {version} · 内置版本 {manifest.Vars.Version}");
+            if (newer)
+                ui.Line("当前 exe 版本低于项目配方，请更新 exe 后再修改项目。");
         }
+        var tools = local.Select(copy => copy.Target.Label).Distinct().ToList();
+        ui.Line($"已安装的内置技能  {local.Select(copy => copy.Skill.Id).Distinct().Count()} 个" +
+                (tools.Count == 0 ? "" : $" · {string.Join("、", tools)}"));
 
-        Console.WriteLine($"导入 Skills 到 {Environment.CurrentDirectory}：");
-        var gitignoreMessage = new RecipeRecorder().EnsureGitignored(Environment.CurrentDirectory, "minimal");
-        Console.WriteLine(gitignoreMessage);
-        return SkillsImportFlow.ImportSelected(Environment.CurrentDirectory, skillImport, skillsStore).Report();
+        if (invalid || newer)
+        {
+            menu.Add((Action.View, new("查看已安装 Skills", "只读")));
+            menu.Add((Action.Detect, new("检测当前项目", "")));
+            if (!newer)
+                menu.Add((Action.Generate, new("重新初始化", "确认后替换现有配方")));
+        }
+        else if (recipe is null)
+        {
+            menu.Add((Action.Generate, new("初始化 AI Rule", "检测项目或手动选择技术栈")));
+            menu.Add((Action.Detect, new("检测当前项目", "查看推荐组合")));
+            menu.Add((Action.Skills, new("仅导入 Skills", "追加导入，不生成规则和配方")));
+        }
+        else
+        {
+            menu.Add((Action.Upgrade, new("更新项目规则", "按配方更新规则和技能")));
+            menu.Add((Action.Skills, new("管理 Skills", "查看、补齐或删除内置技能")));
+            menu.Add((Action.Configure, new("调整规则配置", "保留技术栈，调整文档、基础设施等能力")));
+            menu.Add((Action.Generate, new("重新选择技术栈", "更换组合并检查旧产物")));
+            menu.Add((Action.Detect, new("检测当前项目", "查看推荐组合")));
+        }
+        var pick = ui.Choose("请选择操作", "退出", menu.Select(item => item.Choice).ToList());
+        return pick is null ? null : menu[pick.Value].Action;
+    }
+
+    private static bool OfferDetection(IConsoleUi ui, DetectionResult? result, bool readOnly)
+    {
+        if (result is null)
+            ui.Line("未识别出技术栈，可通过问答选择。");
+        else
+        {
+            ui.Bullets(result.Reasons.Take(4).Concat(result.Notes));
+            ui.Head(result.Converged ? $"推荐组合  {result.SampleLabel}" : "候选组合");
+            if (!result.Converged)
+                ui.Bullets(result.Candidates.Select(item => item.Label));
+        }
+        if (readOnly)
+            return false;
+        return ui.Choose("检测完成，尚未写入文件", "返回首页",
+            [new(result is null ? "开始问答" : "使用检测结果生成规则", "写入前可确认")]) == 0;
+    }
+
+    private static int ImportOnly(IConsoleUi ui, SkillsStore store, Manifest manifest, string directory)
+    {
+        var selection = SkillsImportFlow.OfferSkillsImport(ui, store, manifest, confirmEntry: false);
+        if (selection is null)
+            return 0;
+        ui.Line(new RecipeRecorder().EnsureGitignored(directory, "minimal"));
+        return SkillsImportFlow.ImportSelected(directory, selection, store).Report();
     }
 }

@@ -9,6 +9,13 @@ internal interface IConsoleUi
     // 显示标题与选项，返回被选下标；选择 0 项（取消/返回上一步）时返回 null
     int? Choose(string title, string zeroHint, IReadOnlyList<UiChoice> choices);
 
+    // 涉及覆盖、删除的确认在方向键菜单中默认停在取消项。
+    int? Review(string title, IReadOnlyList<UiChoice> choices, bool destructive)
+        => Choose(title, "取消，不写入", choices);
+
+    IReadOnlyList<int> SelectSkills(SkillPicker picker)
+        => ChooseManyGrouped(picker.Title, picker.Choices, picker.Groups, picker.Selected);
+
     void Head(string text);
 
     void Line(string text);
@@ -21,7 +28,7 @@ internal interface IConsoleUi
     IReadOnlyList<int> ChooseMany(string title, IReadOnlyList<UiChoice> choices, IReadOnlyList<int> selected);
 
     // 分组多选：choices 为全量技能（下标与全量清单对齐），groups 为树形分组视图。
-    // 返回勾选的全量下标集合；选择 0 项（取消）返回空集合，由调用方按「跳过导入」处置
+    // 空集合由调用方区分跳过导入与清空已选技能，后者还需选择工具并确认。
     IReadOnlyList<int> ChooseManyGrouped(
         string title,
         IReadOnlyList<UiChoice> choices,

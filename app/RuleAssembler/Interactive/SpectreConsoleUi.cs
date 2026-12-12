@@ -1,5 +1,4 @@
 using Spectre.Console;
-using Spectre.Console.Rendering;
 
 namespace RuleAssembler;
 
@@ -20,6 +19,12 @@ internal sealed class SpectreConsoleUi : IConsoleUi
     }
 
     public int? Choose(string title, string zeroHint, IReadOnlyList<UiChoice> choices)
+        => ChooseCore(title, zeroHint, choices, false);
+
+    public int? Review(string title, IReadOnlyList<UiChoice> choices, bool destructive)
+        => ChooseCore(title, "取消，不写入", choices, destructive);
+
+    private int? ChooseCore(string title, string zeroHint, IReadOnlyList<UiChoice> choices, bool cancelFirst)
     {
         var display = new List<string>();
         for (var i = 0; i < choices.Count; i++)
@@ -28,7 +33,7 @@ internal sealed class SpectreConsoleUi : IConsoleUi
             display.Add($"{i + 1}. {Markup.Escape(choices[i].Label)}{suffix}");
         }
 
-        display.Add($"0. {Markup.Escape(zeroHint)}");
+        display.Insert(cancelFirst ? 0 : display.Count, $"0. {Markup.Escape(zeroHint)}");
 
         var prompt = new SelectionPrompt<string>()
             .Title(Markup.Escape(title))
@@ -39,7 +44,7 @@ internal sealed class SpectreConsoleUi : IConsoleUi
         var selected = _console.Prompt(prompt);
         if (selected.StartsWith("0.", StringComparison.Ordinal))
             return null;
-        return display.IndexOf(selected);
+        return display.IndexOf(selected) - (cancelFirst ? 1 : 0);
     }
 
     public IReadOnlyList<int> ChooseMany(string title, IReadOnlyList<UiChoice> choices, IReadOnlyList<int> selected)
@@ -67,49 +72,11 @@ internal sealed class SpectreConsoleUi : IConsoleUi
         return chosen.Select(item => display.IndexOf(item)).ToList();
     }
 
-    // 分组多选：MultiSelectionPrompt 树形组（AddChoiceGroup），组不可折叠，勾选组标题即全选组内技能；
-    // 返回勾选项映射回全量下标
-    public IReadOnlyList<int> ChooseManyGrouped(
-        string title,
-        IReadOnlyList<UiChoice> choices,
-        IReadOnlyList<SkillGroupChoice> groups,
-        IReadOnlyList<int> selected)
-    {
-        // 选项值带全局编号前缀（与 ChooseMany 的 N. 风格一致）：desc 为空的技能值退化为纯 ID，
-        // 编号保证组标题与技能值永不相撞，Spectre 按值勾选不会串选
-        var prompt = new MultiSelectionPrompt<string>()
-            .Title(Markup.Escape(title))
-            .InstructionsText("[grey](勾选分组即全选组内技能，空格切换勾选，回车确认)[/]")
-            .PageSize(Math.Min(8, PageBudget(choices.Count + groups.Count)))
-            .MoreChoicesText("[grey](继续移动可浏览更多技能)[/]")
-            .UseConverter(RemoveOrdinal)
-            .NotRequired();
+    public IReadOnlyList<int> ChooseManyGrouped(string title, IReadOnlyList<UiChoice> choices,
+        IReadOnlyList<SkillGroupChoice> groups, IReadOnlyList<int> selected)
+        => SelectSkills(new SkillPicker(title, choices, groups, selected));
 
-        var display = new List<string>(choices.Count);
-        for (var i = 0; i < choices.Count; i++)
-        {
-            var suffix = string.IsNullOrWhiteSpace(choices[i].Desc) ? "" : $" — {Markup.Escape(choices[i].Desc)}";
-            display.Add($"{i + 1}. {Markup.Escape(choices[i].Label)}{suffix}");
-        }
-
-        foreach (var group in groups)
-        {
-            prompt.AddChoiceGroup(
-                Markup.Escape(group.Title),
-                group.SkillIndices.Select(index => display[index]));
-        }
-
-        foreach (var index in selected)
-            prompt.Select(display[index]);
-
-        var chosen = _console.Prompt(prompt);
-        var chosenSet = chosen.ToHashSet(StringComparer.Ordinal);
-        return display
-            .Select((label, index) => (label, index))
-            .Where(item => chosenSet.Contains(item.label))
-            .Select(item => item.index)
-            .ToList();
-    }
+    public IReadOnlyList<int> SelectSkills(SkillPicker picker) => new SkillPickerPrompt(_console, picker).Run();
 
     // Spectre.Console 要求 PageSize >= 3：选项行数不足 3（如汇总确认只有 1 项 + 取消）时取下限，超长列表封顶 12
     internal static int PageBudget(int rowCount) => Math.Clamp(rowCount, 3, 12);
@@ -129,25 +96,25 @@ internal sealed class SpectreConsoleUi : IConsoleUi
 
     // Status 动画（转圈）包裹阻塞操作；网络失败等异常直接向外传播，动画由 using 正常收尾
     public T WithProgress<T>(string label, Func<T> action)
-        => AnsiConsole.Status()
+        => _console.Status()
             .Spinner(Spinner.Known.Dots)
             .SpinnerStyle(Style.Parse("grey"))
             .Start(label, _ => action());
 
     public void Head(string text)
     {
-        AnsiConsole.MarkupLine($"[bold cyan]{Markup.Escape(text)}[/]");
+        _console.MarkupLine($"[bold cyan]{Markup.Escape(text)}[/]");
     }
 
     public void Line(string text)
     {
-        AnsiConsole.WriteLine(text);
+        _console.WriteLine(text);
     }
 
     public void Bullets(IEnumerable<string> items)
     {
         foreach (var item in items)
-            AnsiConsole.MarkupLine($"  [dim]-[/] {Markup.Escape(item)}");
+            _console.MarkupLine($"  [dim]-[/] {Markup.Escape(item)}");
     }
 
     public void FileTable(string title, IEnumerable<string> files)
@@ -156,6 +123,6 @@ internal sealed class SpectreConsoleUi : IConsoleUi
         table.AddColumn(new TableColumn(Markup.Escape(title)).LeftAligned());
         foreach (var file in files)
             table.AddRow(Markup.Escape(file));
-        AnsiConsole.Write(table);
+        _console.Write(table);
     }
 }

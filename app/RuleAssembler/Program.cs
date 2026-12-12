@@ -140,9 +140,8 @@ internal static class Program
         // 确认走统一 UI 抽象：非 ANSI 终端（CreateUi 已回退纯文本）不再被 Spectre 直连渲染叠屏
         var installed = PackResolver.ApplyUpdates(
             offer,
-            o => startupUi.Confirm(
-                $"发现更新：{o.Describe()}，是否更新？",
-                defaultValue: true));
+            o => startupUi.Choose($"发现更新 · {o.Describe()}", "本次跳过",
+                [new("更新生成器", "更新完成后需重新运行")]) == 0);
         if (installed)
         {
             Console.WriteLine("[update] 更新完成，本次退出。请重新运行 use-ai-rule 使新程序与新内容生效。");
@@ -238,8 +237,9 @@ internal static class Program
     private static int PrintHelp()
     {
         Console.WriteLine(InteractiveSession.Banner);
-        Console.WriteLine("直接双击或不带参数运行：先选模式——生成规则文件（自动检测推荐 / 问答选择）、检测当前目录组合，或仅导入 Skills；已存在配方记录时优先生成「按配方重放」入口。");
+        Console.WriteLine("双击或不带参数运行。新项目可初始化、检测技术栈或仅导入 Skills。已有配方时可直接更新项目规则、管理 Skills、调整规则配置或重新选择技术栈。");
         Console.WriteLine("规则文件落盘后可选择把内置 Skills 导入到 Codex（.agents/skills）/ ZCode（.zcode/skills）/ Claude Code（.claude/skills）/ pi（.pi/skills），追加导入、同名技能可覆盖或跳过；--recipe / --upgrade 按配方同步已记录的 Skills。");
+        Console.WriteLine("「管理 Skills」预选各工具已安装的内置技能。输入关键词搜索，Tab 切换筛选。确认后仅对选中的工具补齐勾选项、删除取消勾选项，并更新配方。");
         Console.WriteLine("--check：只校验 manifest、片段、全部兼容样例的输出契约一致性、问答决策树、组件问答决策树与内置技能，不写入文件。");
         Console.WriteLine("--audit [维护者]：审计规则源（不可达 / 重复 / 冲突候选 / Skill 引用 / 上下文体积），报告写入当前目录，不拦截。");
         Console.WriteLine("--detect [目录]：只做项目检测，打印推荐组合；证据不足时打印待确认维度与候选组合，不写入文件。");

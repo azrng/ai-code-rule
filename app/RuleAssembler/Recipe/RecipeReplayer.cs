@@ -44,7 +44,7 @@ internal sealed class RecipeReplayer
         return PlanUpgrade(ParseRecipe(recipeJson), targetDirectory, ui);
     }
 
-    public UpgradePlan PlanUpgrade(RecipeRecord recipe, string targetDirectory, IConsoleUi? ui = null)
+    public UpgradePlan PlanUpgrade(RecipeRecord recipe, string targetDirectory, IConsoleUi? ui = null, bool editFeatures = false)
     {
         var modified = new List<string>();
         var hashDetectable = recipe.FileHashes is { Count: > 0 };
@@ -60,7 +60,7 @@ internal sealed class RecipeReplayer
             }
         }
 
-        var replay = Replay(recipe, targetDirectory, ui);
+        var replay = Replay(recipe, targetDirectory, ui, editFeatures);
         var skipped = replay.Files
             .Where(file => modified.Contains(file.Output, StringComparer.OrdinalIgnoreCase))
             .Select(file => file.Output)
@@ -87,26 +87,7 @@ internal sealed class RecipeReplayer
                 hashes[path] = hash;
         }
 
-        return new RecipeRecord
-        {
-            SchemaVersion = fresh.SchemaVersion,
-            ManifestVersion = fresh.ManifestVersion,
-            GeneratedAt = fresh.GeneratedAt,
-            Mode = fresh.Mode,
-            ProfileId = fresh.ProfileId,
-            ProfileLabel = fresh.ProfileLabel,
-            Family = fresh.Family,
-            Selection = fresh.Selection,
-            ComponentIds = fresh.ComponentIds,
-            Answers = fresh.Answers,
-            AnswerSources = fresh.AnswerSources,
-            Features = fresh.Features,
-            FileHashes = hashes,
-            Skills = fresh.Skills,
-            SkillTargets = fresh.SkillTargets,
-            SkillExclusions = fresh.SkillExclusions,
-            Files = fresh.Files
-        };
+        return fresh with { FileHashes = hashes };
     }
 
     internal static RecipeRecord ParseRecipe(string recipeJson)
@@ -147,7 +128,7 @@ internal sealed class RecipeReplayer
         }
     }
 
-    private ReplayResult Replay(RecipeRecord recipe, string targetDirectory, IConsoleUi? ui = null)
+    private ReplayResult Replay(RecipeRecord recipe, string targetDirectory, IConsoleUi? ui = null, bool editFeatures = false)
     {
         // 降级守卫：配方版本新于当前内容包 = 本次会话的内容来源落后于配方（典型：会话内更新了
         // 缓存但 manifest 未重建、引擎与内容包版本倒挂）。继续重放会把正文回退到旧版并把配方
@@ -220,7 +201,7 @@ internal sealed class RecipeReplayer
                 if (question is null)
                     break;
                 if (ui is null)
-                    throw new InvalidOperationException($"配方缺少需要确认的选项：{question.Question} 请在项目目录运行交互模式，选择按配方重放并补充选择。");
+                    throw new InvalidOperationException($"配方缺少需要确认的选项：{question.Question} 请在项目目录运行交互模式，选择更新项目规则并补充选择。");
                 var choice = ui.Choose(question.Question, "取消，不写入", question.Options
                     .Select(option => new UiChoice(option.Label, option.Desc)).ToList());
                 if (choice is null)
@@ -235,13 +216,15 @@ internal sealed class RecipeReplayer
 
         // 缺少能力记录时由用户选择；显式空数组表示用户关闭全部能力，必须保留。
         HashSet<string> features;
-        if (recipe.Features is null)
+        if (editFeatures && ui is not null)
+            features = InteractiveFlow.ChooseFeaturesForPlan(_manifest, ui, plan, recipe.Features);
+        else if (recipe.Features is null)
         {
             var available = FeatureSelection.Available(_manifest, plan)
                 .Where(feature => !feature.Id.Equals("ai-capability", StringComparison.OrdinalIgnoreCase))
                 .ToList();
             if (ui is null && available.Count > 0)
-                throw new InvalidOperationException("配方缺少能力选择，请在项目目录运行交互模式，选择按配方重放并补充选择。");
+                throw new InvalidOperationException("配方缺少能力选择，请在项目目录运行交互模式，选择更新项目规则并补充选择。");
             features = available.Count == 0
                 ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
                 : ui!.ChooseMany("旧配方缺少能力记录，请选择本次启用的能力：",
@@ -286,7 +269,8 @@ internal sealed class RecipeReplayer
             answers, answerSources, features, files);
 
         // 技能勾选随配方重放：记录保持 skills / skill_targets，供调用方在规则落盘后同步技能
-        record = RecipeRecorder.WithSkills(record, recipe.Skills, recipe.SkillTargets, recipe.SkillExclusions);
+        record = RecipeRecorder.WithSkills(record, recipe.Skills, recipe.SkillTargets, recipe.SkillExclusions)
+            with { ExtraFields = recipe.ExtraFields };
 
         return new ReplayResult(plan, features, files, record, notes);
     }

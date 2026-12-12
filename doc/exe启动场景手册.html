@@ -512,8 +512,7 @@ use-ai-rule <span class="t-green">2026.10.0</span>（2026-10-14）</pre>
     <div class="sec-head rise">
       <div class="sec-no">04 / INTERACTIVE MAP</div>
       <h2>交互决策全景</h2>
-      <p>无参数启动后的完整分支图。所有选择框的第一项固定是「取消 / 返回」语义；
-      问答循环内 0 号表示回退一步，唯有入口菜单的取消会真正结束生成器。</p>
+      <p>首页根据当前目录的配方显示可用操作。方向键选择，空格勾选，回车确认。覆盖或删除的最终确认默认停在取消项。</p>
     </div>
     <div class="card term tree rise" style="animation-delay:.05s">
       <div class="term-bar"><span>use-ai-rule — 交互决策全景</span><span>flow.txt</span></div>
@@ -523,30 +522,20 @@ use-ai-rule <span class="t-green">2026.10.0</span>（2026-10-14）</pre>
 │     是 ──→ <span class="t-amber">--check / --detect / --plan / --recipe / --upgrade / --emit / --help</span>
 │     否 ↓
 │
-├─ 顶层模式（选择框 1）
-│     ├─ 检测当前目录组合（仅查看）──→ 展示推荐 / 待确认 ──→ 结束
-│     ├─ 仅导入 Skills ──→ 技能多选 ──→ 目标多选 ──→ 同名冲突处置 ──→ 导入
-│     └─ 生成规则文件 ↓
+├─ 尚未初始化
+│     ├─ 初始化 AI Rule → 检测或问答 → 选择能力 → 预览 → 保存规则与配方 → 可选追加技能
+│     ├─ 检测当前项目 → 查看结果 → 继续生成或返回首页
+│     └─ 仅导入 Skills → 选技能和工具 → 处理差异 → 追加导入
 │
-├─ 当前目录有 .ai-rule-profile.json？（选择框 2）
-│     ├─ 有 ──→ <span class="t-green">按配方重放（推荐）</span> ──→ 升级路径：哈希识别本地修改
-│     │                                    → 确认 → 写入 + 同步 Skills
-│     └─ 无 / 重新选择 ↓
+├─ 已有配方
+│     ├─ 更新项目规则 → 比对规则和技能 → 处理差异 → 确认执行
+│     ├─ 管理 Skills → 预选本地并集 → 选择工具 → 预览目录与配方变化 → 确认执行
+│     ├─ 调整规则配置 → 调整能力 → 预览规则变化 → 确认执行
+│     ├─ 重新选择技术栈 → 检测或问答 → 选择能力与清理项 → 确认生成
+│     └─ 检测当前项目 → 查看结果 → 继续生成或返回首页
 │
-├─ 目录检测（选择框 3 / 4 / 5）
-│     ├─ 收敛 ────→ 确认推荐组合（展示判断依据前 4 条）
-│     ├─ 部分收敛 ─→ 已确认维度 + 候选组合 → 补答确认
-│     └─ 无证据 ──→ 问答选择 / 经典选择
-│                 ↓
-│     组件问答循环 <span class="t-dim">（选择框 6：唯一取值自动推导 · 0=上一步 · 第一问 0=回入口）</span>
-│                 ↓
-│     能力开关多选（7）→ 文件清单确认（8）→ 写入规则
-│                 ↓
-│     Skills 导入（9–12）→ 写配方 + .gitignore → 完成
-│
-└─ 任一「取消」──→ <span class="t-cyan">已取消。</span> exit 0
-
-<span class="t-dim">※ 组合无法解析时：打印原因并回到入口菜单，用户不必从头再来。</span></pre>
+├─ 配方异常 → 查看本地技能、检测或重新初始化
+└─ 操作完成 → 返回首页或退出</pre>
     </div>
   </section>
 
@@ -555,8 +544,7 @@ use-ai-rule <span class="t-green">2026.10.0</span>（2026-10-14）</pre>
     <div class="sec-head rise">
       <div class="sec-no">05 / CHOICE INVENTORY</div>
       <h2>全部选择框</h2>
-      <p>一次典型交互会碰到的每一个询问。单选 = Spectre 选择列表（首项取消/返回）；
-      多选 = 勾选列表（空勾选按提示语义处理）。</p>
+      <p>编号模式输入 0 可退出单选或取消。技能列表中输入 /关键词 搜索，f 切换筛选。</p>
     </div>
     <div class="card rise" style="animation-delay:.05s">
       <table>
@@ -564,19 +552,19 @@ use-ai-rule <span class="t-green">2026.10.0</span>（2026-10-14）</pre>
           <tr><th style="width:46px">#</th><th style="width:190px">何时出现</th><th style="width:70px">类型</th><th>选项</th><th>默认与语义</th></tr>
         </thead>
         <tbody>
-          <tr><td class="num">0</td><td>发现新版本 <span class="tag-new">新增</span></td><td>单选</td><td>更新到新版 vX.Y.Z / 本次跳过</td><td class="sub">--pack / --offline 时不出现；跳过则本次沿用</td></tr>
-          <tr><td class="num">1</td><td>顶层模式</td><td>单选</td><td>生成规则文件（含可选 Skills 导入）/ 检测当前目录组合（仅查看）/ 仅导入 Skills / 取消</td><td class="sub">取消 = 结束生成器，exit 0</td></tr>
-          <tr><td class="num">2</td><td>当前目录有配方</td><td>单选</td><td>按配方重放（推荐）/ 重新选择组合 / 取消</td><td class="sub">配方文件 = .ai-rule-profile.json；重放走升级路径</td></tr>
-          <tr><td class="num">3</td><td>检测无证据</td><td>单选</td><td>问答选择（推荐）/ 经典选择（兼容）/ 取消</td><td class="sub">检测失败或目录无特征文件时</td></tr>
+          <tr><td class="num">0</td><td>发现新版本 <span class="tag-new">新增</span></td><td>单选</td><td>更新到新版 vX.Y.Z / 本次跳过</td><td class="sub">--offline 仍检查本机缓存，--pack 跳过检查</td></tr>
+          <tr><td class="num">1</td><td>未初始化首页</td><td>单选</td><td>初始化 AI Rule / 检测当前项目 / 仅导入 Skills / 退出</td><td class="sub">取消 = 结束生成器，exit 0</td></tr>
+          <tr><td class="num">2</td><td>当前目录有配方</td><td>单选</td><td>更新项目规则 / 管理 Skills / 调整规则配置 / 重新选择技术栈 / 检测当前项目 / 退出</td><td class="sub">配方文件 = .ai-rule-profile.json；重放走升级路径</td></tr>
+          <tr><td class="num">3</td><td>检测无证据</td><td>单选</td><td>直接进入项目形态问答</td><td class="sub">检测失败或目录无特征文件时</td></tr>
           <tr><td class="num">4</td><td>检测收敛</td><td>单选</td><td>使用推荐组合 / 问答选择（重新回答）/ 经典选择（兼容）/ 取消</td><td class="sub">先展示判断依据前 4 条与推荐样例名</td></tr>
-          <tr><td class="num">5</td><td>检测部分收敛</td><td>单选</td><td>补答确认（保留已确认结果，只回答缺失项）/ 问答重答 / 经典选择 / 取消</td><td class="sub">先展示已确认维度与候选组合，不伪造推荐</td></tr>
+          <tr><td class="num">5</td><td>检测部分收敛</td><td>单选</td><td>补答确认（保留已确认结果，只回答缺失项）/ 问答重答 / 取消</td><td class="sub">先展示已确认维度与候选组合，不伪造推荐</td></tr>
           <tr><td class="num">6</td><td>组件问答</td><td>单选 ×N</td><td>wizard.steps 各维度选项</td><td class="sub">当前组合下唯一取值自动推导不提问；0=上一步；第一问 0=交还入口菜单</td></tr>
           <tr><td class="num">7</td><td>能力开关</td><td>多选</td><td>可开关能力（ai-capability 除外）</td><td class="sub">默认勾选来自 FeatureSelection.Defaults；AI 能力由问答决定不在此调</td></tr>
-          <tr><td class="num">8</td><td>生成确认</td><td>单选</td><td>开始生成 / 取消</td><td class="sub">之前列出全部将释放文件；design-system 已定制时提示保留本地</td></tr>
+          <tr><td class="num">8</td><td>生成确认</td><td>单选</td><td>确认生成 / 返回调整能力 / 重新选择技术栈 / 取消</td><td class="sub">之前列出全部将释放文件；design-system 已定制时提示保留本地</td></tr>
           <tr><td class="num">9</td><td>Skills 导入入口</td><td>单选</td><td>选择 Skills 并导入 / 跳过，不导入</td><td class="sub">规则落盘后追加；内置技能为 0 时自动跳过</td></tr>
-          <tr><td class="num">10</td><td>技能多选</td><td>多选</td><td>全部内置技能（含描述）</td><td class="sub">默认全不勾；零勾选 = 跳过导入</td></tr>
-          <tr><td class="num">11</td><td>目标工具多选</td><td>多选</td><td>Codex（.codex/skills）/ ZCode / Claude Code / pi</td><td class="sub">默认全勾；零勾选 = 跳过导入</td></tr>
-          <tr><td class="num">12</td><td>同名技能冲突</td><td>单选</td><td>覆盖已存在的 / 跳过已存在的 / 取消导入</td><td class="sub">覆盖 = 同名技能目录先删后写；跳过者保留本地且不进配方</td></tr>
+          <tr><td class="num">10</td><td>技能多选</td><td>多选</td><td>全部内置技能（含描述）</td><td class="sub">生成后预选推荐项，已有配方单独同步时预选本地并集</td></tr>
+          <tr><td class="num">11</td><td>目标工具多选</td><td>多选</td><td>Codex（.agents/skills）/ ZCode / Claude Code / pi</td><td class="sub">预选配方记录的工具，未选工具则退出</td></tr>
+          <tr><td class="num">12</td><td>同名技能冲突</td><td>单选</td><td>保留本地 / 全部覆盖 / 逐项选择 / 取消</td><td class="sub">覆盖将整体替换目录，跳过则保留本地版本</td></tr>
           <tr><td class="num">13</td><td>升级确认</td><td>单选</td><td>开始升级 / 取消</td><td class="sub">先列写入/保留明细；--force 时不询问</td></tr>
         </tbody>
       </table>
@@ -595,12 +583,11 @@ use-ai-rule <span class="t-green">2026.10.0</span>（2026-10-14）</pre>
         <div class="card-top"><span class="stamp"><b>PATH-A</b></span></div>
         <h3><span class="dot dot-green"></span>Skills 导入语义</h3>
         <ul>
-          <li>导入是<b>追加语义</b>：未选中的技能一律不动</li>
-          <li>覆盖 = 同名技能目录<b>先删后写</b>，按内置内容整体重写，清理上游删改文件造成的残留</li>
-          <li>跳过 = 保留本地版本，且<b>不记入配方</b>（不进入后续升级同步范围）</li>
-          <li>交互路径任何一步取消或零勾选 = 整体放弃，配方不记 skills 字段</li>
-          <li>重放 / 升级路径按配方同步（同名先删后写）；技能或目标已不在当前版本 → 告警跳过，不阻塞规则升级</li>
-          <li>仅导入模式：不生成规则文件、不写配方；.gitignore 按 minimal 模板幂等追加</li>
+          <li>生成规则后导入或无配方时单独导入，未勾选的技能保持原样。</li>
+          <li>已有配方时选「管理 Skills」，首组预选各工具实际安装的内置技能并集，标注所在工具。输入关键词搜索，Tab 切换筛选，Delete 清除筛选，Esc 取消。</li>
+          <li>确认后只同步所选工具。勾选会补齐缺失副本，取消勾选会删除对应目录，全部取消可清空。未选工具或放弃确认时不写入。</li>
+          <li>覆盖会整体替换目录。跳过会保留本地版本，并在已有配方中排除对应工具和技能的组合。</li>
+          <li>确认页列出各工具的变更和配方同步范围变化，可返回调整。配方保存失败时尝试恢复已改动的文件。</li>
           <li>技能身份 = 含 SKILL.md 的最外层目录名；分组目录只是维护侧归档</li>
         </ul>
       </div>
@@ -630,12 +617,12 @@ use-ai-rule <span class="t-green">2026.10.0</span>（2026-10-14）</pre>
       <div class="exit ok rise">
         <div class="code">exit 0</div>
         <h4>完成</h4>
-        <p>规则与技能落盘、配方与 .gitignore 就绪；「仅检测」查看完毕同样以 0 退出。</p>
+        <p>可返回首页继续操作，或选择退出。</p>
       </div>
       <div class="exit any rise" style="animation-delay:.06s">
         <div class="code">exit 0</div>
         <h4>用户取消</h4>
-        <p>任一选择框选「取消 / 跳过」→ 打印「已取消。」，正常退出，不视为错误。</p>
+        <p>取消当前操作不会撤销此前已确认的步骤。跳过技能追加不会清空原有同步范围。</p>
       </div>
       <div class="exit err rise" style="animation-delay:.12s">
         <div class="code">exit 1</div>

@@ -38,21 +38,7 @@ internal static class InteractiveFlow
             var detection = TryDetect(manifest, Environment.CurrentDirectory);
             if (detection is null)
             {
-                if (ui.Choose(
-                    "请选择确定规则组合的方式：",
-                    "取消",
-                    new List<UiChoice>
-                    {
-                        new("问答选择（推荐）", "回答项目形态、前后端技术栈等几个问题")
-                    }) is null)
-                    return null;
-                var entryResult = RunSelectionWizard(manifest, ui, "wizard");
-                if (entryResult.BackToEntry)
-                {
-                    ui.Line("已返回入口选择。");
-                    continue;
-                }
-                return entryResult.Outcome;
+                return RunSelectionWizard(manifest, ui, "wizard").Outcome;
             }
 
             ui.Head("已检测当前目录，判断依据：");
@@ -86,14 +72,7 @@ internal static class InteractiveFlow
             if (confirm is null)
                 return null;
             if (confirm == 0)
-            {
-                // 收敛的检测证据直接映射为 Selection：取推荐样例的全部维度取值
-                var answers = detection.BuildSampleAnswers();
-                var selection = new Selection { Dimensions = new Dictionary<string, string>(answers, StringComparer.Ordinal) };
-                return SelectionOutcome(
-                    selection, "detected", answers,
-                    answers.Keys.ToDictionary(key => key, _ => "detected", StringComparer.Ordinal));
-            }
+                return UseDetection(manifest, ui, detection);
             var wizardResult = RunSelectionWizard(manifest, ui, "wizard");
             if (wizardResult.BackToEntry)
             {
@@ -104,11 +83,23 @@ internal static class InteractiveFlow
         }
     }
 
+    internal static EntryOutcome? UseDetection(Manifest manifest, IConsoleUi ui, DetectionResult? result)
+    {
+        if (result is null)
+            return RunSelectionWizard(manifest, ui, "wizard").Outcome;
+        if (!result.Converged)
+            return RunSelectionWizard(manifest, ui, "detected", result.Confirmed).Outcome;
+        var answers = result.BuildSampleAnswers();
+        return SelectionOutcome(new Selection { Dimensions = new(answers, StringComparer.Ordinal) },
+            "detected", answers, answers.Keys.ToDictionary(key => key, _ => "detected", StringComparer.Ordinal));
+    }
+
     // Q5 能力开关（组合路径）：可用性由 CompositionPlan 的文件贡献与 design-system 来源推导，
     // 关闭能力不会生成对应文件，根导航同步收敛
-    internal static HashSet<string> ChooseFeaturesForPlan(Manifest manifest, IConsoleUi ui, CompositionPlan plan)
+    internal static HashSet<string> ChooseFeaturesForPlan(Manifest manifest, IConsoleUi ui, CompositionPlan plan, IEnumerable<string>? previous = null)
     {
         var defaults = FeatureSelection.Defaults(manifest, plan);
+        var initial = previous?.ToHashSet(StringComparer.OrdinalIgnoreCase) ?? defaults;
         var aiFeature = manifest.Features
             .FirstOrDefault(feature => feature.Id.Equals("ai-capability", StringComparison.OrdinalIgnoreCase));
         if (aiFeature is not null && defaults.Contains(aiFeature.Id))
@@ -124,7 +115,7 @@ internal static class InteractiveFlow
                     toggleable.Select(feature => new UiChoice(feature.Label, feature.Desc)).ToList(),
                     toggleable
                         .Select((feature, index) => (feature, index))
-                        .Where(pair => defaults.Contains(pair.feature.Id))
+                        .Where(pair => initial.Contains(pair.feature.Id))
                         .Select(pair => pair.index)
                         .ToList())
                 .Select(index => toggleable[index].Id)
@@ -214,14 +205,12 @@ internal static class InteractiveFlow
         if (detection.Unconfirmed.Count > 0)
         {
             ui.Bullets(detection.Unconfirmed.Select(trait =>
-                $"{trait} 证据不足，待确认（{questionByTrait.GetValueOrDefault(trait, trait)}）"));
+                $"待确认 · {questionByTrait.GetValueOrDefault(trait, trait)}"));
         }
 
         ui.Line("候选组合：");
         ui.Bullets(detection.Candidates.Select(candidate =>
-            candidate.SampleProfileId is null
-                ? candidate.Label
-                : $"{candidate.Label}（{candidate.SampleProfileId}）"));
+            candidate.Label));
         ui.Line("");
 
         var choice = ui.Choose(
@@ -248,7 +237,7 @@ internal static class InteractiveFlow
             ? manifest.CompatibilityCases.FirstOrDefault(item =>
                 item.Profile.Equals(matches[0], StringComparison.OrdinalIgnoreCase))
             : null;
-        return caseItem is not null ? caseItem.Label : $"组件组合（{string.Join("、", plan.ComponentIds)}）";
+        return caseItem is not null ? caseItem.Label : string.Join(" · ", plan.Selection.Dimensions.Where(pair => pair.Value != "none").Select(pair => DescribeTraitValue(manifest, pair.Key, pair.Value)));
     }
 
     private static string DescribeTraitValue(Manifest manifest, string trait, string value)
@@ -257,7 +246,7 @@ internal static class InteractiveFlow
             && options.TryGetValue(value, out var option)
             ? option.Label
             : value;
-        return $"{label}（{trait}={value}）";
+        return label;
     }
 
     private static DetectionResult? TryDetect(Manifest manifest, string directory)

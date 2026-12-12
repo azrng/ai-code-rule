@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace RuleAssembler;
 
 // 写入目标项目的 .ai-rule-profile.json：记录本次生成的选择配方，供人工核对与后续升级
-internal sealed class RecipeRecord
+internal sealed record RecipeRecord
 {
     [JsonPropertyName("schema_version")]
     public int SchemaVersion { get; init; } = 1;
@@ -71,4 +71,8 @@ internal sealed class RecipeRecord
 
     [JsonPropertyName("files")]
     public List<string> Files { get; init; } = new();
+
+    // 单独调整技能时保留现有配方中本版本不认识的字段。
+    [JsonExtensionData]
+    public Dictionary<string, System.Text.Json.JsonElement>? ExtraFields { get; init; }
 }

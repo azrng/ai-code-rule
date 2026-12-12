@@ -61,26 +61,12 @@ internal sealed class RecipeRecorder
         var targetList = skillTargets is { Count: > 0 }
             ? skillTargets.OrderBy(id => id, StringComparer.Ordinal).ToList()
             : null;
-        return new RecipeRecord
+        return record with
         {
-            SchemaVersion = record.SchemaVersion,
-            ManifestVersion = record.ManifestVersion,
-            GeneratedAt = record.GeneratedAt,
-            Mode = record.Mode,
-            ProfileId = record.ProfileId,
-            ProfileLabel = record.ProfileLabel,
-            Family = record.Family,
-            Selection = record.Selection,
-            ComponentIds = record.ComponentIds,
-            Answers = record.Answers,
-            AnswerSources = record.AnswerSources,
-            Features = record.Features,
-            FileHashes = record.FileHashes,
             Skills = skillList,
             SkillTargets = targetList,
             SkillExclusions = skillList is null || targetList is null ? null :
-                (skillExclusions ?? record.SkillExclusions)?.OrderBy(id => id, StringComparer.Ordinal).ToList(),
-            Files = record.Files
+                (skillExclusions ?? record.SkillExclusions)?.OrderBy(id => id, StringComparer.Ordinal).ToList()
         };
     }
 

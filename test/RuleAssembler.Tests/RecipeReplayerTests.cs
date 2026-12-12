@@ -531,6 +531,22 @@ public sealed class RecipeReplayerTests : IDisposable
     }
 
     [Fact]
+    public void 调整配置_新增能力遇到未记录的文件时预警且可以取消()
+    {
+        var (record, _) = BuildRecipe("dotnet-layered", new HashSet<string>());
+        new RecipeRecorder().Write(_tempDir, record);
+        var doc = Path.Combine(_tempDir, "doc-AGENTS.md");
+        File.WriteAllText(doc, "已有的项目约定");
+        var ui = new ScriptedConsoleUi(1, null, null);
+        var exit = UpgradeFlow.Run(_manifest, new ResourceStore(), new SkillsStore(), ui, _tempDir,
+            force: false, interactive: true, editFeatures: true);
+        Assert.Equal(0, exit);
+        Assert.Contains(ui.Lines, line => line.Contains("旧配方未记录的同名文件"));
+        Assert.Equal("已有的项目约定", File.ReadAllText(doc));
+        Assert.Empty(RecipeReplayer.TryReadRecipe(_tempDir)!.Features!);
+    }
+
+    [Fact]
     public void 交互升级_确认前提示技能冲突_保留后写入排除记录()
     {
         var (record, _) = BuildRecipe("reactOnly");

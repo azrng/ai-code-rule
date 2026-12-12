@@ -80,6 +80,62 @@ public sealed class SpectreConsoleUiInteractiveTests
     }
 
     [Fact]
+    public void 搜索后勾选可见分组_不修改隐藏的已选项目()
+    {
+        var console = InteractiveConsole();
+        console.Input.PushKey(Key(ConsoleKey.B, 'b'));
+        console.Input.PushKey(Key(ConsoleKey.Spacebar, ' '));
+        console.Input.PushKey(Key(ConsoleKey.Enter, '\r'));
+        var result = new SpectreConsoleUi(console).ChooseManyGrouped("技能选择",
+            [new("aa", ""), new("bb", ""), new("cc", "")], [new("全部", [0, 1, 2])], [0]);
+        Assert.Equal([0, 1], result);
+    }
+
+    [Fact]
+    public void 筛选已安装和推荐时可以切换可见项()
+    {
+        var picker = new SkillPicker("技能", [new("a", ""), new("b", ""), new("c", "")],
+            [new("分组", [0, 1, 2])], [0], [0], [1, 2]);
+        picker.Filter = 1;
+        Assert.Equal([0], Assert.Single(picker.Visible()).SkillIndices);
+        picker.Filter = 2;
+        Assert.Equal([1, 2], Assert.Single(picker.Visible()).SkillIndices);
+        picker.Filter = 3;
+        picker.Search = "C";
+        picker.Toggle(Assert.Single(picker.Visible()).SkillIndices);
+        Assert.Equal([0, 2], picker.Selected);
+    }
+
+    [Fact]
+    public void 危险操作回车默认取消_下移后仍对应第一个业务选项()
+    {
+        var console = InteractiveConsole();
+        console.Input.PushKey(Key(ConsoleKey.Enter, '\r'));
+        console.Input.PushKey(Key(ConsoleKey.DownArrow, '\0'));
+        console.Input.PushKey(Key(ConsoleKey.Enter, '\r'));
+        var ui = new SpectreConsoleUi(console);
+        Assert.Null(ui.Review("删除？", [new("删除", "")], true));
+        Assert.Equal(0, ui.Review("删除？", [new("删除", "")], true));
+    }
+
+    [Fact]
+    public void ChooseManyGrouped_PreselectedLocalSkills_CanDeselectOne()
+    {
+        var console = InteractiveConsole();
+        console.Input.PushKey(Key(ConsoleKey.DownArrow, '\0'));
+        console.Input.PushKey(Key(ConsoleKey.Spacebar, ' '));
+        console.Input.PushKey(Key(ConsoleKey.Enter, '\r'));
+
+        var result = new SpectreConsoleUi(console).ChooseManyGrouped(
+            "本地技能",
+            [new("a", "已安装于 pi"), new("b", ""), new("c", "已安装于 Codex")],
+            [new("本地已安装", [0, 2]), new("其他", [1])],
+            [0, 2]);
+
+        Assert.Equal([2], result);
+    }
+
+    [Fact]
     public void ChooseManyGrouped_EmptyEnter_ConfirmsEmptySelection()
     {
         var console = InteractiveConsole();

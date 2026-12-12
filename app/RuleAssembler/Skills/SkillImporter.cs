@@ -63,9 +63,9 @@ internal sealed class SkillImporter
     }
 
     // 其余内容先删、SKILL.md 最后删：中途失败（文件被占用 / 只读）时技能仍可被识别，下次对账会再次列出
-    private static bool RemoveSkillDirectory(string rootDirectory, string relativeRoot)
+    internal static bool RemoveSkillDirectory(string rootDirectory, string relativeRoot)
     {
-        var path = PathGuard.GetPathWithin(rootDirectory, relativeRoot);
+        var path = GetSkillPath(rootDirectory, relativeRoot);
         var marker = Path.Combine(path, "SKILL.md");
         if (!File.Exists(marker))
             return false;
@@ -120,7 +120,8 @@ internal sealed class SkillImporter
 
     private static int ImportSkill(string rootDirectory, SkillTarget target, SkillInfo skill, SkillsStore store)
     {
-        var skillRoot = PathGuard.GetPathWithin(rootDirectory, $"{target.RelativeRoot}/{skill.Id}");
+        var skillRoot = GetSkillPath(rootDirectory, $"{target.RelativeRoot}/{skill.Id}");
+        var legacyPath = target.LegacyRoot is null ? null : GetSkillPath(rootDirectory, $"{target.LegacyRoot}/{skill.Id}");
         var files = store.ReadFiles(skill);
         var previousVersion = File.Exists(Path.Combine(skillRoot, "SKILL.md"));
         if (Directory.Exists(skillRoot) && !previousVersion)
@@ -156,15 +157,24 @@ internal sealed class SkillImporter
             }
         }
 
-        if (target.LegacyRoot is not null)
-        {
-            var legacyPath = PathGuard.GetPathWithin(rootDirectory, $"{target.LegacyRoot}/{skill.Id}");
-            if (File.Exists(Path.Combine(legacyPath, "SKILL.md")))
-                TryRemoveTemporaryDirectory(legacyPath);
-        }
+        if (legacyPath is not null && File.Exists(Path.Combine(legacyPath, "SKILL.md")))
+            TryRemoveTemporaryDirectory(legacyPath);
 
         Console.WriteLine($"  [{target.Id}] {skill.Id}（{files.Count} 个文件）");
         return files.Count;
+    }
+
+    // 工具目录、skills 目录或技能本身可能链接到共享目录，不能沿链接改写或清理项目外的文件。
+    internal static string GetSkillPath(string directory, string relativeRoot)
+    {
+        var path = PathGuard.GetPathWithin(directory, relativeRoot);
+        var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
+        for (var current = new DirectoryInfo(path); current is not null && current.FullName != root; current = current.Parent)
+        {
+            if (current.LinkTarget is not null)
+                throw new IOException($"技能路径包含目录链接，无法安全同步：{current.FullName}");
+        }
+        return path;
     }
 
     private static void WriteSkillFiles(string directory, IReadOnlyList<SkillFile> files)

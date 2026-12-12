@@ -1,7 +1,7 @@
 namespace RuleAssembler;
 
 // 纯文本编号输入实现：用于 stdin 重定向（echo 管道冒烟、CI）等非交互场景，
-// 行为与 Spectre 引入前的手写交互完全一致，保证管道输入兼容性
+// 多选确认保留当前勾选，输入编号可调整；技能列表另外支持关键词和筛选
 internal sealed class PlainConsoleUi : IConsoleUi
 {
     public int? Choose(string title, string zeroHint, IReadOnlyList<UiChoice> choices)
@@ -50,47 +50,48 @@ internal sealed class PlainConsoleUi : IConsoleUi
         }
     }
 
-    // 分组多选：按组打印编号（跨组连续），输入编号切换勾选、直接回车确认，与 ChooseMany 同一套交互
-    public IReadOnlyList<int> ChooseManyGrouped(
-        string title,
-        IReadOnlyList<UiChoice> choices,
-        IReadOnlyList<SkillGroupChoice> groups,
-        IReadOnlyList<int> selected)
+    public IReadOnlyList<int> ChooseManyGrouped(string title, IReadOnlyList<UiChoice> choices,
+        IReadOnlyList<SkillGroupChoice> groups, IReadOnlyList<int> selected)
+        => SelectSkills(new SkillPicker(title, choices, groups, selected));
+
+    public IReadOnlyList<int> SelectSkills(SkillPicker picker)
     {
-        var state = choices.Select((_, index) => selected.Contains(index)).ToArray();
-        var flat = groups.SelectMany(group => group.SkillIndices).ToList();
         while (true)
         {
-            Console.WriteLine(title);
-            var cursor = 1;
-            foreach (var group in groups)
+            var flat = new List<int>();
+            Console.WriteLine(picker.Title);
+            Console.WriteLine($"已选 {picker.Checked.Count}/{picker.Choices.Count} · {SkillPicker.Filters[picker.Filter]} · 搜索 {picker.Search}");
+            foreach (var group in picker.Visible())
             {
                 Console.WriteLine($"  [{group.Title}]");
                 foreach (var index in group.SkillIndices)
                 {
-                    var suffix = string.IsNullOrWhiteSpace(choices[index].Desc) ? "" : $" — {choices[index].Desc}";
-                    Console.WriteLine($"  {cursor}. [{(state[index] ? "x" : " ")}] {choices[index].Label}{suffix}");
-                    cursor++;
+                    flat.Add(index);
+                    var item = picker.Choices[index];
+                    Console.WriteLine($"  {flat.Count}. [{(picker.Checked.Contains(index) ? "x" : " ")}] {item.Label} — {item.Desc}");
                 }
             }
 
-            Console.Write("输入编号切换勾选（可多个，如 1,3），a 全选/反选，直接回车确认：");
+            Console.Write("编号切换，a 切换可见项，/关键词 搜索，/ 清除，f 切换筛选，回车确认，0 取消：");
             var input = Console.ReadLine()?.Trim();
-            if (string.IsNullOrEmpty(input))
-                return Enumerable.Range(0, state.Length).Where(index => state[index]).ToList();
-            if (input.Equals("a", StringComparison.OrdinalIgnoreCase))
+            if (input is null or "0")
+                throw new OperationCanceledException();
+            if (input.Length == 0)
+                return picker.Selected;
+            if (input.StartsWith('/'))
             {
-                var selectAll = flat.Any(index => !state[index]);
-                foreach (var index in flat)
-                    state[index] = selectAll;
-                continue;
+                picker.Search = input[1..];
+                if (input.Length == 1)
+                    picker.Filter = 0;
             }
-
-            foreach (var token in input.Split(',', ' ', '，', '、', ';', '；'))
-            {
-                if (int.TryParse(token.Trim(), out var number) && number >= 1 && number <= flat.Count)
-                    state[flat[number - 1]] = !state[flat[number - 1]];
-            }
+            else if (input.Equals("f", StringComparison.OrdinalIgnoreCase))
+                picker.Filter = (picker.Filter + 1) % SkillPicker.Filters.Length;
+            else if (input.Equals("a", StringComparison.OrdinalIgnoreCase))
+                picker.Toggle(flat);
+            else
+                foreach (var token in input.Split(',', ' ', '，', '、', ';', '；'))
+                    if (int.TryParse(token, out var number) && number >= 1 && number <= flat.Count)
+                        picker.Toggle([flat[number - 1]]);
         }
     }
 
