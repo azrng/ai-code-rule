@@ -89,6 +89,8 @@ public sealed class SpectreConsoleUiInteractiveTests
         var result = new SpectreConsoleUi(console).ChooseManyGrouped("技能选择",
             [new("aa", ""), new("bb", ""), new("cc", "")], [new("全部", [0, 1, 2])], [0]);
         Assert.Equal([0, 1], result);
+        // 首次按键搜索 b 后 aa 即被隐藏，只有读键前绘制首屏才能看到它。
+        Assert.Contains("aa", console.Output, StringComparison.Ordinal);
     }
 
     [Fact]

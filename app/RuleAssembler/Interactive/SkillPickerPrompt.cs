@@ -15,6 +15,8 @@ internal sealed class SkillPickerPrompt(IAnsiConsole console, SkillPicker picker
         RefreshRows();
         console.Live(Render()).AutoClear(true).Start(context =>
         {
+            // 首次读键会阻塞，先显示完整列表，后续按键由 UpdateTarget 刷新。
+            context.Refresh();
             while (true)
             {
                 var key = console.Input.ReadKey(true) ?? throw new OperationCanceledException();
