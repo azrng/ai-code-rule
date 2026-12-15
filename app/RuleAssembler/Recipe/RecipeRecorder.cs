@@ -159,6 +159,7 @@ internal sealed class RecipeRecorder
         return family switch
         {
             "dotnet-backend" => "dotnet",
+            "dotnet-package" => "dotnet",
             "python-backend" => "python",
             "web-fullstack" => "webstack",
             "hybrid-app" => "hybrid",

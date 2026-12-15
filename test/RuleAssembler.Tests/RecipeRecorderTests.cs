@@ -170,6 +170,8 @@ public sealed class RecipeRecorderTests : IDisposable
         Assert.Equal("hybrid", RecipeRecorder.StackKeyFor("hybrid-app", "reactWailsExe"));
         Assert.Equal("flutter", RecipeRecorder.StackKeyFor("mobile", "flutterMobile"));
         Assert.Equal("python", RecipeRecorder.StackKeyFor("python-backend", "python"));
+        // 包仓库（类库 monorepo）同属 .NET 技术栈，缺这条会落到 minimal 模板丢 bin/obj 忽略
+        Assert.Equal("dotnet", RecipeRecorder.StackKeyFor("dotnet-package", "dotnet-nuget-library"));
         // Web 前后端分离同时包含 .NET 后端，不能只给 Node 模板
         Assert.Equal("webstack", RecipeRecorder.StackKeyFor("web-fullstack", "reactLinkdotNet-ai"));
         var template = GitignoreTemplates.Get("webstack");

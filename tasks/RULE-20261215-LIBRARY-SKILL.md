@@ -47,3 +47,7 @@
 ## 提交
 
 单提交落在 016b20e 之上，版本 3.38.5；不推送（推送时机由用户决定）。rule-audit-report.md / .json 为本地审计产物，不随提交。
+
+## 补遗（75ed31a，并入 3.38.5 不单独升版）
+
+`StackKeyFor` 的 family switch 缺 `dotnet-package` 映射——library 组合 `--recipe` 重放时 .gitignore 落 minimal 模板，丢 `[Bb]in/` / `[Oo]bj/` 等 .NET 忽略规则（首次真实重放暴露：在 D:/temp/skillsOutput/TextToolkit 演示项目按配方落规则 + 导入技能时 bin/obj 混入 git 暂存）。修复：映射补 `"dotnet-package" => "dotnet"` 一行 + `RecipeRecorderTests.StackKeyFor_MapsFamiliesToTemplates` 补断言；主仓 371 测试全绿（引擎变更不触 emit 基线）；演示项目删 .gitignore 重放后 .NET 模板齐全。本次演示同时实证：配方重放 8 规则文件 + 6 技能 13 文件落 `.zcode/skills/`、技能同步幂等（二次重放整体替换无残留）、项目 0 警告 2/2 测试通过。
