@@ -1,8 +1,8 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.38.4",
-    "last_updated": "2026-12-14"
+    "version": "3.38.5",
+    "last_updated": "2026-12-15"
   },
   "schema_version": 3,
   "line_ending": "LF",
@@ -39,6 +39,7 @@
     { "id": "aspnet-core", "group": ".NET 后端", "when": { "backend": "dotnet" } },
     { "id": "console-di", "group": ".NET 后端", "when": [{ "backend": "dotnet", "shell": "electron" }, { "frontend": "console" }] },
     { "id": "onion-architecture", "group": ".NET 后端", "when": { "backend": "dotnet", "arch-style": "layered" } },
+    { "id": "dotnet-library", "group": ".NET 后端", "when": { "form": "library", "backend": "dotnet" } },
     { "id": "azrng-efcore", "group": ".NET 后端", "when": { "backend": "dotnet" } },
     { "id": "maf", "group": ".NET 后端", "when": [{ "backend": "dotnet", "ai-capability": "yes" }] },
     { "id": "mudblazor", "group": ".NET 后端", "when": { "frontend": "blazor" } },

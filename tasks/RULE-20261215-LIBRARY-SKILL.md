@@ -1,0 +1,49 @@
+# RULE-20261215-LIBRARY-SKILL 单类库简单分层批（dotnet-library 技能）
+
+2026-12-15 承接用户提问：洋葱架构技能适合中大型多项目方案，「单个类库 + 简单分层」的项目该单独做技能还是写进洋葱。用户明确诉求：一个类库、简单分层。经核实维度事实后给方向判断，用户经问答拍板三项，随后按计划实施。版本 3.38.4 → 3.38.5；规则内容变更刷 emit 基线。
+
+## 核对到的事实
+
+- `form=library` 被 constraints 钳死为 `backend=dotnet / arch-style=single`（manifest constraints 节），而 onion-architecture 技能登记 `when: {backend: dotnet, arch-style: layered}`——类库组合永远预选不到洋葱技能；能预选洋葱的中大型项目又不是类库。往洋葱里塞「单类库分层」内容等于放进一个对该场景永不触发的手册。
+- onion SKILL.md「何时该拆/不该拆」已有隔离条款：单项目拆类库按该项目自身规则文件声明的分层口径执行，不套用九项目清单。
+- library 是唯一没有专属架构手册的后端形态（aspnet-core / avalonia / wpf / azrng-efcore 各管一摊）。
+- SkillCatalogTests 双向约束：manifest 登记必须可发现、未登记技能会让兜底组出现——目录与登记必须同批。
+- dotnet-nuget-library 组件只被同名兼容样例挂载，backend-AGENTS.md 改动只影响 1 个产物基线；片段 frontmatter（version/last_updated）跨历史多次正文修改保持冻结，版本纪律由 manifest `vars.version` 承载。
+- 版本落点：3.38.4 已被 manifest 占用、已发布最高 tag v3.38.3、3.39.0 被 RULE-20261204-DEPLOY-T2 预留——本批用 3.38.5。
+- 规则片段点名技能的指针先例在 dotnetBlazor / dotnetBlazorWebApp（「环境提供 xx skill 时优先遵循…否则以官方文档为准」），后端 arch 族本批为首个，沿用条件式措辞。
+
+## 逐条拍板（均经用户问答确认）
+
+- **单独新技能，不并入洋葱**：预选通路错开 + 参照系不同（洋葱是 9 项目 + 服务端横切手册，类库要的是单 csproj 内部分层 + 公开 API 收口），塞进洋葱违反拆分口径并稀释触发精度。
+- **「简单分层」形态 = 目录分层**：单 csproj 内建契约 / 实现 / 外部封装 / DI 扩展文件夹，依赖单向靠约定维持，与 dotnet-core-single 文件夹版同构、将来可平滑拆多项目。
+- **内容基调 = Azrng 生态口径**：异常体系、Options 启动期校验、`Add{能力}` 注册入口与既有规则条款对齐。
+- **技能 + 规则红线双平面**：红线进 backend-AGENTS.md 有强制力（含阶段 1 门控项），技能承载 how-to 手册与示例——符合「规范错放技能失去强制力」的归属判定。
+
+## 变更清单
+
+1. 新增 `skills/dotnet-skills/dotnet-library/SKILL.md`（单文件约 150 行，v1 不建 references/）：适用与不适用、分层全景（契约/实现边界 + 依赖由外向内 ASCII 图）、推荐目录结构（`Abstractions/` + `{能力}/` + `Infrastructure/` 按需 + `Extensions/`，带「以现状为准」前言）、与 dotnet-core-single / 多项目洋葱的映射表、核心规则 4 条（公开面收口 / 依赖单向 / 按需分层 / 一个能力一个注册入口）、`InternalsVisibleTo` 与 DI 扩展两段最小示例、Azrng 生态口径 4 条、演进阶梯（平铺 → 目录分层 → 接口实现两包 → 洋葱）、常见反模式表、深入参考。不提主构造函数（dotnet-best-practices 有相反建议，遵循仓库主构造函数禁令不引入冲突）。
+2. manifest skills 节点登记：`{ "id": "dotnet-library", "group": ".NET 后端", "when": { "form": "library", "backend": "dotnet" } }`；`vars.version` 3.38.4 → 3.38.5、`last_updated` 2026-12-15。
+3. `fragments/arch/dotnet-nuget-library/backend-AGENTS.md`：「包间依赖与版本」之后新增「包内分层红线（单包内部目录）」三条（按需分层不强制 / 契约目录零实现引用且禁止循环、单 csproj 无编译期隔离靠约定维持 / 技能指针 + 拆包依据衔接）；「常见任务入口」补「新建包骨架 / 决定包内目录与类落点」行；阶段 1 门控补「启用分层的包契约目录未引用实现目录类型」。片段 frontmatter 未动（既有实践）。
+4. `doc/技能变更日志.md` 新增 `## dotnet-library` 小节（生成条目，注明独立编写非上游导入）。
+5. 未动：skills/README.md（dotnet-skills 全家本就不列）、doc/skillsSource.md（自研非上游导入）、doc/skillsDoc/（设计记录归本文件）。
+
+## 验证记录
+
+- 完整重建 0 警告 0 错误。
+- 刷基线前全量：371 测试中 370 通过、`EmitBaselineTests` 1 失败（内容变更未刷基线的预期信号，差异 318 处）。
+- `UPDATE_EMIT_BASELINE=1 dotnet test --filter EmitBaseline` 后全量 371 通过 0 失败。
+- emit 基线：changed 318 / added 0 / removed 0——恰为版本戳轮换口径（与 COMIC-SYNC 版本批完全一致），dotnet-nuget-library 产物含真实内容变更。
+- `--check`：55 个兼容样例全部通过、内置技能校验 59 个（58 → 59，新技能登记与发现两侧一致）。
+- `--audit`：0 项发现（high 0 / low 0），新 SKILL.md 无围栏外失效本地链接。
+- 产物抽查：`--emit` 后 dotnet-nuget-library/backend-AGENTS.md 含新小节（L83）、任务入口（L20）、技能指针（L87），版本戳 3.38.5。
+
+## 例行收口
+
+- TASK.md 最近完成表新增本批行，删除最早一条（RULE-20261129-DEDUP）维持 8 行。
+- RULE-20261204-DEPLOY-T2 维持 3.39.0 预留，不受本批影响。
+- 本批为用户主动设计需求，非目标项目反馈承接，无回执。
+- 无 doc/ 索引行变更，FeatureToggleTests 字面量零触碰（实测全绿）。
+
+## 提交
+
+单提交落在 016b20e 之上，版本 3.38.5；不推送（推送时机由用户决定）。rule-audit-report.md / .json 为本地审计产物，不随提交。
