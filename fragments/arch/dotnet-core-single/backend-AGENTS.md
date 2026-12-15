@@ -117,6 +117,12 @@ Controllers → Application → Domain ← Infrastructure
 - 出现以下信号时，考虑按 `dotnetLayered` 模板拆分为多项目：多个宿主（Web API + Worker）、领域逻辑需要被其他服务复用、团队并行开发频繁冲突、需要编译期强制依赖方向
 - 文件夹与 `dotnetLayered` 各层一一对应（`Domain/` → IDomain / Domain、`Application/` → IApplication / Application、`Infrastructure/Data/` → EntityFramework、`Infrastructure/Adapters/` → Adapter、`Controllers/` → Service），拆分时可平滑迁移
 
+### 健康检查探针（宿主基线）
+
+- Web API 宿主必须带健康检查探针：`builder.Services.AddHealthChecks()` 注册；`app.MapHealthChecks("/health/alive")` 存活探针**不挂任何外部依赖检查**（进程活着即 200，供编排存活探测）；`app.MapHealthChecks("/health/ready", ...)` 就绪探针在引入数据库 / 缓存 / 消息队列等外部依赖时挂对应 `AddCheck(..., tags: ["ready"])` 并按 `ready` 标签过滤（`Predicate = check => check.Tags.Contains("ready")`），新增外部依赖时同步补 ready 检查
+- 探针是管道装配，直接写 Program.cs；不走 MVC 全局包装，返回原生健康状态即可，不另建 HealthController
+- 探针验证用 `WebApplicationFactory` 集成测试打真实端点断言 200（测试项目引 `Microsoft.AspNetCore.Mvc.Testing`；Program 供测试工厂访问需在 Program.cs 末尾补 `public partial class Program { }` 声明，缺声明工厂编译失败）
+
 ---
 
 ## 阶段 1 — 后端实现

@@ -44,6 +44,10 @@
 - 本批为用户主动设计需求，非目标项目反馈承接，无回执。
 - 无 doc/ 索引行变更，FeatureToggleTests 字面量零触碰（实测全绿）。
 
+## 补遗二（健康检查基线，3.38.6）
+
+单项目 API 演示（OrderApi，dotnet-core-single 组合）补健康检查时发现**规则缺口**：洋葱族有探针口径（onion-architecture 技能 HealthController 模板），dotnet-core-single 片段零条款——AI 生成单项目 API 不带健康检查（演示项目实证）。用户确认后落片：`arch/dotnet-core-single/backend-AGENTS.md`「按需使用与演进」后新增「健康检查探针（宿主基线）」三条（alive/ready 双探针语义 + 管道装配不走全局包装不另建 HealthController + WebApplicationFactory 集成测试含 `public partial class Program` 声明坑）。升 3.38.5 → 3.38.6；验证：完整重建 0 警告、刷基线前 EmitBaseline 恰 1 失败（预期信号）、刷新后 371 全绿、基线 318 条轮换无增删、--check 55 样例 59 技能、--audit 0 发现、emit 抽查产物 L148 起带新节 + 版本戳 3.38.6。演示项目 OrderApi 同步实测该基线（alive/ready 双端点 + 2 集成测试，6/6 通过）。3.38.5 与 3.38.6 一次推送一并生效（先例 FEEDBACK6/7）。
+
 ## 提交
 
 单提交落在 016b20e 之上，版本 3.38.5；不推送（推送时机由用户决定）。rule-audit-report.md / .json 为本地审计产物，不随提交。
