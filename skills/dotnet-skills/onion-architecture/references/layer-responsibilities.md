@@ -378,7 +378,7 @@ public class ConversationAppService : IConversationAppService
 ### Adapter（外部适配器层）
 **放**：外部系统调用的封装——`I{X}Adapter`（领域适配器）实现 + `IXxxHttpClient`（HTTP 客户端）实现。屏蔽第三方 API / 微服务 / SDK 的 HTTP/协议细节，对内暴露领域语义方法。
 **不放**：业务规则、用例编排（那是 AppService/DomainService 的活）；把 HttpClient/URL 直接暴露给业务层。
-**依赖**：IDomain（+ `Common.HttpClients`——`IHttpHelper` 当前核对 4.2.0，实际以目标项目锁定版本为准——或其它第三方 SDK 包）。`Adapter.csproj` 的项目引用只依赖 `IDomain`，外部能力所需 NuGet 包按需引用在 Adapter。
+**依赖**：IDomain（+ `Common.HttpClients` 的 `IHttpHelper`，或其它第三方 SDK 包）。`Adapter.csproj` 的项目引用只依赖 `IDomain`，外部能力所需 NuGet 包按需引用在 Adapter。
 **结对 + 两层**（复杂外部调用推荐）：
 - 领域适配器：接口 `I{X}Adapter` 在 `IDomain/Adapter/`，实现 `{X}Adapter : IScopedDependency, I{X}Adapter` 在 `Adapter/Services/`，方法用 **Bo**（`IDomain/Adapter/Bo/{外部系统}/`）。
 - HTTP 客户端包装（复杂场景可选）：接口 `I{X}HttpClient` 与实现 `{X}HttpClient : IScopedDependency, I{X}HttpClient` 都在 `Adapter/HttpClients/`，用 **Ho**（`Adapter/Ho/{外部系统}/`），注入 `IHttpHelper` 做真实 HTTP 调用。普通方法返回 `IHttpResult<T>`；需要响应头时优先调用 `IHttpHelper.SendAsync` 获取原始 `HttpResponseMessage`，需要更底层的 `ResponseHeadersRead` 或自定义管道时才在实现内使用原生 `HttpClient` / `IHttpClientFactory`。
@@ -729,9 +729,9 @@ Service 中如需提供 `wwwroot/index.html` 联调页，在 `MapControllers()` 
 
 ### Swagger 与静态文件装配
 
-Swagger 注册用 `services.AddDefaultSwaggerGen(title: "项目名称", showJwtToken: ...)`（Azrng.Swashbuckle，禁止直接引 Swashbuckle.AspNetCore；签名以锁定版本为准，优先查[包文档站 Azrng.Swashbuckle 页](https://azrng.github.io/nuget-packages/packages/Azrng.Swashbuckle.md)（含全部重载与版本更新记录），当前基线 0.5.0；站点不可达或未覆盖时回退锁定版本解包 XML / 源码核实）。`showJwtToken` 默认 `false`：开启会向 OpenAPI 文档声明全局 Bearer 安全要求（`AddSecurityRequirement`）、改变接口契约——**仅在认证方案就绪（已注册 JWT 认证 + 授权策略）后传 `true`**，并与 `app.UseAuthentication()` / `app.UseAuthorization()` 一起验证；无认证的服务保持默认，不要提前开启。
+Swagger 注册用 `services.AddDefaultSwaggerGen(title: "项目名称", showJwtToken: ...)`（Azrng.Swashbuckle，禁止直接引 Swashbuckle.AspNetCore；签名查[包文档站 Azrng.Swashbuckle 页](https://azrng.github.io/nuget-packages/packages/Azrng.Swashbuckle.md)（全部重载、默认行为速查表、版本更新记录），新增包取最新稳定版即可照抄，存量锁旧版与之不同时回退该版本解包 / 源码）。`showJwtToken` 默认 `false`：开启会向 OpenAPI 文档声明全局 Bearer 安全要求（`AddSecurityRequirement`）、改变接口契约——**仅在认证方案就绪（已注册 JWT 认证 + 授权策略）后传 `true`**，并与 `app.UseAuthentication()` / `app.UseAuthorization()` 一起验证；无认证的服务保持默认，不要提前开启。
 
-当前 `UseDefaultSwagger` 行为（0.5.0 文档站 + 反编译核实）：`onlyDevelopmentEnabled: true` 时仅当 `ASPNETCORE_ENVIRONMENT` 为 `Development` 才注册 Swagger（环境变量缺失时视为非开发环境直接跳过，0.5.0 修复了此场景 NRE）；传 `false`（默认值）时所有环境都注册。默认不传自定义 UI 配置时，UI 的 `RoutePrefix` 为空，即访问根路径 `/`；JSON 端点是 `/swagger/v1/swagger.json`；传入自定义 UI `action` 后内置默认配置全部失效，须自行调 `SwaggerEndpoint`。
+`UseDefaultSwagger` 行为（0.5.0 文档站 + 反编译双源核实，更高版本以分包页为准）：`onlyDevelopmentEnabled: true` 时仅当 `ASPNETCORE_ENVIRONMENT` 为 `Development` 才注册 Swagger（环境变量缺失时视为非开发环境直接跳过，0.5.0 修复了此场景 NRE）；传 `false`（默认值）时所有环境都注册。默认不传自定义 UI 配置时，UI 的 `RoutePrefix` 为空，即访问根路径 `/`；JSON 端点是 `/swagger/v1/swagger.json`；传入自定义 UI `action` 后内置默认配置全部失效，须自行调 `SwaggerEndpoint`。
 
 需要把 UI 放到 `/swagger` 时显式设置路由前缀：
 
@@ -822,7 +822,7 @@ Storage           → Core, EntityFramework                 ← 可选（文件/
 </ItemGroup>
 ```
 
-> 版本号是核实基线（Azrng.Core 2.0.0，源码核实），实际以解决方案锁定版本的还原结果为准；示例 API 与锁定版本不一致时，先按锁定版本的公开 API 与编译结果核对再接入。
+> `PackageReference` 必须带版本号（csproj 硬性要求），示例版本号仅供占位——新增包取 NuGet 最新稳定版的实际版本号填入，其签名按分包页核实。
 
 **依赖方向自检**：若发现内层项目（如 Core）要 `using` 外层（如 Application），说明分层错了，立刻停下来纠正。
 

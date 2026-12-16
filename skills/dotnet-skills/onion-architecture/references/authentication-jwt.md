@@ -6,7 +6,7 @@
 
 ## 包选型与用法
 
-- 认证包用 `Azrng.AspNetCore.Authentication.JwtBearer`（Service.csproj 引用，当前基线 1.5.0），**禁止**裸引 `Microsoft.AspNetCore.Authentication.JwtBearer` + 自写 token 生成器。
+- 认证包用 `Azrng.AspNetCore.Authentication.JwtBearer`（Service.csproj 引用，版本取最新稳定版），**禁止**裸引 `Microsoft.AspNetCore.Authentication.JwtBearer` + 自写 token 生成器。
 - 生成 / 校验 token 走 `IBearerAuthService`：登录用例所在 AppService 注入它发 token；它**没有自动注册**，需在 Startup 手动 `services.AddScoped<IBearerAuthService, JwtBearerAuthService>()`。
 - JWT 密钥要求 **≥32 位且 ≥8 种字符**（旧包文档「≥16」口径已过期，以锁定版本包内校验器实测为准）。
 - 需要「操作者从已认证身份解析」时，直接用 `Azrng.Core` 的 `ICurrentUser<TSubject>`（见 `layer-responsibilities.md → 当前用户上下文`），禁止自造同名抽象。
@@ -28,7 +28,7 @@ services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 services.AddScoped<IBearerAuthService, JwtBearerAuthService>();
 ```
 
-签名与配置节名以锁定版本为准（见本文件「包 API 以锁定版本为准」段）。
+签名与配置节名以实际引用版本为准（新增包直接查分包页 <https://azrng.github.io/nuget-packages/packages/Azrng.AspNetCore.Authentication.JwtBearer.md>，存量锁旧版与之不同时回退该版本解包，见 SKILL.md「包 API 以实际引用版本为准」）。
 
 ## 授权默认拒绝（FallbackPolicy 全局兜底）
 

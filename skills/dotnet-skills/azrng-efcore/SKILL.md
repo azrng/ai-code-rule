@@ -27,15 +27,13 @@ description: "Guide for using the Azrng Common.EFCore family of NuGet packages t
 
 数据访问项目（含 DbContext 的项目）引用：基础包 `Common.EFCore` + 对应 provider 包。实体所在项目引用 `Common.EFCore`（取基类/时间扩展）即可。
 
-```xml
-<!-- EntityFrameworkal 项目 -->
-<PackageReference Include="Common.EFCore" Version="1.8.0" />
-<PackageReference Include="Common.EFCore.PostgresSql" Version="1.8.0" />
-<!-- IDomain 项目（仅实体） -->
-<PackageReference Include="Common.EFCore" Version="1.8.0" />
+```bash
+# 不带版本号 = 取 NuGet 最新稳定版
+dotnet add package Common.EFCore
+dotnet add package Common.EFCore.PostgresSql
 ```
 
-> 以上版本是当前核实基线：`Common.EFCore` 1.8.0、PostgreSQL provider `Common.EFCore.PostgresSql` 1.8.0（2026-11 实测项目锁定版本，构建 / 迁移 / 仓储链路验证通过）。**包的注入签名 / 参数单位 / 自动注册范围以锁定版本解包 XML 或反射探测为准，本文档口径可能滞后于包版本**（如 `AddEntityFramework<T>` 已内含 UnitOfWork / Repository / 发号注册，不要重复手写）。其他 provider 按项目锁定版本核实 API 与行为，核实流程见文末「包 API 核实流程」。
+> **技能不固定包版本，一律取最新稳定版**（示例版本号会过期误导）。**注入签名 / 参数单位 / 自动注册范围查包文档站分包页**（<https://azrng.github.io/nuget-packages/>）；存量项目锁定的旧版本与分包页不同时，回退该版本解包 / 源码核实。本文档口径可能滞后于包版本（如 `AddEntityFramework<T>` 已内含 UnitOfWork / Repository / 发号注册，不要重复手写）。核实流程见文末「包 API 核实流程」。
 
 ### 2. 注入（Program.cs）
 
@@ -223,7 +221,7 @@ public class MenuRepository : BaseRepository<Menu>, IScopedDependency, IMenuRepo
 **LINQ 之外的原生 SQL 选型**（自定义仓储内部按此排序，均落 Storage 层实现；全部为可选项，触发门槛不满足不引入）：
 
 1. **LINQ 可表达**（含 JOIN / 分页 / 固定语义查询）→ `BaseRepository<T>` 上的 LINQ 方法语法，默认路径。
-2. **固定 SQL 的报表 / 多结果集 / 分页原生查询** → `Common.Dapper`（基线 0.2.0）：`AddDapper()`（Service 组合根注册）后注入 `IDapperRepository`——`QueryAsync<T>` / `QueryPagedAsync<T>` / `QueryMultipleAsync` / `ExecuteInTransactionAsync`。用它替代手写 Dapper 或 `FromSql`；实体 CRUD 仍走 `IBaseRepository`，不因「Dapper 快」迁移既有 EF 路径。
+2. **固定 SQL 的报表 / 多结果集 / 分页原生查询** → `Common.Dapper`：`AddDapper()`（Service 组合根注册）后注入 `IDapperRepository`——`QueryAsync<T>` / `QueryPagedAsync<T>` / `QueryMultipleAsync` / `ExecuteInTransactionAsync`。用它替代手写 Dapper 或 `FromSql`；实体 CRUD 仍走 `IBaseRepository`，不因「Dapper 快」迁移既有 EF 路径。
 3. **查询条件、表名或 SQL 模板运行时可配置（元数据驱动查询），或需要 SQL 解析 / 改写 / 权限条件注入** → `Azrng.DynamicSqlBuilder` + `Azrng.JSqlParser`：前者按条件片段列表（含 IN/NOT IN、排序、分页、COUNT）参数化拼装 `Sql + DynamicParameters`，后者把 SQL 解析为强类型 AST 做改写（如自动注入权限 WHERE）。引用形态：`Azrng.DynamicSqlBuilder` 独立成工程、随解决方案 ProjectReference 引入，`Azrng.JSqlParser` 为 NuGet 包。**触发门槛**：组件是独立工程且体量大，纯 CRUD 项目不引入；连接池等基础设施细节（如 `NpgsqlConnection` 对象池）同样收敛在 Storage/组合根，不向业务层暴露。
 4. **行锁（`FOR UPDATE`）等单一事务原语** → 维持现行口径：AppService 注入 DbContext，`BeginTransactionAsync()` + `FromSqlInterpolated`。
 
@@ -233,7 +231,7 @@ NEVER 手拼查询条件字符串（`$" ... WHERE {field} = '{value}'"` 式注�
 
 数据库 schema 变更用 SQL 脚本版本化管理（不走 EF Core 的 Code-First Migrations）。装 `Azrng.SqlMigration` 包，应用启动时自动按版本顺序执行未应用的脚本，已执行的记在版本日志表、不重复跑。
 
-**安装**（Service 项目，当前基线 0.6.1）：
+**安装**（Service 项目，版本取最新稳定版）：
 ```bash
 dotnet add package Azrng.SqlMigration
 ```
@@ -355,8 +353,8 @@ optionsBuilder.UseNpgsql(connectionString)
 
 当 NuGet 文档、技能示例和编译结果不一致时，按以下顺序核实，结论必须绑定具体包版本：
 
-1. 能联网时先查包文档站 <https://azrng.github.io/nuget-packages/>：索引 `llms.txt` 定位包 → 分包页 `packages/<程序集名>.md` 读用法、全部重载签名、默认行为速查表与版本更新记录。
-2. 站点不可达或页面未覆盖时，查看锁定版本的包 XML 文档、README 和传递依赖，确认类型、命名空间和公开签名。
+1. 先查包文档站 <https://azrng.github.io/nuget-packages/>：`llms.txt` 索引定位包 → 分包页 `packages/<程序集名>.md` 读用法、全部重载签名、默认行为速查表与版本更新记录（新增包取最新稳定版即可照抄）。
+2. 站点不可达、页面未覆盖，或项目锁定版本与分包页不同时，查看实际引用版本的包 XML 文档、README 和传递依赖，确认类型、命名空间和公开签名。
 3. 再建立最小可编译示例，优先用编译器确认泛型、委托和返回类型，不要只凭 IntelliSense 或旧代码猜测。
 4. 对运行时行为（路径、环境条件、静默跳过、结果过滤）补一个最小集成验证，并记录日志和实际响应。
 5. 只有源码和公开文档仍无法解释行为时，才使用反射或 IL 分析；不要把某一次反编译结果当成跨版本稳定契约。

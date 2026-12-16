@@ -113,7 +113,7 @@ Service 项目用与 `Program.cs` 平级的 `Startup.cs` 装配三件套（`Prog
 
 **业务异常速查**（`Azrng.Core.Exceptions`，默认按真实 HTTP 状态码返回；`CommonMvcConfig.UseHttpStateCode = false` 可统一 200）：参数/业务校验失败 `ParameterException`（400）、业务规则 `LogicBusinessException`（400）、资源不存在 `NotFoundException`（404）、未认证 `UnauthorizedException`（401）、无权限 `ForbiddenException`（403）。**ErrorCode 有版本差异**（Azrng.Core ≥ 2.0.0 才与状态码对齐；存量锁 `Common.EFCore` 1.7.x 时传递的旧版 `LogicBusinessException` code 为 `"500"`、`ForbiddenException` 无参构造为 `"401"`）——完整映射表、版本口径与前端判错约定（只判 `isSuccess`，不判 `code`）见 `references/result-packing-and-exceptions.md → 业务异常 → 结果映射`。
 
-> **包 API 以锁定版本为准**：Azrng 生态包的注入签名 / 参数单位 / 自动注册范围**能联网时先查包文档站 <https://azrng.github.io/nuget-packages/>（索引 `llms.txt` 定位包 → 分包页 `packages/<程序集名>.md` 读用法、全部重载签名、默认行为速查表与版本更新记录），站点不可达或未覆盖时以锁定版本解包 XML 或反射探测为准，本文档口径可能滞后于包版本**（已核实的易错事实清单见 `references/result-packing-and-exceptions.md`）。
+> **包 API 以实际引用版本为准**：新增包默认取 NuGet 最新稳定版，注入签名 / 参数单位 / 自动注册范围直接查包文档站分包页 <https://azrng.github.io/nuget-packages/>（`llms.txt` 索引 → `packages/<程序集名>.md`，含全部重载、默认行为速查表与版本更新记录）；存量项目锁定的版本与分包页不同时，回退该版本 nupkg 解包 / 源码 tag / 反射。本文档口径可能滞后于包版本（已核实的易错事实清单见 `references/result-packing-and-exceptions.md`）。
 
 ### AppService / 控制器写法（全局包装模式）
 
@@ -150,7 +150,7 @@ public Task<OrderDto> Get(long id)
 
 硬约束速记：
 
-- 认证包用 `Azrng.AspNetCore.Authentication.JwtBearer`（当前基线 1.5.0），**禁止**裸引微软包 + 自写 token 生成器。
+- 认证包用 `Azrng.AspNetCore.Authentication.JwtBearer`，**禁止**裸引微软包 + 自写 token 生成器。
 - 发 token 走 `IBearerAuthService`（登录用例所在 AppService 注入）；**无自动注册**，需在 Startup 手动 `services.AddScoped<IBearerAuthService, JwtBearerAuthService>()`。
 - JWT 密钥 **≥32 位且 ≥8 种字符**（旧包「≥16」口径已过期，以锁定版本包内校验器实测为准）。
 - 「操作者从已认证身份解析」直接用 `Azrng.Core` 的 `ICurrentUser<TSubject>`（见 `references/layer-responsibilities.md → 当前用户上下文`），禁止自造同名抽象。
@@ -301,15 +301,15 @@ public Task<MaterialDto> Upload(IFormFile file)
 - **事务该用 `IUnitOfWork` 还是直接注入 DbContext？** 多步原子写优先用 `IUnitOfWork.CommitTransactionAsync(async () => {...})`（自动开/提交/回滚）。目标仓库已有统一事务助手（含并发冲突 → 业务异常翻译）时一律走助手，不手写 Begin/Commit、不逐处自捕 `23505`/`40001`，**也不自建私有事务包装副本**（把助手代码复制进 AppService/DomainService 改名重用、或同解决方案并存多套 `InTransactionAsync` 式包装——第二套出现，冲突翻译/超时/隔离级别口径必然漂移）。只有需要原生 SQL / `FOR UPDATE` 行锁（如并发扣库存/抢购）才让 AppService 注入 DbContext 用 `BeginTransactionAsync()` + `FromSqlInterpolated`——这是 DbContext 跨层注入的少数合理场景。
 - **LINQ 之外的原生 SQL 怎么走？** 普通 JOIN、分页、固定语义查询走 `IBaseRepository` + 自定义仓储（azrng-efcore skill）；固定 SQL 的报表 / 多结果集 / 分页原生查询用 `Common.Dapper` 替代手写 Dapper / `FromSql`；查询条件、表名或 SQL 模板**运行时可配置**（元数据驱动查询）、或需要 SQL 解析/改写/权限条件注入时用 `Azrng.DynamicSqlBuilder` + `Azrng.JSqlParser`，不手写字符串拼接；手写 `FromSql` 拼接仅限行锁等单一事务原语场景（维持上一条口径）。选型细则与触发门槛见 azrng-efcore skill「自定义仓储」；均为可选项，纯 CRUD 项目不引入。
 - **控制器能不能调多个 AppService？** 可以，但要警惕——若一个请求要协调多个服务完成一个事务，说明该把编排逻辑下沉到一个 AppService（用 `IUnitOfWork` 包事务），控制器只调这一个。
-- **基础设施可选包速查**（均为可选项，不进「新项目骨架清单」；命中触发条件才引入，注册一律在 Service 组合根；包 API 以锁定版本解包 XML/源码为准）：
+- **基础设施可选包速查**（均为可选项，不进「新项目骨架清单」；命中触发条件才引入，版本一律取 NuGet 最新稳定版，注册一律在 Service 组合根；签名按上方「包 API 以实际引用版本为准」核实）：
 
   | 需求 | 选型 | 注册与落层 | 触发门槛 |
   |---|---|---|---|
-  | 分布式缓存 / 跨实例共享缓存 | `Common.Cache.Redis`（基线 3.1.0，`AddRedisCacheStore(Action<RedisCacheOptions>)` 注册 `IRedisProvider`/`ICacheProvider` 单例，KeyPrefix 隔离、含发布订阅） | 业务层依赖 `ICacheProvider` 接口（`Azrng.Cache.Core`）；引入 Redis 才新建 `Cache` 项目（与「该不该新建项目」一致） | 纯单实例用框架自带 `IMemoryCache` 即可，**不引包** |
-  | 对象存储落地 | `Azrng.S3Store`（基线 1.2.0，`AddS3Store(连接串 \| Action<S3StoreConfig>)`，`IStore`：上传/下载落盘/预签名 URL/桶策略，兼容 AWS/MinIO/OSS/COS） | 能力接口仍按「文件上传与外部存储」节定义在 Core，`S3Store` 实现注册在组合根、细节收敛 Storage | 对象存储需求出现时默认用本包，不再手写 SDK 调用 |
-  | 固定 SQL 报表 / 多结果集 / 分页原生查询 | `Common.Dapper`（基线 0.2.0，`AddDapper()` 注册 `IDapperRepository`：QueryAsync/QueryPagedAsync/多结果集/ExecuteInTransactionAsync） | 实现收敛 Storage 层自定义仓储 | 实体 CRUD 仍走 `IBaseRepository`，**不因「Dapper 快」迁移既有 EF 路径** |
+  | 分布式缓存 / 跨实例共享缓存 | `Common.Cache.Redis`（`AddRedisCacheStore(Action<RedisCacheOptions>)` 注册 `IRedisProvider`/`ICacheProvider` 单例，KeyPrefix 隔离、含发布订阅） | 业务层依赖 `ICacheProvider` 接口（`Azrng.Cache.Core`）；引入 Redis 才新建 `Cache` 项目（与「该不该新建项目」一致） | 纯单实例用框架自带 `IMemoryCache` 即可，**不引包** |
+  | 对象存储落地 | `Azrng.S3Store`（`AddS3Store(连接串 \| Action<S3StoreConfig>)`，`IStore`：上传/下载落盘/预签名 URL/桶策略，兼容 AWS/MinIO/OSS/COS） | 能力接口仍按「文件上传与外部存储」节定义在 Core，`S3Store` 实现注册在组合根、细节收敛 Storage | 对象存储需求出现时默认用本包，不再手写 SDK 调用 |
+  | 固定 SQL 报表 / 多结果集 / 分页原生查询 | `Common.Dapper`（`AddDapper()` 注册 `IDapperRepository`：QueryAsync/QueryPagedAsync/多结果集/ExecuteInTransactionAsync） | 实现收敛 Storage 层自定义仓储 | 实体 CRUD 仍走 `IBaseRepository`，**不因「Dapper 快」迁移既有 EF 路径** |
   | 运行时可配置动态 SQL / SQL 解析改写 | `Azrng.DynamicSqlBuilder` + `Azrng.JSqlParser`（细则见 azrng-efcore skill「自定义仓储」） | 实现落 Storage 层自定义仓储，连接池等基础设施细节收敛 Storage/组合根 | 组件体量大且独立成工程，**纯 CRUD 项目不引入** |
-  | SettingConfig 配置中心保护 | `Azrng.SettingConfig.BasicAuthorization`（基线 1.3.0，`AddSettingConfig(options => options.Authorization = new[] { new BasicAuthAuthorizationFilter(...) })`，多用户、密码 SHA1 哈希、可强制 SSL） | 依附 `Azrng.SettingConfig` 注册点 | 项目引入 SettingConfig 时**必须**挂认证，Dashboard 裸奔视为缺陷；未引入不涉及 |
+  | SettingConfig 配置中心保护 | `Azrng.SettingConfig.BasicAuthorization`（`AddSettingConfig(options => options.Authorization = new[] { new BasicAuthAuthorizationFilter(...) })`，多用户、密码 SHA1 哈希、可强制 SSL） | 依附 `Azrng.SettingConfig` 注册点 | 项目引入 SettingConfig 时**必须**挂认证，Dashboard 裸奔视为缺陷；未引入不涉及 |
 
 ## 依赖注入与中间件装配（Startup）
 
@@ -335,7 +335,7 @@ public class ProductAppService : IScopedDependency, IProductAppService  // ← I
 ```
 
 > 早期代码里逐个 `AddScoped<IXxx, Xxx>()` 的写法仍在（迁移过渡期），新代码用 `IScopedDependency` + 扫描注册，避免漏注册。控制器由 `AddControllers()` 自动发现，无需注册。
-> **Service.csproj 需引用的包**：`Azrng.AspNetCore.Core`（三件套 + `RegisterBusinessServices`）、对应的 `Common.EFCore.*` provider 包（如 `Common.EFCore.PostgresSql`）、`Azrng.SqlMigration`（SQL 迁移——接库即装，属骨架必装项，不因「暂无业务实体」延后，见下方「新项目骨架清单」）/ `Azrng.Swashbuckle`（Swagger）/ `Azrng.AspNetCore.Authentication.JwtBearer`（JWT，用法与装配见「认证与授权（JWT）」）/ `Azrng.Core.Json`（`ConfigureDefaultJson` + `IJsonSerializer`）/ `DotNetEnv`（仅本地 `.env` 开发配置）。如果代码直接写 `new NpgsqlConnection(...)`，Service 还应显式引用 `Npgsql`；不要依赖 provider 的传递引用。包的注入签名 / 参数单位 / 自动注册范围以锁定版本解包 XML 或反射探测为准（见「包 API 以锁定版本为准」）。
+> **Service.csproj 需引用的包**：`Azrng.AspNetCore.Core`（三件套 + `RegisterBusinessServices`）、对应的 `Common.EFCore.*` provider 包（如 `Common.EFCore.PostgresSql`）、`Azrng.SqlMigration`（SQL 迁移——接库即装，属骨架必装项，不因「暂无业务实体」延后，见下方「新项目骨架清单」）/ `Azrng.Swashbuckle`（Swagger）/ `Azrng.AspNetCore.Authentication.JwtBearer`（JWT，用法与装配见「认证与授权（JWT）」）/ `Azrng.Core.Json`（`ConfigureDefaultJson` + `IJsonSerializer`）/ `DotNetEnv`（仅本地 `.env` 开发配置）。如果代码直接写 `new NpgsqlConnection(...)`，Service 还应显式引用 `Npgsql`；不要依赖 provider 的传递引用。包的注入签名 / 参数单位 / 自动注册范围按实际引用版本查包文档站分包页核实（新增包默认取最新稳定版，见上方「包 API 以实际引用版本为准」）。
 
 ## 常见反模式（最易踩）
 
