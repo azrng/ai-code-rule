@@ -48,6 +48,10 @@
 
 单项目 API 演示（OrderApi，dotnet-core-single 组合）补健康检查时发现**规则缺口**：洋葱族有探针口径（onion-architecture 技能 HealthController 模板），dotnet-core-single 片段零条款——AI 生成单项目 API 不带健康检查（演示项目实证）。用户确认后落片：`arch/dotnet-core-single/backend-AGENTS.md`「按需使用与演进」后新增「健康检查探针（宿主基线）」三条（alive/ready 双探针语义 + 管道装配不走全局包装不另建 HealthController + WebApplicationFactory 集成测试含 `public partial class Program` 声明坑）。升 3.38.5 → 3.38.6；验证：完整重建 0 警告、刷基线前 EmitBaseline 恰 1 失败（预期信号）、刷新后 371 全绿、基线 318 条轮换无增删、--check 55 样例 59 技能、--audit 0 发现、emit 抽查产物 L148 起带新节 + 版本戳 3.38.6。演示项目 OrderApi 同步实测该基线（alive/ready 双端点 + 2 集成测试，6/6 通过）。3.38.5 与 3.38.6 一次推送一并生效（先例 FEEDBACK6/7）。
 
+## 补遗三（宿主装配基线，3.38.7）
+
+用户审阅单项目演示输出后指出两条不合理：① `app.UseHttpsRedirection()` 应去掉；② 应增加 Startup 文件。核实：UseHttpsRedirection 全仓规则零条款（纯 webapi 模板默认值无约束，AI 生成宿主会一直带）；dotnet-layered 有 Startup 分工口径（Program 只留宿主生命周期）而 dotnet-core-single 零条款。落片 `arch/dotnet-core-single/backend-AGENTS.md`：「宿主装配（Program 与 Startup 分工）」三条（Program/Startup 职责拆分与 dotnetLayered 同构、Startup 显式构造函数、禁写 UseHttpsRedirection 及其反代场景理由）；健康探针条款同步修（AddHealthChecks 进 RegisterServices、MapHealthChecks 进 SetupMiddlewares，消除「探针直接写 Program.cs」与拆分口径的冲突）。升 3.38.6 → 3.38.7；验证：重建 0 警告、刷基线前 EmitBaseline 恰 1 失败、刷新后 371 全绿、基线 318 条轮换无增删、--check 55 样例 59 技能、emit 抽查 L148 宿主装配 / L152 禁 HTTPS / L156 探针改写全就位且与 include 的 di-rules 自洽。演示项目 OrderApi 同步改造（新增 Startup.cs、Program.cs 收敛为宿主生命周期、去 UseHttpsRedirection，6/6 测试全绿）。
+
 ## 提交
 
 单提交落在 016b20e 之上，版本 3.38.5；不推送（推送时机由用户决定）。rule-audit-report.md / .json 为本地审计产物，不随提交。
