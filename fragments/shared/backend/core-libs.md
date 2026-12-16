@@ -1,4 +1,5 @@
 ### 核心库
+<!-- include: shared/common/azrng-package-docs.md -->
 - `Azrng.Core`：基础类库（实体基类、扩展方法、工具类、结果包装、异常体系）
 - `Azrng.Core.Json`：JSON 序列化（基于 `System.Text.Json`）
 - `Azrng.AspNetCore.Core`：API 基础设施（统一响应、模型校验、异常中间件）

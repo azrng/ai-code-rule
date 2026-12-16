@@ -23,6 +23,7 @@ dependencies: [agents-root]
 ### 核心库
 - `Azrng.Core`：基础类库（实体基类、扩展方法、工具类、结果包装、异常体系）
 - `Azrng.Core.Json`：JSON 序列化（基于 System.Text.Json）
+<!-- include: shared/common/azrng-package-docs.md -->
 
 ### 命令行解析
 - `System.CommandLine`：微软官方命令行解析库

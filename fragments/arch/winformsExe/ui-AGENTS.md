@@ -22,6 +22,7 @@ dependencies: [agents-root]
 ### 核心库
 - `Azrng.Core`：基础类库（实体基类、扩展方法、工具类、结果包装、异常体系、DI 标记接口），版本以 NuGet 最新正式版为准，不在规则中固定版本号
 - `Azrng.Core.Json`：JSON 序列化（基于 System.Text.Json），版本以 NuGet 最新正式版为准
+<!-- include: shared/common/azrng-package-docs.md -->
 
 ### UI 组件库选型
 - 默认组件库：`AntdUI`（Ant Design 风格，纯 GDI 矢量绘制、支持 DPI 适配与 AOT，Apache-2.0），具体控件清单以所引包版本文档为准

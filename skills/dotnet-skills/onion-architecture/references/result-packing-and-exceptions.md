@@ -34,7 +34,7 @@
 
 > `AddMvcResultPackFilter` 的忽略前缀按 URI 路径匹配，传值应以 `/` 开头，例如 `/swagger`。传入 `swagger` 可能不影响启动，但在首个结果过滤请求时才抛参数异常。
 
-> **包 API 以锁定版本为准**：Azrng 生态包的注入签名 / 参数单位 / 自动注册范围**以锁定版本解包 XML 或反射探测为准，本文档口径可能滞后于包版本**。已核实的易错事实：`AddMvcResultPackFilter` / `AddMvcModelVerifyFilter` 挂 `IServiceCollection`（不是 `AddControllers().Add…` 链式扩展）；`HttpClientOptions.Timeout` 单位是秒（int，不是 TimeSpan）；`IBearerAuthService` 无自动注册需手动 `AddScoped`；`AddEntityFramework<T>` 已内含 UnitOfWork / Repository / 发号注册，不重复手写。
+> **包 API 以锁定版本为准**：Azrng 生态包的注入签名 / 参数单位 / 自动注册范围**能联网时先查包文档站 <https://azrng.github.io/nuget-packages/>（索引 `llms.txt` → 分包页 `packages/<程序集名>.md`），站点不可达或未覆盖时以锁定版本解包 XML 或反射探测为准，本文档口径可能滞后于包版本**。已核实的易错事实：`AddMvcResultPackFilter` / `AddMvcModelVerifyFilter` 挂 `IServiceCollection`（不是 `AddControllers().Add…` 链式扩展）；`HttpClientOptions.Timeout` 单位是秒（int，不是 TimeSpan）；`IBearerAuthService` 无自动注册需手动 `AddScoped`；`AddEntityFramework<T>` 已内含 UnitOfWork / Repository / 发号注册，不重复手写。
 
 ## Startup 装配（标准模板见 references）
 
@@ -54,7 +54,7 @@ CORS 优先用 `Azrng.AspNetCore.Core` 内置扩展，不要手写原生 `AddCor
 
 ## Swagger 与静态文件装配
 
-Swagger 注册用 `services.AddDefaultSwaggerGen(title: "项目名称", showJwtToken: ...)`（Azrng.Swashbuckle，禁止直接引 Swashbuckle.AspNetCore；签名以锁定版本为准，当前基线 0.4.0，源码核实）。`showJwtToken` 默认 `false`：开启会向 OpenAPI 文档声明全局 Bearer 安全要求、改变接口契约——**仅在认证方案就绪后传 `true`**，并与 `app.UseAuthentication()` / `app.UseAuthorization()` 一起验证；无认证的服务保持默认（见 SKILL.md「新项目骨架清单」）。`UseDefaultSwagger` 行为细节（`onlyDevelopmentEnabled` 语义、默认路由前缀、`/swagger` 前缀写法、联调页静态文件）见 `layer-responsibilities.md → Swagger 与静态文件装配`。
+Swagger 注册用 `services.AddDefaultSwaggerGen(title: "项目名称", showJwtToken: ...)`（Azrng.Swashbuckle，禁止直接引 Swashbuckle.AspNetCore；签名以锁定版本为准，优先查[包文档站 Azrng.Swashbuckle 页](https://azrng.github.io/nuget-packages/packages/Azrng.Swashbuckle.md)，当前基线 0.5.0；站点不可达或未覆盖时回退锁定版本解包 XML / 源码核实）。`showJwtToken` 默认 `false`：开启会向 OpenAPI 文档声明全局 Bearer 安全要求、改变接口契约——**仅在认证方案就绪后传 `true`**，并与 `app.UseAuthentication()` / `app.UseAuthorization()` 一起验证；无认证的服务保持默认（见 SKILL.md「新项目骨架清单」）。`UseDefaultSwagger` 行为细节（`onlyDevelopmentEnabled` 语义、默认路由前缀、`/swagger` 前缀写法、联调页静态文件）见 `layer-responsibilities.md → Swagger 与静态文件装配`。
 
 ## 默认健康检查控制器
 

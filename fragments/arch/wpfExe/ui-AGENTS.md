@@ -22,6 +22,7 @@ dependencies: [agents-root]
 ### 核心库
 - `Azrng.Core`：基础类库（实体基类、扩展方法、工具类、结果包装、异常体系、DI 标记接口），版本以 NuGet 最新正式版为准，不在规则中固定版本号
 - `Azrng.Core.Json`：JSON 序列化（基于 System.Text.Json），版本以 NuGet 最新正式版为准
+<!-- include: shared/common/azrng-package-docs.md -->
 
 ### WPF-UI (Wpf.Ui)
 - NuGet 包：`WPF-UI`（最新稳定版；程序集与 C# 命名空间为 `Wpf.Ui`）

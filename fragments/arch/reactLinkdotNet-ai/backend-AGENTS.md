@@ -34,6 +34,7 @@ dependencies: [agents-root, ai-agents]
 - `Azrng.Core.Json`：JSON 序列化（基于 System.Text.Json）
 - `Azrng.AspNetCore.Core`：API 基础设施（统一响应、模型校验、异常中间件）
 - `Azrng.SqlMigration`：SQL 脚本迁移执行
+<!-- include: shared/common/azrng-package-docs.md -->
 - `Common.Cache.Redis`（可选）：Redis 缓存封装（基于 StackExchange.Redis），仅在引入缓存时使用
 
 ### AI 集成

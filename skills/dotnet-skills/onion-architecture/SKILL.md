@@ -113,7 +113,7 @@ Service 项目用与 `Program.cs` 平级的 `Startup.cs` 装配三件套（`Prog
 
 **业务异常速查**（`Azrng.Core.Exceptions`，默认按真实 HTTP 状态码返回；`CommonMvcConfig.UseHttpStateCode = false` 可统一 200）：参数/业务校验失败 `ParameterException`（400）、业务规则 `LogicBusinessException`（400）、资源不存在 `NotFoundException`（404）、未认证 `UnauthorizedException`（401）、无权限 `ForbiddenException`（403）。**ErrorCode 有版本差异**（Azrng.Core ≥ 2.0.0 才与状态码对齐；存量锁 `Common.EFCore` 1.7.x 时传递的旧版 `LogicBusinessException` code 为 `"500"`、`ForbiddenException` 无参构造为 `"401"`）——完整映射表、版本口径与前端判错约定（只判 `isSuccess`，不判 `code`）见 `references/result-packing-and-exceptions.md → 业务异常 → 结果映射`。
 
-> **包 API 以锁定版本为准**：Azrng 生态包的注入签名 / 参数单位 / 自动注册范围**以锁定版本解包 XML 或反射探测为准，本文档口径可能滞后于包版本**（已核实的易错事实清单见 `references/result-packing-and-exceptions.md`）。
+> **包 API 以锁定版本为准**：Azrng 生态包的注入签名 / 参数单位 / 自动注册范围**能联网时先查包文档站 <https://azrng.github.io/nuget-packages/>（索引 `llms.txt` 定位包 → 分包页 `packages/<程序集名>.md` 读用法、全部重载签名、默认行为速查表与版本更新记录），站点不可达或未覆盖时以锁定版本解包 XML 或反射探测为准，本文档口径可能滞后于包版本**（已核实的易错事实清单见 `references/result-packing-and-exceptions.md`）。
 
 ### AppService / 控制器写法（全局包装模式）
 

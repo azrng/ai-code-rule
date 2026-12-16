@@ -729,9 +729,9 @@ Service 中如需提供 `wwwroot/index.html` 联调页，在 `MapControllers()` 
 
 ### Swagger 与静态文件装配
 
-Swagger 注册用 `services.AddDefaultSwaggerGen(title: "项目名称", showJwtToken: ...)`（Azrng.Swashbuckle，禁止直接引 Swashbuckle.AspNetCore；签名以锁定版本为准，当前基线 0.4.0，源码核实）。`showJwtToken` 默认 `false`：开启会向 OpenAPI 文档声明全局 Bearer 安全要求（`AddSecurityRequirement`）、改变接口契约——**仅在认证方案就绪（已注册 JWT 认证 + 授权策略）后传 `true`**，并与 `app.UseAuthentication()` / `app.UseAuthorization()` 一起验证；无认证的服务保持默认，不要提前开启。
+Swagger 注册用 `services.AddDefaultSwaggerGen(title: "项目名称", showJwtToken: ...)`（Azrng.Swashbuckle，禁止直接引 Swashbuckle.AspNetCore；签名以锁定版本为准，优先查[包文档站 Azrng.Swashbuckle 页](https://azrng.github.io/nuget-packages/packages/Azrng.Swashbuckle.md)（含全部重载与版本更新记录），当前基线 0.5.0；站点不可达或未覆盖时回退锁定版本解包 XML / 源码核实）。`showJwtToken` 默认 `false`：开启会向 OpenAPI 文档声明全局 Bearer 安全要求（`AddSecurityRequirement`）、改变接口契约——**仅在认证方案就绪（已注册 JWT 认证 + 授权策略）后传 `true`**，并与 `app.UseAuthentication()` / `app.UseAuthorization()` 一起验证；无认证的服务保持默认，不要提前开启。
 
-当前 `UseDefaultSwagger` 行为（0.4.0 源码核实）：`onlyDevelopmentEnabled: true` 时仅当 `ASPNETCORE_ENVIRONMENT` 为 `Development` 才注册 Swagger；传 `false`（默认值）时所有环境都注册。默认不传自定义 UI 配置时，UI 的 `RoutePrefix` 为空，即访问根路径 `/`；JSON 端点是 `/swagger/v1/swagger.json`。
+当前 `UseDefaultSwagger` 行为（0.5.0 文档站 + 反编译核实）：`onlyDevelopmentEnabled: true` 时仅当 `ASPNETCORE_ENVIRONMENT` 为 `Development` 才注册 Swagger（环境变量缺失时视为非开发环境直接跳过，0.5.0 修复了此场景 NRE）；传 `false`（默认值）时所有环境都注册。默认不传自定义 UI 配置时，UI 的 `RoutePrefix` 为空，即访问根路径 `/`；JSON 端点是 `/swagger/v1/swagger.json`；传入自定义 UI `action` 后内置默认配置全部失效，须自行调 `SwaggerEndpoint`。
 
 需要把 UI 放到 `/swagger` 时显式设置路由前缀：
 
