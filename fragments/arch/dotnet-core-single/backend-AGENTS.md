@@ -119,14 +119,14 @@ Controllers → Application → Domain ← Infrastructure
 
 ### 宿主装配（Program 与 Startup 分工）
 
-- 装配职责拆两个文件，与 `dotnetLayered` 模板同构（拆分迁移零改动）：`Program.cs` 只留宿主生命周期——`CreateBuilder` → 调 `Startup.RegisterServices` → `Build` → 调 `Startup.SetupMiddlewares` → `Run`；所有服务注册（AddControllers / AddHealthChecks / AddOpenApi / AddScoped 业务服务等）进 `Startup.RegisterServices(IServiceCollection)`，所有中间件与管道顺序进 `Startup.SetupMiddlewares(WebApplication)`；已拆分后禁止把注册或管道内容搬回 Program.cs
-- `Startup` 不用主构造函数，写显式构造函数（与 `dotnetLayered` 口径一致，组合根类不豁免）
+- 装配职责拆两个文件，与 `dotnetLayered` 模板同构（拆分迁移零改动）：`Program.cs` 只留宿主生命周期——`CreateBuilder` → `new Startup(builder.Configuration, builder.Environment)` → 调 `Startup.RegisterServices` → `Build` → 调 `Startup.SetupMiddlewares` → `Run`；所有服务注册（AddControllers / AddHealthChecks / AddOpenApi / AddScoped 业务服务等）进 `Startup.RegisterServices(IServiceCollection)`，所有中间件与管道顺序进 `Startup.SetupMiddlewares(WebApplication)`；已拆分后禁止把注册或管道内容搬回 Program.cs
+- `Startup` 按模板写显式构造函数注入 `IConfiguration` 与 `IWebHostEnvironment`（`private readonly` 字段，禁主构造函数，组合根类不豁免）；minimal hosting 无框架自动激活，由 Program 显式传入 `builder.Configuration` / `builder.Environment`。配置与环境读取一律走注入实例（连接串 `_configuration.GetConnectionString(...)`、开发态判断 `_environment.IsDevelopment()`），禁止在 Startup 里 `new ConfigurationBuilder` 或读静态配置全局状态
 - 不写 `app.UseHttpsRedirection()`（模板默认值必须移除）：HTTPS 终结由反向代理 / 网关 / 部署侧统一处理；容器内通常只监听 http，应用内重定向在反代场景会把请求重定向到容器内不可达地址，未配置 https 端口时还会刷「无法确定重定向端口」告警噪音
 
-### 健康检查探针（宿主基线）
+### 健康检查控制器（宿主基线）
 
-- Web API 宿主必须带健康检查探针：`AddHealthChecks()` 注册进 `Startup.RegisterServices`；`MapHealthChecks("/health/alive")` 存活探针**不挂任何外部依赖检查**（进程活着即 200，供编排存活探测）；`MapHealthChecks("/health/ready", ...)` 就绪探针在引入数据库 / 缓存 / 消息队列等外部依赖时挂对应 `AddCheck(..., tags: ["ready"])` 并按 `ready` 标签过滤（`Predicate = check => check.Tags.Contains("ready")`），新增外部依赖时同步补 ready 检查；两个 `MapHealthChecks` 都放 `Startup.SetupMiddlewares`
-- 探针返回原生健康状态，不走 MVC 全局包装，不另建 HealthController
+- Web API 宿主默认提供 `HealthController`（与 `dotnetLayered` 模板同口径）：`[ApiController]` + `[Route("api/[controller]")]`（即 `/api/health/alive`、`/api/health/ready`），`sealed` 类；`alive` 只表示进程仍能响应，**不依赖任何外部服务**；`ready` 表示服务已完成启动，需要核对数据库等依赖时在该端点接入对应检查，不挪到 alive
+- 两个探针 action 返回裸 JSON（`return Ok(new { status = "ok" })`）并标 `[NoWrapper]`（`Azrng.AspNetCore.Core.Filter`），避免被全局结果包装器改写；整控制器无鉴权需求时 `[AllowAnonymous]` 标注上移到类级；探针不走 `AddHealthChecks` 中间件、不建独立 HealthChecks 管道
 - 探针验证用 `WebApplicationFactory` 集成测试打真实端点断言 200（测试项目引 `Microsoft.AspNetCore.Mvc.Testing`；Program 供测试工厂访问需在 Program.cs 末尾补 `public partial class Program { }` 声明，缺声明工厂编译失败）
 
 ---

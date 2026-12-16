@@ -52,6 +52,10 @@
 
 用户审阅单项目演示输出后指出两条不合理：① `app.UseHttpsRedirection()` 应去掉；② 应增加 Startup 文件。核实：UseHttpsRedirection 全仓规则零条款（纯 webapi 模板默认值无约束，AI 生成宿主会一直带）；dotnet-layered 有 Startup 分工口径（Program 只留宿主生命周期）而 dotnet-core-single 零条款。落片 `arch/dotnet-core-single/backend-AGENTS.md`：「宿主装配（Program 与 Startup 分工）」三条（Program/Startup 职责拆分与 dotnetLayered 同构、Startup 显式构造函数、禁写 UseHttpsRedirection 及其反代场景理由）；健康探针条款同步修（AddHealthChecks 进 RegisterServices、MapHealthChecks 进 SetupMiddlewares，消除「探针直接写 Program.cs」与拆分口径的冲突）。升 3.38.6 → 3.38.7；验证：重建 0 警告、刷基线前 EmitBaseline 恰 1 失败、刷新后 371 全绿、基线 318 条轮换无增删、--check 55 样例 59 技能、emit 抽查 L148 宿主装配 / L152 禁 HTTPS / L156 探针改写全就位且与 include 的 di-rules 自洽。演示项目 OrderApi 同步改造（新增 Startup.cs、Program.cs 收敛为宿主生命周期、去 UseHttpsRedirection，6/6 测试全绿）。
 
+## 补遗四（洋葱口径全投影 + 探针改控制器，3.38.8）
+
+用户定调「单项目组合多参考洋葱：类库拆分不用那么明细，但大多数规则都要」，随后两轮审阅修正：① Startup 参考洋葱模板注入 `IConfiguration`（+ `IWebHostEnvironment`，`new Startup(builder.Configuration, builder.Environment)` 显式传入——minimal hosting 无框架自动激活）；② DI 改 azrng 批量注入（`IScopedDependency` + `RegisterBusinessServices`，替代逐个 AddScoped）；③ 健康检查**推翻补遗三的中间件版**，改洋葱 HealthController 口径。规则层落片：探针节整节重写为「健康检查控制器（宿主基线）」（`/api/health/alive|ready`、`sealed` + `[AllowAnonymous]` 类级 + `[NoWrapper]` 裸 JSON、不走 AddHealthChecks 中间件）；宿主装配节补 IConfiguration/IWebHostEnvironment 注入形态与「禁 new ConfigurationBuilder / 静态配置」。核实：core-single 片段本就 include response-format（三件套）与 di-rules（批量注入）——洋葱横切口径规则层已覆盖，本次缺口只在探针节与装配细节。升 3.38.7 → 3.38.8；验证：重建 0 警告、刷基线前 EmitBaseline 恰 1 失败、刷新后 371 全绿、基线 318 条轮换无增删、--check 55 样例 59 技能。演示项目 OrderApi 完整对齐洋葱口径：引 Azrng.Core 2.2.0 + Azrng.AspNetCore.Core 1.6.0（nuget.org 公开可得）、ProductAppService 标 IScopedDependency、Startup 注册三件套（AddMvcResultPackFilter + AddMvcModelVerifyFilter + UseGlobalException 最外层）、异常改 Azrng 体系（NotFoundException/ParameterException，删自定义异常类）、HealthController 按洋葱模板；测试 9/9 含三件套消费方集成验证（成功包装 isSuccess=true、业务异常 404 失败包装非裸 500、参数校验失败包装、探针 [NoWrapper] 裸 JSON 无 isSuccess 字段）。用户曾手改 Startup（AddHealthChecks + /api/health 路径），按其控制器指令重写覆盖。
+
 ## 提交
 
 单提交落在 016b20e 之上，版本 3.38.5；不推送（推送时机由用户决定）。rule-audit-report.md / .json 为本地审计产物，不随提交。
