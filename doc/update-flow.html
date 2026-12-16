@@ -48,6 +48,9 @@
   .node { position: relative; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 16px; max-width: 560px; width: fit-content; box-shadow: 0 1px 3px rgb(15 23 42 / 7%); text-align: center; }
   .node .t { font-size: 13.5px; font-weight: 600; }
   .node .d { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.55; }
+  /* 节点说明里指向其它文档的引用链接 */
+  .node .d a { color: #1d4ed8; text-decoration: none; border-bottom: 1px dashed #93c5fd; }
+  .node .d a:hover { border-bottom-style: solid; }
   .node .refs { font-family: var(--mono); font-size: 10.5px; color: #94a3b8; margin-top: 6px; }
   .node .id { position: absolute; top: -10px; left: -10px; background: #1e293b; color: #fff; font-size: 11px; font-family: var(--mono); min-width: 30px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
 
@@ -481,11 +484,14 @@
 
         <div class="phase"><span>阶段 D · 交互会话（InteractiveSession）</span></div>
 
-        <div class="node" style="max-width:640px;">
+        <div class="node" style="max-width:720px; text-align:left;">
           <div class="id">D1</div>
-          <div class="t">交互会话</div>
-          <div class="d">项目检测 → 两级选择（形态 / 家族 → 检测器候选）→ 生成 AGENTS.md / 子规则 / .ai-rule-profile.json → Skills 树形多选导入（Codex / ZCode / Claude Code / pi）→ 可 --recipe / --upgrade 重放</div>
-          <div class="refs">Program.cs:54</div>
+          <div class="t" style="text-align:center;">交互会话</div>
+          <div class="d">首页按当前目录配方（<code>.ai-rule-profile.json</code>）分三态：尚未初始化 / 已有配方 / 配方异常或 exe 落后于配方。<br>
+            初始化：自动检测 → 使用推荐组合、补答缺失维度或组件问答（只问仍有分歧的维度）→ 能力开关 → 预览确认 → 生成 AGENTS.md / 子规则 / .ai-rule-profile.json → 可选追加 Skills（Codex / ZCode / Claude Code / pi）。<br>
+            已有配方：按配方升级、管理 Skills、调整能力，或换栈并对账旧产物；之后可用 --recipe / --upgrade 重放。<br>
+            每个菜单选择的完整场景见 <a href="exe启动场景手册.html#s3">exe启动场景手册</a> 03–05 节。</div>
+          <div class="refs">Program.cs:59 · InteractiveSession.cs</div>
         </div>
 
       </div>
