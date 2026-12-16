@@ -63,3 +63,13 @@
 ## 补遗（75ed31a，并入 3.38.5 不单独升版）
 
 `StackKeyFor` 的 family switch 缺 `dotnet-package` 映射——library 组合 `--recipe` 重放时 .gitignore 落 minimal 模板，丢 `[Bb]in/` / `[Oo]bj/` 等 .NET 忽略规则（首次真实重放暴露：在 D:/temp/skillsOutput/TextToolkit 演示项目按配方落规则 + 导入技能时 bin/obj 混入 git 暂存）。修复：映射补 `"dotnet-package" => "dotnet"` 一行 + `RecipeRecorderTests.StackKeyFor_MapsFamiliesToTemplates` 补断言；主仓 371 测试全绿（引擎变更不触 emit 基线）；演示项目删 .gitignore 重放后 .NET 模板齐全。本次演示同时实证：配方重放 8 规则文件 + 6 技能 13 文件落 `.zcode/skills/`、技能同步幂等（二次重放整体替换无残留）、项目 0 警告 2/2 测试通过。
+
+## 补遗五（Adapter Bo/Ho 红线 + 必填配置快速失败，3.38.10）
+
+用户审阅 OrderApi（dotnet-core-single 组合演示）定调两条缺口 + 一条技能路由口径：
+
+- **A：外部适配器 Bo/Ho 红线**。OrderApi 实操里 AI 已按洋葱族口径写出 `Domain/Adapters/Bo/Frankfurter/CurrencyRateBo.cs` 与 `Infrastructure/Adapters/Ho/Frankfurter/RateResponseHo.cs`，但 dotnet-core-single 规则文件只有 `Domain/Adapters/`、`Infrastructure/Adapters/` 两行，Bo/Ho 子目录无登记——单项目产物里该口径全靠 onion-architecture 技能带，规则无防线。落点：目录表补 `Domain/Adapters/Bo/{外部系统}/`、`Infrastructure/Adapters/Ho/{外部系统}/` 两行（命名 `{名称}Bo.cs` / `{名称}Ho.cs`，与演示一致）；「宿主装配」前的正文补红线：Adapter 接口签名与对外返回值一律 Bo，Ho 只在 `Infrastructure/Adapters/` 内出现，Application / Controllers 引用 Ho 即依赖方向违规（与 dotnetLayered 的 Adapter 层规则同口径，单项目无编译期隔离更需明文）。
+- **B：必填配置启动期快速失败**。演示 Startup 已写 `GetConnectionString("Default") ?? throw new InvalidOperationException("缺少连接字符串 ConnectionStrings:Default")`，规则无此条款。落点：「宿主装配（Program 与 Startup 分工）」补一条——启动必需配置在 `RegisterServices` 读取处即校验、缺失立即抛错，禁止空值/默认值兜底带病启动到首个请求才暴露；配置项多时改 `IValidateOptions<T>` 启动期一次性校验。与分层族既有门控「文件夹依赖方向未被破坏」互补，不新增阶段。
+- **C：技能路由（用户拍板：不改）**。曾提案把 `skills.onion-architecture.when` 扩到 `single` 让单项目组合预选洋葱技能 + SKILL.md 加单项目适用段，用户否决：「单项目的时候不会引用洋葱 skills」——单项目组合归 dotnet-core-single 规则文件自足（A/B 两条就是把洋葱族口径投影进该文件），onion 技能维持 `arch-style:layered` 专用（多项目组合）。OrderApi 演示此前导入的 6 技能含 onion 属旧配方产物，3.38.10 起重放不再带入。
+
+版本：在制品 3.38.9 被未提交的 avalonia 批次占用，本批用 3.38.10；emit 基线在 3.38.10 时间戳下重生成，同时含 avalonia 在制品片段的散列（该批次单独提交时基线已随其刷新，属仓库既有纪律）。

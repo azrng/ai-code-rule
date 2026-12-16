@@ -85,11 +85,13 @@ project-root/
 | `Domain/Entities/` | EF Core 实体，继承 Azrng 基类，一个实体一个文件 | `{实体名}.cs` |
 | `Domain/Enums/` | 跨模块复用的枚举；仅服务单个 DTO 的可随主类型 | `{枚举名}.cs` |
 | `Domain/Adapters/` | 外部服务适配器接口 | `I{名称}Adapter.cs` |
+| `Domain/Adapters/Bo/{外部系统}/` | 适配器对外的业务对象（接口签名与返回值用） | `{名称}Bo.cs` |
 | `Domain/{业务域}/` | 领域服务接口与实现（被多个 AppService 复用的公共领域操作） | `I{X}DomainService.cs`、`{X}DomainService.cs` |
 | `Application/{业务域}/` | 应用服务接口与实现（用例编排、DTO 与实体映射） | `I{业务域}AppService.cs`、`{业务域}AppService.cs` |
 | `Application/{业务域}/Dto/` | 请求 / 响应 / 查询参数，Request 与 Response 各自独立文件 | `CreateOrderRequest.cs`、`OrderDetailResponse.cs`、`OrderQuery.cs` |
 | `Infrastructure/Data/` | DbContext、EF Core 实体配置 | `{项目名}DbContext.cs`、`{实体名}Etc.cs`（继承 Azrng 配置基类） |
 | `Infrastructure/Adapters/` | 适配器实现（HTTP 调用、第三方 SDK 封装） | `{名称}Adapter.cs` |
+| `Infrastructure/Adapters/Ho/{外部系统}/` | 外部协议传输对象（仅 Adapter 内部使用） | `{名称}Ho.cs` 或 `{名称}ResponseHo.cs` |
 | `Infrastructure/Storage/` | 文件 / 对象存储封装 | `{名称}Storage.cs` |
 | `Controllers/` | API 控制器，仅做 HTTP 编排，不含业务逻辑 | `{资源}Controller.cs` |
 | `Workers/` | 后台任务（BackgroundService），仅调度、编排走 AppService，口径见「后台任务（Worker）基线」 | `{业务域}Worker.cs` |
@@ -109,6 +111,7 @@ Controllers → Application → Domain ← Infrastructure
 - `Application/`：可引用 `Domain/`；禁止引用 `Controllers/`、`Middleware/`，禁止出现 `HttpContext` 等 HTTP 相关类型
 - `Infrastructure/`：可引用 `Domain/`（实体、适配器接口）；禁止引用 `Application/`、`Controllers/`
 - `Controllers/`：只注入 `Application/` 的 `I*AppService`；禁止注入 DbContext、`IBaseRepository<T>` 或 Infrastructure 实现类
+- Adapter 契约红线：`I{X}Adapter` 接口签名与适配器对外返回值一律用业务对象 Bo（`Domain/Adapters/Bo/{外部系统}/`），外部协议传输对象 Ho 定义在 `Infrastructure/Adapters/Ho/{外部系统}/`、只在适配器实现内部完成 Ho↔Bo 转换；`Application/`、`Controllers/` 引用 Ho 类型即依赖方向违规——外部报文结构变更只消化在 Adapter 内，不波及业务层（与 `dotnetLayered` 的 Adapter 层规则同口径，单项目无编译期隔离更需明文自查）
 - 实体只在 AppService / DomainService 与数据访问之间流动，禁止作为 API 返回值
 
 ### 按需使用与演进
@@ -122,6 +125,7 @@ Controllers → Application → Domain ← Infrastructure
 - 装配职责拆两个文件，与 `dotnetLayered` 模板同构（拆分迁移零改动）：`Program.cs` 只留宿主生命周期——`CreateBuilder` → `new Startup(builder.Configuration, builder.Environment)` → 调 `Startup.RegisterServices` → `Build` → 调 `Startup.SetupMiddlewares` → `Run`；所有服务注册（AddControllers / AddHealthChecks / AddOpenApi / AddScoped 业务服务等）进 `Startup.RegisterServices(IServiceCollection)`，所有中间件与管道顺序进 `Startup.SetupMiddlewares(WebApplication)`；已拆分后禁止把注册或管道内容搬回 Program.cs
 - `Startup` 按模板写显式构造函数注入 `IConfiguration` 与 `IWebHostEnvironment`（`private readonly` 字段，禁主构造函数，组合根类不豁免）；minimal hosting 无框架自动激活，由 Program 显式传入 `builder.Configuration` / `builder.Environment`。配置与环境读取一律走注入实例（连接串 `_configuration.GetConnectionString(...)`、开发态判断 `_environment.IsDevelopment()`），禁止在 Startup 里 `new ConfigurationBuilder` 或读静态配置全局状态
 - 不写 `app.UseHttpsRedirection()`（模板默认值必须移除）：HTTPS 终结由反向代理 / 网关 / 部署侧统一处理；容器内通常只监听 http，应用内重定向在反代场景会把请求重定向到容器内不可达地址，未配置 https 端口时还会刷「无法确定重定向端口」告警噪音
+- 启动必需的配置项（数据库连接串、外部服务基址等）在 `RegisterServices` 读取处即校验、缺失立即抛错终止启动（`_configuration.GetConnectionString("Default") ?? throw new InvalidOperationException("缺少连接字符串 ConnectionStrings:Default")`）：禁止用空值或默认值兜底让宿主带病启动、到首个请求 / 首次连接才暴露；配置项较多时改用 `IValidateOptions<T>` 在启动期一次性校验，非法配置快速失败并输出可定位原因
 
 ### 健康检查控制器（宿主基线）
 
