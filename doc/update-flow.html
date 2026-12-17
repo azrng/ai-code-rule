@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>use-ai-rule exe 启动 / 自更新流程 —— 现状实现</title>
+<title>use-ai-rule exe 启动 / 自更新流程 —— 当前实现</title>
 <style>
   :root {
     --line: #94a3b8;
@@ -23,13 +23,14 @@
   header h1 { font-size: 22px; letter-spacing: 0.5px; }
   header .sub { color: var(--muted); font-size: 13px; margin-top: 6px; }
   header .sub code { font-family: var(--mono); font-size: 12px; background: #e2e8f0; padding: 1px 6px; border-radius: 4px; }
-  .toggle { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: #6d28d9; background: #f5f3ff; border: 1px dashed #a78bfa; padding: 5px 14px; border-radius: 999px; cursor: pointer; user-select: none; }
-  .toggle input { accent-color: #7c3aed; }
+  header .sub a { color: #1d4ed8; text-decoration: none; border-bottom: 1px dashed #93c5fd; }
+  header .sub a:hover { border-bottom-style: solid; }
 
   .layout { display: flex; gap: 22px; align-items: flex-start; }
   .flow-col { flex: 1; min-width: 0; }
-  .facts { width: 320px; flex: none; position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; }
-  @media (max-width: 1080px) { .layout { flex-direction: column-reverse; } .facts { width: 100%; position: static; flex-direction: row; flex-wrap: wrap; } .facts .panel { flex: 1; min-width: 280px; } }
+  /* 右侧速览栏可能高于视口：粘性定位下允许内部滚动，保证底部条目可达 */
+  .facts { width: 320px; flex: none; position: sticky; top: 16px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 32px); overflow-y: auto; }
+  @media (max-width: 1080px) { .layout { flex-direction: column-reverse; } .facts { width: 100%; position: static; flex-direction: row; flex-wrap: wrap; max-height: none; overflow: visible; } .facts .panel { flex: 1; min-width: 280px; } }
 
   .panel { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgb(15 23 42 / 6%); }
   .panel h3 { font-size: 13px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
@@ -40,19 +41,51 @@
   .panel.diff li::before { content: '◆'; color: #a78bfa; }
   .panel code { font-family: var(--mono); font-size: 11px; background: #f1f5f9; padding: 0 4px; border-radius: 3px; }
 
+  /* 流程区：每一行是「主线 + 右侧支线」两列，同一行左右等高，支线竖线靠拉伸自动贯通 */
   .flow { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+  .rg { display: grid; grid-template-columns: minmax(0, 1fr) 250px; width: 100%; align-items: stretch; }
+  .rg > .m { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
+  .rg > .m.top { justify-content: flex-start; }
+  .rg > .m > .node:not(.decision) { margin-left: 12px; margin-right: 12px; }
+  .rg > .s { position: relative; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  .rg > .s.stack { justify-content: flex-start; }
+  .rg > .s.mergebox { flex-direction: row; align-items: center; gap: 8px; padding-right: 4px; }
+  /* 汇入线：从上一行支线节点的底部沿右缘下行到本行中线，再向左并入主线 */
+  .rg > .s.mergebox::before { content: ''; position: absolute; right: 4px; top: 0; height: 50%; width: 2px; background: var(--line); }
+  /* 支线节点靠拉伸取宽（不用 width:100%，那样右边距会被顶出去），右侧留 10px 给贯穿的竖线走 */
+  .rg > .s .node { width: auto; max-width: 100%; margin-right: 10px; text-align: left; padding: 8px 12px; }
+  .rg > .s .node .t { font-size: 12.5px; }
+  .rg > .s .node .d { font-size: 11px; }
+  /* 带支线连线的判定框铺满主线宽度，右边缘贴住支线，连线才不会悬空 */
+  .node.wide { width: 100%; max-width: 100%; }
+  /* 同行出口：判定框与出口框并排，连线自然贴着判定框右缘，与其中线对齐 */
+  .fork { display: flex; align-items: center; gap: 8px; width: 100%; }
+  .fork > .node:first-child { flex: 1 1 auto; min-width: 0; }
+  .fork > .edge { margin: 0; flex: none; }
+  .fork > .node:not(:first-child) { flex: none; width: 232px; margin-right: 12px; text-align: left; padding: 8px 12px; }
+  .fork > .node:not(:first-child) .t { font-size: 12.5px; }
+  .fork > .node:not(:first-child) .d { font-size: 11px; }
+  @media (max-width: 860px) { .rg { grid-template-columns: minmax(0, 1fr) 214px; } }
+  /* 窄屏（≤680px）规则放在样式表末尾：它覆盖的多条基础规则写在下面，同优先级时必须排在后面才生效 */
+
   .phase { display: flex; align-items: center; gap: 14px; width: 100%; margin: 26px 0 18px; }
   .phase::before, .phase::after { content: ''; flex: 1; border-top: 1px dashed #cbd5e1; }
   .phase span { background: #1e293b; color: #fff; padding: 5px 16px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+  /* 极窄屏阶段标题放不下时允许折行，两侧虚线随之收窄 */
+  @media (max-width: 420px) { .phase span { white-space: normal; text-align: center; } }
 
   .node { position: relative; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 16px; max-width: 560px; width: fit-content; box-shadow: 0 1px 3px rgb(15 23 42 / 7%); text-align: center; }
   .node .t { font-size: 13.5px; font-weight: 600; }
   .node .d { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.55; }
-  /* 节点说明里指向其它文档的引用链接 */
   .node .d a { color: #1d4ed8; text-decoration: none; border-bottom: 1px dashed #93c5fd; }
   .node .d a:hover { border-bottom-style: solid; }
+  .node .d code { font-family: var(--mono); font-size: 11px; background: rgb(15 23 42 / 6%); padding: 0 4px; border-radius: 3px; }
   .node .refs { font-family: var(--mono); font-size: 10.5px; color: #94a3b8; margin-top: 6px; }
+  /* 长标识符（函数名、路径）在窄屏无处可断时允许任意处断行，避免撑宽页面 */
+  .node .d, .node .refs, .node .goto, .facts { overflow-wrap: anywhere; }
   .node .id { position: absolute; top: -10px; left: -10px; background: #1e293b; color: #fff; font-size: 11px; font-family: var(--mono); min-width: 30px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+  /* N1–N3 沿用历史编号，用紫色标出与自登记 / 本地回退的对应 */
+  .node .id.n { background: #7c3aed; }
 
   .start { background: #1e293b; color: #fff; border-color: #1e293b; }
   .start .d { color: #cbd5e1; }
@@ -65,111 +98,131 @@
   .term-ok .t::before { content: '✓ '; color: #16a34a; }
   .term-exit { border-color: #94a3b8; background: #f1f5f9; border-style: dashed; }
 
-  .hook { display: none; margin-top: 8px; border: 1.5px dashed #a78bfa; background: #f5f3ff; color: #6d28d9; font-size: 11.5px; padding: 5px 10px; border-radius: 8px; line-height: 1.5; text-align: left; }
-  .hook::before { content: attr(data-no) ' '; font-weight: 700; }
-  body.mode-now.show-hooks .hook { display: block; }
+  /* 支线连接件：conn = 标签 + 横线；turn / lane-v = 贯穿到下一行的竖线；lane-drop = 转入支线节点的短下箭头 */
+  .conn { display: flex; align-items: center; gap: 8px; width: 100%; padding-right: 4px; }
+  /* conn 顶部留白对齐判定框的垂直中线：带 refs 行的判定框高 60px，中线在 30px 处；
+     底部负外边距让紧随其后的 lane-drop 从横线中心起画，直角处才不会断开（占位由 lane-drop 等量补回） */
+  .stack > .conn { margin-top: 20px; margin-bottom: -10px; }
+  .conn .edge, .mergebox .edge { margin: 0; white-space: normal; }
+  .conn .hline, .mergebox .hline { flex: 1; width: auto; }
+  .hline.plain::after { content: none; }
+  .hline.left::after { left: -1px; right: auto; border: 6px solid transparent; border-right: 7px solid var(--line); border-left: none; }
+  .rg > .s.turn::after { content: ''; position: absolute; right: 4px; top: 50%; bottom: 0; width: 2px; background: var(--line); }
+  /* lane-v 同时挂在 B3 行的支线格上：竖线穿过该格直到下一行的汇入线，N2 的结果才接得到 B5 */
+  .rg > .s.lane-v::before { content: ''; position: absolute; right: 4px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+  /* 支线入口折线：conn 横线到右缘 → lane-drop 下行（探进节点旁 10px 的留白）→ 节点右上角的短横线带左向箭头进入节点 */
+  .lane-drop { width: 2px; height: 36px; background: var(--line); flex: none; align-self: flex-end; margin-right: 4px; margin-bottom: -8px; }
+  .node.lane-in::before { content: ''; position: absolute; right: -11px; top: 8px; width: 11px; height: 2px; background: var(--line); }
+  .node.lane-in::after { content: ''; position: absolute; right: -1px; top: 9px; transform: translateY(-50%); border: 6px solid transparent; border-right: 7px solid var(--line); border-left: none; }
 
   .arrow, .stub { width: 2px; background: var(--line); flex: none; }
   .arrow { height: 30px; position: relative; }
   .arrow::after { content: ''; position: absolute; left: 50%; bottom: -1px; transform: translateX(-50%); border: 6px solid transparent; border-bottom: none; border-top: 7px solid var(--line); }
   .stub { height: 20px; }
   .tail { margin-top: auto; height: 20px; width: 2px; background: var(--line); flex: none; }
-  .cont { display: flex; flex-direction: column; align-items: center; }
   .edge { background: #e2e8f0; color: #475569; font-size: 11px; padding: 2px 12px; border-radius: 999px; margin: 6px 0; white-space: nowrap; }
-  .goto { border: 1.5px dashed #94a3b8; border-radius: 8px; padding: 6px 12px; color: #475569; background: #f8fafc; font-size: 11.5px; margin-top: 8px; line-height: 1.5; }
-
-  .grid3 { display: grid; grid-template-columns: 1fr minmax(0, 440px) 1fr; width: 100%; align-items: center; }
-  .fork-main { grid-column: 2; display: flex; justify-content: center; }
-  .fork-side { grid-column: 3; display: flex; align-items: center; gap: 8px; padding-left: 6px; min-width: 0; }
-  .fork-side .node { max-width: 100%; text-align: left; padding: 8px 12px; }
-  .fork-side .node .t { font-size: 12.5px; }
-  .fork-side .node .d { font-size: 11px; }
+  .goto { border: 1.5px dashed #94a3b8; border-radius: 8px; padding: 6px 12px; color: #475569; background: #f8fafc; font-size: 11.5px; margin-top: 8px; line-height: 1.5; text-align: left; }
   .hline { flex: none; width: 26px; height: 2px; background: var(--line); position: relative; }
   .hline::after { content: ''; position: absolute; right: -1px; top: 50%; transform: translateY(-50%); border: 6px solid transparent; border-left: 7px solid var(--line); border-right: none; }
-  .fork-side .edge { margin: 0; flex: none; }
 
   .split { display: flex; width: 100%; align-items: stretch; }
   .branch { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
-  .branch .node { max-width: 94%; text-align: left; }
+  .branch .node { max-width: 94%; }
   .branch .node .t { text-align: center; }
-  .subsplit { display: flex; width: 100%; align-items: stretch; margin-top: 2px; }
-  .subbranch { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
-  .subbranch .node { max-width: 94%; }
   .merge { position: relative; height: 30px; width: 100%; }
   .merge::before { content: ''; position: absolute; top: 0; left: 25%; right: 25%; height: 2px; background: var(--line); }
   .merge .arrow { position: absolute; left: 50%; top: 0; transform: translateX(-50%); height: 100%; }
 
-  footer { text-align: center; color: #94a3b8; font-size: 11.5px; margin-top: 36px; }
+  /* 窄屏：支线落到主线下一列排列，只画竖线的空格子隐藏（带节点的支线格保留）；
+     连线类装饰（竖线 / 折线 / 箭头 / 横线）一律关闭，只留文字标签按顺序排列 */
+  @media (max-width: 680px) {
+    .rg { grid-template-columns: minmax(0, 1fr); }
+    .rg > .s { padding: 4px 0 12px; }
+    .rg > .s.lane-v:not(.stack) { display: none; }
+    .rg > .s.lane-v::before, .rg > .s.turn::after, .rg > .s.mergebox::before { content: none; }
+    .node.lane-in::before, .node.lane-in::after { content: none; }
+    .lane-drop, .conn .hline, .rg > .s.mergebox .hline { display: none; }
+    .conn, .rg > .s.mergebox { padding-right: 0; }
+    .stack > .conn { margin: 0 0 8px; }
+    .fork { flex-wrap: wrap; }
+    .fork > .node:first-child { flex-basis: 100%; }
+  }
 
-  /* 模式切换：现状实现 / 提议目标态（N1–N3 新增节点） */
-  .mode-now .mode-next { display: none !important; }
-  .mode-next .mode-now { display: none !important; }
-  .segbar { display: flex; width: fit-content; margin: 14px auto 0; border: 1px solid #cbd5e1; border-radius: 999px; overflow: hidden; background: #fff; }
-  .segbar button { border: none; background: transparent; color: #475569; font-size: 13px; padding: 7px 20px; cursor: pointer; font-family: inherit; }
-  .segbar button.active { background: #1e293b; color: #fff; }
-  .badge-new { position: absolute; top: -10px; right: -10px; background: #16a34a; color: #fff; font-size: 11px; padding: 2px 9px; border-radius: 999px; box-shadow: 0 1px 2px rgb(15 23 42 / 25%); }
+  footer { text-align: center; color: #94a3b8; font-size: 11.5px; margin-top: 36px; }
 </style>
 </head>
-<body class="mode-next">
+<body>
 <div class="page">
   <header>
-    <h1>use-ai-rule · exe 启动与自更新流程设计</h1>
-    <p class="sub">现状依据 <code>app/RuleAssembler/Program.cs</code> 与 <code>Infra/PackResolver.cs</code> 当前代码绘制 · 目标态为设计提案 · 2026-11-26</p>
-    <div class="segbar">
-      <button type="button" id="modeNow">现状实现</button>
-      <button type="button" id="modeNext" class="active">提议目标态（新增 N1–N3）</button>
-    </div>
-    <label class="toggle"><input type="checkbox" id="hookToggle" checked> 现状模式下显示提议挂载点 ①–④（紫色虚线）</label>
+    <h1>use-ai-rule · exe 启动与自更新流程</h1>
+    <p class="sub">依据 <code>app/RuleAssembler</code> 的 <code>Program.cs</code>、<code>Infra/PackResolver.cs</code>、<code>Infra/EngineCache.cs</code> 当前实现绘制 · 2026-12-17 · 节点下方的引用是函数名</p>
+    <p class="sub">交互会话（阶段 D）里每个菜单选择的完整场景见 <a href="exe启动场景手册.html">exe启动场景手册</a></p>
   </header>
 
   <div class="layout">
     <div class="flow-col">
       <div class="flow">
 
-        <div class="phase"><span>阶段 A · 启动（无网络副作用）</span></div>
+        <!-- ═══ 阶段 A：启动，无网络副作用 ═══ -->
+        <div class="rg"><div class="m"><div class="phase"><span>阶段 A · 启动（无网络副作用）</span></div></div><div class="s"></div></div>
 
-        <div class="node start">
-          <div class="id">A1</div>
-          <div class="t">启动 use-ai-rule.exe（Main 入口）</div>
-          <div class="d">设置 UTF-8 输入输出编码（个别宿主无标准输入句柄时 setter 会抛，纳入兜底）</div>
-          <div class="refs">Program.cs:9-15</div>
-          <div class="hook" data-no="①">提议挂载点①：首次启动把自身复制一份到全局配置目录 —— 现状：不写任何全局副本</div>
-        </div>
-        <div class="arrow"></div>
-
-        <div class="node">
-          <div class="id">A2</div>
-          <div class="t">清理上次自更新残留</div>
-          <div class="d">删除当前 exe 同目录的 <code>.old</code> / <code>.new</code>；仍被占用删不掉 → 静默跳过，下次启动再试</div>
-          <div class="refs">Program.cs:19-20 · PackResolver.cs:247-257</div>
-        </div>
-        <div class="arrow"></div>
-
-        <div class="node">
-          <div class="id">A3</div>
-          <div class="t">exe 内嵌内容（唯一内容来源，Resolve 不联网）</div>
-          <div class="d">内容全量打进 exe、与 exe 同版本构建发布；不存在独立内容包与包缓存</div>
-          <div class="refs">PackResolver.cs:44-57</div>
-        </div>
-        <div class="arrow"></div>
-
-        <div class="node">
-          <div class="id">A4</div>
-          <div class="t">加载 manifest / SkillsStore，打印横幅</div>
-          <div class="d">use-ai-rule {版本}（{LastUpdated}）；版本取 InformationalVersion（manifest.vars.version 注入），本地 dev 构建显示 dev —— <b>dev 不比任何远端版本新，永不触发自更新</b></div>
-          <div class="refs">Program.cs:30-37, 76-87</div>
-        </div>
-        <div class="arrow"></div>
-
-        <div class="grid3">
-          <div class="fork-main">
-            <div class="node decision" style="max-width:100%;">
-              <div class="id">A5</div>
-              <div class="t">带业务参数？（--check / --emit / --plan / --recipe / --upgrade / --detect / --audit …）</div>
-              <div class="refs">Program.cs:39-42</div>
-            </div>
+        <div class="rg"><div class="m">
+          <div class="node start">
+            <div class="id">A1</div>
+            <div class="t">启动 use-ai-rule.exe（Main 入口）</div>
+            <div class="d">设置 UTF-8 输入输出编码（个别宿主无标准输入句柄时 setter 会抛，纳入兜底）</div>
+            <div class="refs">Program.Main</div>
           </div>
-          <div class="fork-side">
+        </div><div class="s"></div></div>
+        <div class="rg"><div class="m"><div class="arrow"></div></div><div class="s"></div></div>
+
+        <div class="rg"><div class="m">
+          <div class="node">
+            <div class="id">A2</div>
+            <div class="t">清理上次自更新残留</div>
+            <div class="d">删除当前 exe 同目录的 <code>.old</code> / <code>.new</code>（改名成功后的常态残留，或中途失败的半成品）；仍被占用删不掉 → 静默跳过，下次启动再试</div>
+            <div class="refs">PackResolver.CleanupEngineUpdateResidue</div>
+          </div>
+        </div><div class="s"></div></div>
+        <div class="rg"><div class="m"><div class="arrow"></div></div><div class="s"></div></div>
+
+        <div class="rg"><div class="m">
+          <div class="node">
+            <div class="id">A3</div>
+            <div class="t">解析内容来源（Resolve 不联网）</div>
+            <div class="d"><code>--pack</code> 显式指定 zip 或已解包目录时校验后使用，失败硬报错；否则用 exe 内嵌内容——规则与技能全量打进 exe、与 exe 同版本构建发布，不存在独立内容包与包缓存</div>
+            <div class="refs">PackResolver.Resolve</div>
+          </div>
+        </div><div class="s"></div></div>
+        <div class="rg"><div class="m"><div class="arrow"></div></div><div class="s"></div></div>
+
+        <div class="rg"><div class="m">
+          <div class="node">
+            <div class="id">A4</div>
+            <div class="t">装配 Store / 加载 manifest，打印横幅</div>
+            <div class="d">use-ai-rule {版本}（{日期}）；版本取 InformationalVersion（manifest.vars.version 注入），本地 dev 构建显示 dev —— <b>dev 不比任何远端版本新，永不触发自更新</b></div>
+            <div class="refs">ManifestLoader.Load · Program.ResolveEngineVersion</div>
+          </div>
+        </div><div class="s"></div></div>
+        <div class="rg"><div class="m"><div class="arrow"></div></div><div class="s"></div></div>
+
+        <div class="rg"><div class="m">
+          <div class="node">
+            <div class="id n">N1</div>
+            <div class="t">启动自登记：把当前 exe 字节 + 哈希登进本机缓存</div>
+            <div class="d">目录 <code>&lt;缓存根&gt;\engine\&lt;版本&gt;\</code> = <code>use-ai-rule.exe</code> + <code>meta.json</code>{version, sha256}。<b>命令行模式同样登记</b>（script-only 用户的目录副本也成为同机更新源）。目录在且 sidecar 完整、exe 在场 → 零成本跳过（常态）；未登记（首次 / 直接下载 / sidecar 丢失）→ 算自身 SHA-256 + 写 exe + 写 sidecar（各自 temp + 原子改名，每进程唯一临时名）。dev / 版本不可解析 / 定位不到 exe / 字节不含引擎指纹：不登记；失败静默不阻塞。登记后只保留「当前版本 + 最高 1 个版本」两个目录，其余整目录清理</div>
+            <div class="refs">EngineCache.RegisterCurrentEngine · PruneEngineCache</div>
+          </div>
+        </div><div class="s"></div></div>
+        <div class="rg"><div class="m"><div class="arrow"></div></div><div class="s"></div></div>
+
+        <div class="rg"><div class="m top">
+          <div class="fork">
+            <div class="node decision wide">
+              <div class="id">A5</div>
+              <div class="t">带业务参数？（剥离 --pack / --offline 后：--check / --detect / --plan / --recipe / --upgrade / --emit / --audit / --help）</div>
+              <div class="refs">Program.StripPackArgs · RunCommand</div>
+            </div>
             <span class="edge">是</span>
             <div class="hline"></div>
             <div class="node term-exit">
@@ -177,390 +230,301 @@
               <div class="d">脚本友好：不联网、不弹交互、不做更新检查 → 进程退出（0 / 1 / 2）</div>
             </div>
           </div>
-        </div>
-        <div class="grid3">
-          <div class="fork-main cont">
-            <span class="edge">否（进入交互模式）</span>
-            <div class="arrow"></div>
-          </div>
-        </div>
-
-        <div class="mode-next" style="display:contents;">
-          <div class="node">
-            <div class="badge-new">新增</div>
-            <div class="id">N1</div>
-            <div class="t">启动自登记：确保当前版本目录自包含（exe + sidecar）</div>
-            <div class="d">engine\&lt;版本&gt;\ 已存在且 meta.json 哈希验证通过 → 零成本跳过（常态）；未登记（首次 / 直接下载 / sidecar 丢失）→ 算自身 SHA-256 + 复制 exe + 写 sidecar（各自 temp + 原子改名，每进程唯一临时名）；dev / 版本不可解析不登记；失败静默不阻塞</div>
-          </div>
+          <span class="edge">否（进入交互模式）</span>
           <div class="arrow"></div>
-        </div>
+        </div><div class="s"></div></div>
 
-        <div class="node">
-          <div class="id">A6</div>
-          <div class="t">关闭 conhost QuickEdit</div>
-          <div class="d">后续更新确认与全部菜单是键盘链路；鼠标误点进入文本选择会挂起控制台输入，表现为菜单卡死</div>
-          <div class="refs">Program.cs:44-46</div>
-        </div>
-        <div class="arrow"></div>
+        <div class="rg"><div class="m">
+          <div class="node">
+            <div class="id">A6</div>
+            <div class="t">关闭 conhost QuickEdit</div>
+            <div class="d">后续更新确认与全部菜单是键盘链路；鼠标误点进入文本选择会挂起控制台输入，表现为菜单卡死。非 Windows / 句柄不可用时静默跳过</div>
+            <div class="refs">QuickEditGuard.Disable</div>
+          </div>
+        </div><div class="s"></div></div>
+        <div class="rg"><div class="m"><div class="arrow"></div></div><div class="s"></div></div>
 
-        <div class="phase"><span>阶段 B · 启动更新检查（仅交互模式，一次）</span></div>
+        <!-- ═══ 阶段 B：启动更新检查，仅交互模式一次；右侧支线 = N2 本地回退 ═══ -->
+        <div class="rg"><div class="m"><div class="phase"><span>阶段 B · 启动更新检查（仅交互模式，一次）</span></div></div><div class="s"></div></div>
 
-        <div class="grid3">
-          <div class="fork-main">
-            <div class="node decision" style="max-width:100%;">
-              <div class="id">B1</div>
-              <div class="t">--offline？</div>
-              <div class="refs">Program.cs:50-52</div>
+        <div class="rg"><div class="m top">
+          <div class="fork">
+            <div class="node decision wide">
+              <div class="id">B0</div>
+              <div class="t">内容来源是 --pack 指定包？</div>
+              <div class="refs">Program.Main</div>
             </div>
-          </div>
-          <div class="fork-side">
-            <div class="mode-now" style="display:flex; align-items:center; gap:8px;">
-              <span class="edge">是</span>
-              <div class="hline"></div>
-              <div class="goto">跳过更新检查<br>→ 直接进入 D · 交互会话</div>
-            </div>
-            <div class="mode-next" style="display:flex; align-items:center; gap:8px;">
-              <span class="edge">是</span>
-              <div class="hline"></div>
-              <div class="goto">跳过在线检查<br>→ N2 本地回退检查（见 B3 右侧）</div>
-            </div>
-          </div>
-        </div>
-        <div class="grid3">
-          <div class="fork-main cont">
-            <span class="edge">否 ↓</span>
-            <div class="arrow"></div>
-          </div>
-        </div>
-
-        <div class="node">
-          <div class="id">B2</div>
-          <div class="t">拉取 latest.json（转圈动画包裹）</div>
-          <div class="d">一次拉取、<b>3 秒超时</b>；BaseUrl 默认 GitHub …/releases/latest/download，USE_AI_RULE_PACK_URL 可整体替换（gitee 镜像等）</div>
-          <div class="refs">Program.cs:92-102 · PackResolver.cs:301-319</div>
-        </div>
-        <div class="arrow"></div>
-
-        <div class="grid3">
-          <div class="fork-main">
-            <div class="node decision" style="max-width:100%;">
-              <div class="id">B3</div>
-              <div class="t">拉取成功？</div>
-            </div>
-          </div>
-          <div class="fork-side">
-            <div class="mode-now" style="display:flex; align-items:center; gap:8px;">
-              <span class="edge">失败 / 超时 / 字段缺失</span>
-              <div class="hline"></div>
-              <div class="node degrade">
-                <div class="t">降级："[update] 更新检查超时，使用本地版本"</div>
-                <div class="d">失败只降级、绝不阻塞启动；无网络时单 exe 永远可用</div>
-                <div class="hook" data-no="③">提议挂载点③：检查失败时改查本机全局副本，取更高版本本地升级 —— 现状：直接降级，继续用旧版进交互</div>
-                <div class="goto">→ D · 交互会话（旧版本）</div>
-              </div>
-            </div>
-            <div class="mode-next" style="display:flex; align-items:center; gap:8px;">
-              <span class="edge">失败 / 超时 / 字段缺失</span>
-              <div class="hline"></div>
-              <div class="node">
-                <div class="badge-new">新增</div>
-                <div class="id">N2</div>
-                <div class="t">本地回退检查</div>
-                <div class="d">扫描 &lt;缓存根&gt;\engine\*\：逐目录读 meta.json sidecar（version + sha256），取最高版本 &gt; 本机 → 对应 exe 哈希回验（sidecar 与 exe 漂移则剔除该目录自愈）</div>
-                <div class="goto">有 → 本地 offer {version, sha256} → 汇入 B5 同一确认链</div>
-                <div class="goto">无 / 验证失败 → "更新检查超时，使用本地版本" → D</div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="grid3">
-          <div class="fork-main cont">
-            <span class="edge">成功 ↓ offer { version, engine_sha256 }</span>
-            <div class="arrow"></div>
-          </div>
-        </div>
-
-        <div class="grid3">
-          <div class="fork-main">
-            <div class="node decision" style="max-width:100%;">
-              <div class="id">B4</div>
-              <div class="t">HasEngineUpdate？＝ 远端版本 &gt; 本机 && 带 engine_sha256</div>
-              <div class="refs">PackResolver.cs:59-69</div>
-            </div>
-          </div>
-          <div class="fork-side">
-            <span class="edge">否</span>
-            <div class="hline"></div>
-            <div class="node term-exit">
-              <div class="t">已是最新</div>
-              <div class="d">远端缺 engine_sha256 同样视为无更新（静默）；engine_version 旧兼容字段不读取</div>
-              <div class="goto">→ D · 交互会话</div>
-            </div>
-          </div>
-        </div>
-        <div class="grid3">
-          <div class="fork-main cont">
-            <span class="edge">是 ↓</span>
-            <div class="arrow"></div>
-          </div>
-        </div>
-
-        <div class="grid3">
-          <div class="fork-main">
-            <div class="node decision" style="max-width:100%;">
-              <div class="id">B5</div>
-              <div class="t">stdin 被重定向？<span class="mode-next" style="color:#16a34a; font-weight:400; font-size:11px;">（目标态：在线 offer 与 N2 本地 offer 在此汇合）</span></div>
-              <div class="refs">Program.cs:107-111</div>
-            </div>
-          </div>
-          <div class="fork-side">
             <span class="edge">是</span>
             <div class="hline"></div>
             <div class="node term-exit">
-              <div class="t">只报告不更新</div>
-              <div class="d">"[update] 检测到更新 …（非交互输入，跳过更新）"</div>
-              <div class="mode-next" style="color:#16a34a; font-size:11px; margin-top:4px;">本地 offer 同理：脚本场景不做替换副作用</div>
+              <div class="t">跳过整段更新检查</div>
+              <div class="d">内容来源与 exe 版本脱钩，不做自更新</div>
               <div class="goto">→ D · 交互会话</div>
             </div>
           </div>
-        </div>
-        <div class="grid3">
-          <div class="fork-main cont">
-            <span class="edge">否 ↓</span>
-            <div class="arrow"></div>
+          <span class="edge">否 ↓</span>
+          <div class="arrow"></div>
+        </div><div class="s"></div></div>
+
+        <div class="rg"><div class="m">
+          <div class="node decision wide">
+            <div class="id">B1</div>
+            <div class="t">--offline？</div>
+            <div class="d">本机缓存是唯一更新源（离线升级刚需）：不联网，转圈「检查本机缓存更新…」后直接进入 N2</div>
+            <div class="refs">Program.RunStartupUpdateCheck</div>
           </div>
-        </div>
+        </div><div class="s turn">
+          <div class="conn"><span class="edge">是（--offline）</span><div class="hline plain"></div></div>
+        </div></div>
+        <div class="rg"><div class="m">
+          <span class="edge">否 ↓</span>
+          <div class="arrow"></div>
+        </div><div class="s lane-v"></div></div>
 
-        <div class="node">
-          <div class="id">B6</div>
-          <div class="t">弹确认框（默认 = 更新）</div>
-          <div class="d">"发现更新：程序 X → Y（替换 exe，重新运行后生效），是否更新？"；非 ANSI 终端回退纯文本 UI</div>
-          <div class="mode-next" style="color:#16a34a; font-size:11px; margin-top:4px;">目标态：同一确认链服务两个来源——在线更新 / 本机缓存更新（文案标明来源）</div>
-          <div class="refs">Program.cs:113-118 · PackResolver.cs:85-94</div>
-        </div>
-        <div class="arrow"></div>
+        <div class="rg"><div class="m">
+          <div class="node">
+            <div class="id">B2</div>
+            <div class="t">拉取 latest.json（转圈动画包裹）</div>
+            <div class="d">一次拉取、<b>3 秒超时</b>；BaseUrl 默认 GitHub …/releases/latest/download，USE_AI_RULE_PACK_URL 可整体替换（gitee 镜像等）</div>
+            <div class="refs">PackResolver.TryFetchUpdateOffer · TryFetchLatest</div>
+          </div>
+        </div><div class="s lane-v"></div></div>
+        <div class="rg"><div class="m"><div class="arrow"></div></div><div class="s lane-v"></div></div>
 
-        <div class="grid3">
-          <div class="fork-main">
-            <div class="node decision" style="max-width:100%;">
+        <!-- B3 与 B4 同在一行：右侧 N2 较高，主线在这一段继续往下走，不留空白 -->
+        <div class="rg"><div class="m top">
+          <div class="node decision wide">
+            <div class="id">B3</div>
+            <div class="t">拉取成功？</div>
+            <div class="refs">PackResolver.TryFetchLatest</div>
+          </div>
+          <span class="edge">成功 ↓ offer { version, engine_sha256 }</span>
+          <div class="arrow"></div>
+          <div class="node decision wide">
+            <div class="id">B4</div>
+            <div class="t">有可用更新？＝ 版本 &gt; 本机 &amp;&amp; 带 engine_sha256</div>
+            <div class="goto">否 → 已是最新，直接进 D：远端缺 engine_sha256 同样视为无更新（静默）；engine_version 旧兼容字段不读取</div>
+            <div class="refs">PackResolver.UpdateOffer.HasEngineUpdate</div>
+          </div>
+          <span class="edge">是 ↓</span>
+          <div class="arrow"></div>
+        </div><div class="s stack lane-v">
+          <div class="conn"><span class="edge">失败 / 超时 / 字段缺失</span><div class="hline plain"></div></div>
+          <div class="lane-drop"></div>
+          <div class="node degrade lane-in">
+            <div class="id n">N2</div>
+            <div class="t">本地回退检查</div>
+            <div class="d">进入条件：--offline（B1 = 是），或在线检查失败（B3 = 否，此时先输出「[update] 更新检查超时，使用本地版本」）。按版本从高到低逐个校验 <code>engine\&lt;版本&gt;\</code> 的 exe 哈希 + 引擎指纹，漂移 / 丢失 / 非引擎字节的目录就地剔除（自愈）后继续次高版本</div>
+            <div class="goto">有 → 输出「本机缓存有可用更新」→ 本地 offer { version, sha256 } → 沿右侧竖线汇入 B5</div>
+            <div class="goto">无 / 全部验证失败 → 静默进 D</div>
+            <div class="refs">EngineCache.TryFetchLocalOffer</div>
+          </div>
+        </div></div>
+
+        <div class="rg"><div class="m">
+          <div class="node decision wide">
+            <div class="id">B5</div>
+            <div class="t">stdin 被重定向？（在线 offer 与本机缓存 offer 在此汇合）</div>
+            <div class="goto">是 → 只报告不更新：「[update] 检测到更新：…（非交互输入，跳过更新）」→ D；脚本场景不做替换副作用</div>
+            <div class="refs">Program.RunStartupUpdateCheck</div>
+          </div>
+        </div><div class="s mergebox">
+          <span class="edge">有可用更新 · 本地 offer</span>
+          <div class="hline left"></div>
+        </div></div>
+        <div class="rg"><div class="m">
+          <span class="edge">否 ↓</span>
+          <div class="arrow"></div>
+        </div><div class="s"></div></div>
+
+        <div class="rg"><div class="m">
+          <div class="node">
+            <div class="id">B6</div>
+            <div class="t">弹确认框（光标默认停在「更新生成器」）</div>
+            <div class="d">标题「发现更新 · 程序 X → Y（替换 exe，重新运行后生效）」，本机缓存来源会标明「来自本机缓存」；选项：更新生成器（更新完成后需重新运行）/ 0 本次跳过；非 ANSI 终端回退纯文本 UI</div>
+            <div class="refs">Program.RunStartupUpdateCheck · PackResolver.UpdateOffer.Describe</div>
+          </div>
+        </div><div class="s"></div></div>
+        <div class="rg"><div class="m"><div class="arrow"></div></div><div class="s"></div></div>
+
+        <div class="rg"><div class="m top">
+          <div class="fork">
+            <div class="node decision wide">
               <div class="id">B7</div>
               <div class="t">用户确认？</div>
+              <div class="refs">PackResolver.ApplyUpdates</div>
             </div>
-          </div>
-          <div class="fork-side">
             <span class="edge">拒绝</span>
             <div class="hline"></div>
             <div class="node term-exit">
-              <div class="t">"[update] 本次跳过更新"</div>
-              <div class="mode-next" style="color:#16a34a; font-size:11px; margin-top:4px;">拒绝同时否定本地 offer——同版本不绕道重问</div>
+              <div class="t">「[update] 本次跳过更新」</div>
+              <div class="d">拒绝同时否定本机缓存 offer——同版本不绕道重问</div>
               <div class="goto">→ D · 交互会话（仍是旧版）</div>
             </div>
           </div>
-        </div>
-        <div class="grid3">
-          <div class="fork-main cont">
-            <span class="edge">同意 ↓ 进入阶段 C</span>
-            <div class="arrow"></div>
-          </div>
-        </div>
-
-        <div class="phase"><span>阶段 C · 自更新安装 TryUpdateEngine（确认后执行）</span></div>
-
-        <div class="node decision" style="max-width:640px;">
-          <div class="id">C1</div>
-          <div class="t">共享缓存命中？&lt;缓存根&gt;\engine\&lt;版本&gt;\use-ai-rule.exe</div>
-          <div class="d">缓存根默认 %LOCALAPPDATA%\use-ai-rule\（USE_AI_RULE_CACHE 可整体替换）；命中后仍以 engine_sha256 逐字节回验，损坏即删、回退下载</div>
-          <div class="refs">PackResolver.cs:117-125, 199-226</div>
-        </div>
-        <div class="arrow"></div>
-
-        <div class="split">
-          <div class="branch">
-            <span class="edge">命中</span>
-            <div class="stub"></div>
-            <div class="node">
-              <div class="t">"本机缓存命中 {版本}，跳过下载"</div>
-              <div class="d">同机多目录副本共享一份已校验 exe：第一个目录下载落缓存，其余目录哈希命中免下载</div>
-              <div class="refs">PackResolver.cs:119-125, 204-226</div>
-              <div class="hook" data-no="④">提议相关④：该缓存只在「在线 + 已确认更新」路径被读取；离线 / 检查失败时不会翻它 —— 多目录旧副本离线无升级来源</div>
-              <div class="mode-next" style="color:#16a34a; font-size:11px; margin-top:4px;">目标态：命中时顺手补缺 / 修复 sidecar（自愈，目录自包含）</div>
-            </div>
-            <div class="tail"></div>
-          </div>
-          <div class="branch">
-            <span class="edge">未命中</span>
-            <div class="stub"></div>
-            <div class="node">
-              <div class="t">下载新程序</div>
-              <div class="d">GET {BaseUrl}/use-ai-rule.exe，300 秒超时</div>
-              <div class="refs">PackResolver.cs:128-130</div>
-            </div>
-            <div class="arrow"></div>
-            <div class="node">
-              <div class="t">SHA-256 校验（唯一完整性防线）</div>
-              <div class="d">下载字节哈希 ≠ latest.engine_sha256 → 拒绝落位，二进制绝不接受未校验字节</div>
-              <div class="refs">PackResolver.cs:132-134</div>
-            </div>
-            <div class="subsplit">
-              <div class="subbranch">
-                <span class="edge">通过</span>
-                <div class="stub"></div>
-                <div class="node">
-                  <div class="t">校验字节落共享缓存</div>
-                  <div class="d">temp + 原子改名，防并发读到半截文件；落盘失败只降级（本次更新照常用内存字节）</div>
-                  <div class="refs">PackResolver.cs:229-244</div>
-                </div>
-                <div class="tail"></div>
-              </div>
-              <div class="subbranch">
-                <span class="edge">不匹配</span>
-                <div class="stub"></div>
-                <div class="node err">
-                  <div class="t">告警：SHA-256 不匹配</div>
-                  <div class="d">"请到 Release 页手动下载"</div>
-                  <div class="goto">→ D · 交互会话（仍是旧版）</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="merge"><div class="arrow"></div></div>
-
-        <div class="mode-next" style="display:contents;">
-          <div class="node">
-            <div class="badge-new">新增</div>
-            <div class="id">N3</div>
-            <div class="t">写 sidecar meta.json</div>
-            <div class="d">{version, sha256} 写入 engine\&lt;版本&gt;\meta.json（temp + 原子改名）；与缓存 exe 同生共死——缓存落盘失败则不写 sidecar</div>
-          </div>
+          <span class="edge">同意 ↓ 进入阶段 C</span>
           <div class="arrow"></div>
-        </div>
+        </div><div class="s"></div></div>
 
-        <div class="node">
-          <div class="id">C2</div>
-          <div class="t">原子替换本目录 exe</div>
-          <div class="d">写 {exe}.new → 运行中 exe 改名 .old → .new 落位原路径（运行中的 exe 不能直接覆盖，改名后可移动）</div>
-          <div class="refs">PackResolver.cs:139-146</div>
-          <div class="hook" data-no="②">提议挂载点②：安装成功时把已校验的新版本字节同步一份到全局存储 —— 现状：只落下载缓存 + 替换本目录 exe，随后即退出，无任何同步动作</div>
-        </div>
-        <div class="arrow"></div>
+        <!-- ═══ 阶段 C：自更新安装，确认后执行 ═══ -->
+        <div class="rg"><div class="m"><div class="phase"><span>阶段 C · 自更新安装 TryUpdateEngine（确认后执行）</span></div></div><div class="s"></div></div>
 
-        <div class="grid3">
-          <div class="fork-main">
-            <div class="node decision" style="max-width:100%;">
-              <div class="id">C3</div>
-              <div class="t">替换结果？</div>
+        <div class="rg"><div class="m">
+          <div class="node decision">
+            <div class="id">C1</div>
+            <div class="t">共享缓存命中？&lt;缓存根&gt;\engine\&lt;版本&gt;\use-ai-rule.exe</div>
+            <div class="d">缓存根默认 %LOCALAPPDATA%\use-ai-rule\（USE_AI_RULE_CACHE 可整体替换）；命中后仍以 engine_sha256 逐字节回验，损坏即删、回退下载</div>
+            <div class="goto">定位不到当前 exe / 缺 engine_sha256 → 告警跳过（后者提示到 Release 页手动下载）→ D</div>
+            <div class="refs">PackResolver.TryReadCachedEngine</div>
+          </div>
+        </div><div class="s"></div></div>
+        <div class="rg"><div class="m"><div class="arrow"></div></div><div class="s"></div></div>
+
+        <div class="rg"><div class="m">
+          <div class="split">
+            <div class="branch">
+              <span class="edge">命中</span>
+              <div class="stub"></div>
+              <div class="node">
+                <div class="t">「[engine] 本机缓存命中 {版本}，跳过下载」</div>
+                <div class="d">同机多目录副本共享一份已校验 exe：第一个目录下载落缓存，其余目录哈希命中免下载。顺手补写缺失的 sidecar（自愈，目录自包含）</div>
+                <div class="refs">EngineCache.TryStoreEngineSidecar</div>
+              </div>
+              <div class="tail"></div>
+            </div>
+            <div class="branch">
+              <span class="edge">未命中</span>
+              <div class="stub"></div>
+              <div class="node">
+                <div class="t">下载新程序</div>
+                <div class="d">GET {BaseUrl}/use-ai-rule.exe，300 秒超时。本机缓存来源的 offer 不走这里：缓存文件已丢失 →「[engine] 本机缓存文件已丢失，本次跳过更新（下次启动会重新检查）」→ D，不回退网络下载</div>
+                <div class="refs">PackResolver.TryUpdateEngine</div>
+              </div>
+              <div class="arrow"></div>
+              <div class="node">
+                <div class="t">SHA-256 校验（唯一完整性防线）</div>
+                <div class="d">下载字节哈希 ≠ latest.json 的 engine_sha256 → 拒绝落位，二进制绝不接受未校验字节；不匹配会抛出，走 C3 的失败收尾</div>
+              </div>
+              <div class="arrow"></div>
+              <div class="node">
+                <div class="t">校验字节落共享缓存</div>
+                <div class="d">temp + 原子改名，防并发读到半截文件；落盘失败只降级（本次更新照常用内存字节）</div>
+                <div class="refs">PackResolver.TryStoreCachedEngine</div>
+              </div>
+              <div class="tail"></div>
             </div>
           </div>
-          <div class="fork-side">
-            <span class="edge">失败</span>
-            <div class="hline"></div>
-            <div class="node err">
-              <div class="t">TryAbortEngineSwap 收尾还原</div>
-              <div class="d">move2 失败时原路径已空缺、.old 是唯一副本 → 优先还原而非清理；还原也失败则留 .old 让用户手动恢复</div>
-              <div class="refs">PackResolver.cs:151-184</div>
-              <div class="goto">→ D · 交互会话（旧版未动 / .old 手动恢复）</div>
-            </div>
+        </div><div class="s"></div></div>
+        <div class="rg"><div class="m"><div class="merge"><div class="arrow"></div></div></div><div class="s"></div></div>
+
+        <div class="rg"><div class="m">
+          <div class="node">
+            <div class="id n">N3</div>
+            <div class="t">写 sidecar meta.json</div>
+            <div class="d">{ version, sha256 } 写入 engine\&lt;版本&gt;\meta.json（temp + 原子改名，每进程唯一临时名）；first-wins：已完整登记不覆盖，失败静默。它和缓存 exe 分两步各自落盘——只有 sidecar 没有 exe 的目录在 N2 回退时会被忽略并剔除，不会成为假更新源</div>
+            <div class="refs">EngineCache.TryStoreEngineSidecar</div>
           </div>
-        </div>
-        <div class="grid3">
-          <div class="fork-main cont">
-            <span class="edge">成功 ↓</span>
-            <div class="arrow"></div>
+        </div><div class="s"></div></div>
+        <div class="rg"><div class="m"><div class="arrow"></div></div><div class="s"></div></div>
+
+        <div class="rg"><div class="m">
+          <div class="node">
+            <div class="id">C2</div>
+            <div class="t">原子替换本目录 exe</div>
+            <div class="d">写 {exe}.new → 运行中 exe 改名 .old → .new 落位原路径（运行中的 exe 不能直接覆盖，改名后可移动）</div>
+            <div class="goto">落位前先过闸门：更新字节必须含内嵌程序集名 use-ai-rule.dll（哈希回验防不了旧版程序留下的坏登记——sidecar 自背书）。不通过 →「[engine] 告警：更新字节不是可执行的引擎产物（可能来自本机缓存的坏登记），跳过落位」并剔除该缓存目录 → D</div>
+            <div class="refs">PackResolver.TryUpdateEngine · LooksLikeEnginePayload</div>
           </div>
-        </div>
+        </div><div class="s"></div></div>
+        <div class="rg"><div class="m"><div class="arrow"></div></div><div class="s"></div></div>
 
-        <div class="node term-ok">
-          <div class="id">C4</div>
-          <div class="t">"[update] 更新完成，本次退出。请重新运行 use-ai-rule 生效"</div>
-          <div class="d">进程退出，<b>不自动拉起</b>（分离进程会与终端抢同一控制台输入）；也绝不带着旧内容继续交互 —— 会回写降级配方</div>
-          <div class="refs">Program.cs:119-123</div>
-        </div>
-        <div class="arrow"></div>
-        <div class="node term-exit">
-          <div class="t">进程退出 · 下次启动 = 新版本（回到 A1，.old 残留被 A2 清理）</div>
-        </div>
-        <div class="arrow"></div>
+        <div class="rg"><div class="m top">
+          <div class="node decision wide">
+            <div class="id">C3</div>
+            <div class="t">替换结果？</div>
+            <div class="refs">PackResolver.TryUpdateEngine</div>
+          </div>
+          <span class="edge">成功 ↓</span>
+          <div class="arrow"></div>
+          <div class="node term-ok">
+            <div class="id">C4</div>
+            <div class="t">「[update] 更新完成，本次退出。请重新运行 use-ai-rule 使新程序与新内容生效」</div>
+            <div class="d">此前一行「[engine] 程序已更新到 {版本}，重新运行 use-ai-rule 生效（旧版本将自动清理）」。进程退出 0，<b>不自动拉起</b>（分离进程会与终端抢同一控制台输入）；也绝不带着旧内容继续交互 —— 会回写降级配方</div>
+            <div class="refs">Program.RunStartupUpdateCheck</div>
+          </div>
+        </div><div class="s stack">
+          <div class="conn"><span class="edge">失败</span><div class="hline plain"></div></div>
+          <div class="lane-drop"></div>
+          <div class="node err lane-in">
+            <div class="t">TryAbortEngineSwap 收尾还原</div>
+            <div class="d">move2 失败时原路径已空缺、.old 是唯一副本 → 优先还原而非清理；还原也失败则留 .old 让用户手动恢复。随后统一输出「[engine] 告警：引擎更新失败（…），请到 Release 页手动下载」与 Release 地址</div>
+            <div class="goto">→ D · 交互会话（旧版未动 / .old 手动恢复）</div>
+            <div class="refs">PackResolver.TryAbortEngineSwap</div>
+          </div>
+        </div></div>
+        <div class="rg"><div class="m"><div class="arrow"></div></div><div class="s"></div></div>
 
-        <div class="phase"><span>阶段 D · 交互会话（InteractiveSession）</span></div>
+        <div class="rg"><div class="m">
+          <div class="node term-exit">
+            <div class="t">进程退出 · 下次启动 = 新版本（回到 A1，.old 残留被 A2 清理）</div>
+          </div>
+        </div><div class="s"></div></div>
+        <div class="rg"><div class="m"><div class="arrow"></div></div><div class="s"></div></div>
 
-        <div class="node" style="max-width:720px; text-align:left;">
-          <div class="id">D1</div>
-          <div class="t" style="text-align:center;">交互会话</div>
-          <div class="d">首页按当前目录配方（<code>.ai-rule-profile.json</code>）分三态：尚未初始化 / 已有配方 / 配方异常或 exe 落后于配方。<br>
-            初始化：自动检测 → 使用推荐组合、补答缺失维度或组件问答（只问仍有分歧的维度）→ 能力开关 → 预览确认 → 生成 AGENTS.md / 子规则 / .ai-rule-profile.json → 可选追加 Skills（Codex / ZCode / Claude Code / pi）。<br>
-            已有配方：按配方升级、管理 Skills、调整能力，或换栈并对账旧产物；之后可用 --recipe / --upgrade 重放。<br>
-            每个菜单选择的完整场景见 <a href="exe启动场景手册.html#s3">exe启动场景手册</a> 03–05 节。</div>
-          <div class="refs">Program.cs:59 · InteractiveSession.cs</div>
-        </div>
+        <!-- ═══ 阶段 D：交互会话 ═══ -->
+        <div class="rg"><div class="m"><div class="phase"><span>阶段 D · 交互会话（InteractiveSession）</span></div></div><div class="s"></div></div>
+
+        <div class="rg"><div class="m">
+          <div class="node" style="max-width:100%; text-align:left;">
+            <div class="id">D1</div>
+            <div class="t" style="text-align:center;">交互会话</div>
+            <div class="d">首页按当前目录配方（<code>.ai-rule-profile.json</code>）分三态：尚未初始化 / 已有配方 / 配方异常或 exe 落后于配方。<br>
+              初始化：自动检测 → 使用推荐组合、补答缺失维度或组件问答（只问仍有分歧的维度）→ 能力开关 → 预览确认 → 生成 AGENTS.md / 子规则 / .ai-rule-profile.json → 可选追加 Skills（Codex / ZCode / Claude Code / pi）。<br>
+              已有配方：按配方升级、管理 Skills、调整能力，或换栈并对账旧产物；之后可用 --recipe / --upgrade 重放。<br>
+              每个菜单选择的完整场景见 <a href="exe启动场景手册.html#s3">exe启动场景手册</a> 03–05 节。</div>
+            <div class="refs">Program.Main · InteractiveSession.Run</div>
+          </div>
+        </div><div class="s"></div></div>
 
       </div>
-      <footer>开关切换「现状实现 / 提议目标态」；目标态新增节点 N1–N3（绿色「新增」徽标，A1 已修复为 sidecar 架构）；现状模式下紫色 ①–④ 为提议挂载点标注 · 节点编号 A1–D1、N1–N3 可直接引用</footer>
+      <footer>节点编号 A1–A6、B0–B7、C1–C4、D1 可直接引用；N1–N3 是自登记 / 本地回退 / sidecar 写入三个节点沿用的历史编号 · 右侧支线画出 N2 本地回退的来路与去向（B1、B3 进入，B5 汇合）</footer>
     </div>
 
     <aside class="facts">
       <div class="panel">
-        <h3>关键机制速览（现状）</h3>
+        <h3>关键机制速览</h3>
         <ul>
           <li>内容与引擎同版本：内容全量内嵌 exe、同版本构建发布，无独立包与包缓存</li>
-          <li>更新检查门：仅「无参交互模式」执行一次；--offline / 任何带参命令都不联网</li>
+          <li>更新检查门：仅「无业务参数的交互模式」执行一次；--pack 完全跳过；--offline 不联网、只查本机缓存；带参命令不联网</li>
           <li>latest.json：<code>{ version, engine_sha256 }</code>；engine_version 是旧 2.x 兼容字段，新代码不读</li>
           <li>版本比较：x.y.z 语义化；dev 不比任何远端版本新</li>
           <li>共享缓存：<code>%LOCALAPPDATA%\use-ai-rule\engine\&lt;版本&gt;\</code>；读时哈希回验、写时 temp + 原子改名</li>
           <li>失败哲学：任何失败只降级不阻塞启动；安装成功必退出重跑</li>
         </ul>
       </div>
-      <div class="panel diff mode-now">
-        <h3>现状没有 · 提议差异对照</h3>
+      <div class="panel diff">
+        <h3>自登记 / 本地回退 / sidecar（N1–N3）</h3>
         <ul>
-          <li><b>①</b> 首次启动存全局副本 —— 现状不写任何全局位置（对应提议步骤 1）</li>
-          <li><b>②</b> 更新安装同步全局存储 —— 现状只落下载缓存 + 替换本目录 exe 后退出（对应提议步骤 3）</li>
-          <li><b>③</b> 检查失败时查本地更高版本 —— 现状直接降级继续交互（对应提议步骤 4 前半）</li>
-          <li><b>④</b> 多目录旧副本离线升级 —— 现状唯一共享物是下载缓存，且仅「在线 + 已确认」路径读取（对应提议步骤 4 后半）</li>
+          <li><b>存储</b>：<code>engine\&lt;版本&gt;\</code> 目录自包含 = exe + <code>meta.json</code>（version + sha256），<b>无中心清单</b>——单文件损坏只丢一个版本，删目录即整体清理</li>
+          <li><b>N1 自登记</b>：first-wins，目录完整即跳过（常态零拷贝）；命令行模式同样登记；dev / 不可解析版本 / 非引擎字节不登记</li>
+          <li><b>N2 本地回退</b>：仅「在线检查失败 / --offline」进入；最高版本 &gt; 本机 → exe 哈希回验 + 指纹校验 → 本地 offer 汇入同一确认链；在线已最新 / 用户跳过不触发</li>
+          <li><b>N3 sidecar</b>：下载校验通过后落盘；缓存命中时顺手补写旧版程序留下的无 sidecar 目录（自愈）</li>
+          <li>安装路径复用：本地 offer 走 TryUpdateEngine 的缓存命中分支，免下载直接替换；缓存丢失则放弃本次（不回退网络下载），下次启动重查</li>
+          <li>保留策略：只保留「当前版本 + 最高 1 个版本」两个目录，其余整目录清理；目录名不可解析的一律不动</li>
+          <li>防投毒：登记（N1）与回退（N2）两侧都验引擎字节指纹，宿主 <code>dotnet.exe</code> 的字节即使 sidecar 哈希自洽也进不来</li>
         </ul>
       </div>
-      <div class="panel diff mode-next">
-        <h3>新增机制（目标态 · A1 已修复：sidecar 架构）</h3>
+      <div class="panel">
+        <h3>设计拍板结论（原「待拍板」项）</h3>
         <ul>
-          <li><b>存储</b>：<code>engine\&lt;版本&gt;\</code> 目录自包含 = exe + <code>meta.json</code>（version + sha256），<b>无中心清单</b>——单文件损坏只丢一个版本，删目录即整体清理，无多实例并发写同一 JSON 冲突</li>
-          <li><b>N1 自登记</b>：目录在且 sidecar 验证过 → 零成本跳过（常态）；未登记才算自身 SHA-256 + 复制 + 写 sidecar；dev / 不可解析版本不登记</li>
-          <li><b>N2 本地回退</b>：仅「在线检查失败 / --offline」进入；扫 <code>engine\*\</code> 读 sidecar，最高版本 &gt; 本机 → exe 哈希回验 → 本地 offer 汇入同一确认链；在线已最新 / 用户拒绝不触发</li>
-          <li><b>N3 sidecar 写入</b>：自更新字节校验通过后与缓存 exe 同步落盘，同生共死</li>
-          <li>安装路径全复用：本地 offer 走 TryUpdateEngine 缓存命中分支，免下载直接替换</li>
-          <li>保留策略：当前版本 + 最高 N 版目录整体清理（sidecar 随目录走），N 待定</li>
-          <li><b>待拍板</b>：A2 同版本不同哈希语义 / A3 命令模式是否登记 / A4 清理竞态与离线文案 / B3 --offline 是否触发 N2</li>
+          <li>同版本不同哈希：first-wins，已登记且完整就不覆盖</li>
+          <li>命令行模式是否登记：登记，登记点在分发之前（N1）</li>
+          <li>缓存清理：登记后统一收规模，与本次是否新写无关</li>
+          <li>--offline 是否触发本地回退：触发，命中时输出「--offline 已跳过在线检查，检测到更新」</li>
         </ul>
       </div>
     </aside>
   </div>
 </div>
-
-<script>
-  // 模式切换：现状实现（mode-now）/ 提议目标态（mode-next）；
-  // 挂载点 ①–④ 仅在现状模式 + 勾选时显示
-  const btnNow = document.getElementById('modeNow');
-  const btnNext = document.getElementById('modeNext');
-  const hookToggle = document.getElementById('hookToggle');
-
-  function applyMode() {
-    const next = btnNext.classList.contains('active');
-    document.body.classList.toggle('mode-next', next);
-    document.body.classList.toggle('mode-now', !next);
-    document.body.classList.toggle('show-hooks', !next && hookToggle.checked);
-  }
-
-  btnNow.addEventListener('click', () => {
-    btnNow.classList.add('active');
-    btnNext.classList.remove('active');
-    applyMode();
-  });
-  btnNext.addEventListener('click', () => {
-    btnNext.classList.add('active');
-    btnNow.classList.remove('active');
-    applyMode();
-  });
-  hookToggle.addEventListener('change', applyMode);
-  applyMode();
-</script>
 </body>
 </html>
