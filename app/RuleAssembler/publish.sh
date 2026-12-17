@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # 构建并发布 use-ai-rule 生成器（Linux/mac 入口，供 CI 与非 Windows 本机使用）。
-# exe 单产物口径，规则与技能内容全量打进 exe：
+# 用户分发 exe，附带仅含 exe 的压缩更新包，规则与技能内容全量打进 exe：
 #   dist/use-ai-rule[-<rid>][.exe]    —— 单文件产物（win-x64 默认框架依赖；目标机需自装 .NET 10 运行时）
-#   dist/latest.json                  —— 更新检查清单（统一版本 + win exe SHA-256），随 Release 上传
+#   dist/latest.json                  —— 更新检查清单（统一版本 + exe 与 zip SHA-256），随 Release 上传
 # 统一版本口径：exe 内嵌内容的 manifest.vars.version 与 exe 的 InformationalVersion 同源注入；
 # 交互启动时拉 latest.json 一次对照 exe 版本，发现更新弹确认（默认更新），同机共享缓存命中或下载校验替换；无网络回退内嵌资源。
 # 用法：
@@ -78,12 +78,15 @@ for rid in "${rids[@]}"; do
 done
 
 # latest.json（统一版本）：version = exe 注入版本；
-# engine_sha256 供确认后自更新做下载完整性校验（缺省则跳过引擎替换），取 win-x64 产物哈希；
+# engine_sha256 校验 exe，engine_package_sha256 校验仅含 exe 的更新包；
 # engine_version 是旧版 exe（2.x 引擎轨道）的兼容字段，写同值助其一次性迁移到新 exe
 win_exe="$dist_directory/use-ai-rule.exe"
 if [ -f "$win_exe" ]; then
+  update_package="$dist_directory/use-ai-rule-update.zip"
+  (cd "$dist_directory" && zip -q -j -9 "$update_package" "$win_exe")
   win_exe_sha256="$(sha256sum "$win_exe" | cut -d' ' -f1)"
-  printf '{\n  "version": "%s",\n  "engine_version": "%s",\n  "engine_sha256": "%s"\n}\n' "$version" "$version" "$win_exe_sha256" > "$dist_directory/latest.json"
+  package_sha256="$(sha256sum "$update_package" | cut -d' ' -f1)"
+  printf '{\n  "version": "%s",\n  "engine_version": "%s",\n  "engine_sha256": "%s",\n  "engine_package_sha256": "%s"\n}\n' "$version" "$version" "$win_exe_sha256" "$package_sha256" > "$dist_directory/latest.json"
 fi
 
 echo ""

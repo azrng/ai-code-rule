@@ -8,13 +8,14 @@ namespace RuleAssembler;
 internal sealed record PackResolution(IResourceProvider Provider, string? Version, string Source, List<string> Logs);
 
 // 内容解析器：--pack 显式包（硬失败，验证用）→ exe 内嵌（常态唯一来源，内容随发布打进 exe，
-// 无独立包与包缓存）。更新检查仅交互启动时一次（3 秒超时），唯一轨道是引擎自更新：
-// 共享缓存命中或下载 → engine_sha256 校验 → 原子替换 exe，成功后退出提示重跑；失败只降级不阻塞。
+// 无独立内容包与内容包缓存）。更新检查仅交互启动时一次（3 秒超时），引擎自更新从 Release 下载仅含 exe 的 zip，
+// 校验 zip 与 exe 后原子替换；本机缓存仍存解压后的 exe，失败只降级不阻塞。
 internal static class PackResolver
 {
     private const string LatestFile = "latest.json";
     // internal：EngineCache 的登记 / 回退按同一文件名定位缓存内 exe
     internal const string EngineAsset = "use-ai-rule.exe";
+    internal const string EnginePackage = "use-ai-rule-update.zip";
 
     // 默认发布源：GitHub Release latest 端点；环境变量 USE_AI_RULE_PACK_URL 可整体替换（gitee 镜像等）
     private static string BaseUrl =>
@@ -34,11 +35,13 @@ internal static class PackResolver
         }
     }
 
-    // latest.json 契约：version = manifest.vars.version = exe 注入版本，engine_sha256 = exe 校验值；
+    // latest.json 契约：version = manifest.vars.version = exe 注入版本，engine_sha256 = exe 校验值，
+    // engine_package_sha256 = Release 中仅含 exe 的更新 zip 校验值；
     // engine_version 是旧版 exe 的兼容字段，CI 仍写入但新代码不读取（反序列化忽略多余字段）
     private sealed record LatestInfo(
         [property: JsonPropertyName("version")] string Version,
-        [property: JsonPropertyName("engine_sha256")] string? EngineSha256);
+        [property: JsonPropertyName("engine_sha256")] string? EngineSha256,
+        [property: JsonPropertyName("engine_package_sha256")] string? EnginePackageSha256);
 
     // args 为原始启动参数。解析是惰性的：只决定「本次用哪个来源」，绝不产生网络副作用；
     // 更新检查由 Program 在交互启动阶段调用（TryFetchUpdateOffer / ApplyUpdates）
@@ -58,14 +61,16 @@ internal static class PackResolver
     }
 
     // 启动时统一更新检查的结论：latest.json 的统一版本对照当前 exe 版本，
-    // 引擎轨道额外要求 engine_sha256：静默落位的二进制必须有校验值，
-    // 发布源没给哈希就当引擎没有这个更新（旧发布源场景）。
+    // 在线更新必须同时提供 exe 与 zip 的 SHA-256；缺少任一值即不提供更新。
     // FromLocalCache = 本机缓存回退产生的 offer（在线检查失败 / --offline）：
     // 安装阶段禁用网络下载——缓存丢失就放弃本次更新等下次重查（离线下载必然失败）
     internal sealed record UpdateOffer(
-        string Version, string EngineCurrent, string? EngineSha256, bool FromLocalCache = false)
+        string Version, string EngineCurrent, string? EngineSha256, string? EnginePackageSha256 = null, bool FromLocalCache = false)
     {
-        public bool HasEngineUpdate => IsNewer(Version, EngineCurrent) && !string.IsNullOrWhiteSpace(EngineSha256);
+        public bool HasEngineUpdate => IsNewer(Version, EngineCurrent)
+            && (FromLocalCache
+                ? !string.IsNullOrWhiteSpace(EngineSha256)
+                : !string.IsNullOrWhiteSpace(EnginePackageSha256) && !string.IsNullOrWhiteSpace(EngineSha256));
         public bool HasAnyUpdate => HasEngineUpdate;
 
         // 确认框文案：只列本次真正会更新的部分；本地缓存来源明示「不联网，直接用本机文件」
@@ -83,7 +88,7 @@ internal static class PackResolver
         if (latest is null)
             return null;
 
-        return new UpdateOffer(latest.Version, engineVersion, latest.EngineSha256);
+        return new UpdateOffer(latest.Version, engineVersion, latest.EngineSha256, latest.EnginePackageSha256);
     }
 
     // 按已确认的更新结论落地安装（唯一轨道：引擎自更新）。返回 true = 安装成功，
@@ -97,7 +102,8 @@ internal static class PackResolver
             return false;
         }
 
-        return TryUpdateEngine(offer.Version, offer.EngineSha256, allowDownload: !offer.FromLocalCache);
+        return TryUpdateEngine(offer.Version, offer.EngineSha256, allowDownload: !offer.FromLocalCache,
+            expectedPackageSha256: offer.EnginePackageSha256);
     }
 
     // 引擎字节指纹：单文件 bundle 必含内嵌程序集名 "use-ai-rule.dll"，dotnet.exe 等宿主不含。
@@ -108,12 +114,29 @@ internal static class PackResolver
         return bytes.AsSpan().IndexOf(marker) >= 0;
     }
 
-    // 引擎在线自更新：共享缓存命中或下载 → SHA-256 校验 → 「运行中 exe 改名 .old + 新 exe 落位」原子替换。
-    // 哈希校验是唯一完整性防线：latest.json 缺 engine_sha256（旧发布源）或校验不匹配一律拒绝落位——
+    // 从 Release zip 中提取固定路径的 exe；拒绝缺失、目录穿越或多个同名条目。
+    internal static byte[] ExtractEngineFromPackage(byte[] packageBytes)
+    {
+        using var stream = new MemoryStream(packageBytes, writable: false);
+        using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+        var entry = archive.GetEntry(EngineAsset)
+            ?? throw new InvalidOperationException($"更新包缺少 {EngineAsset}");
+        if (entry.FullName != EngineAsset || entry.Length == 0
+            || archive.Entries.Count(e => e.FullName == EngineAsset) != 1)
+            throw new InvalidOperationException("更新包中的引擎文件路径或数量无效");
+        using var input = entry.Open();
+        using var output = new MemoryStream(entry.Length > int.MaxValue ? 0 : (int)entry.Length);
+        input.CopyTo(output);
+        return output.ToArray();
+    }
+
+    // 引擎在线自更新：共享缓存命中或下载 zip → 校验包与 exe SHA-256 → 原子替换 exe。
+    // 哈希校验是唯一完整性防线：latest.json 缺任一哈希或校验不匹配一律拒绝落位——
     // 二进制绝不接受未校验字节；参数传调用方刚查到的远端版本与哈希，避免二次网络请求。
     // allowDownload = false（本地缓存 offer）：只认缓存命中，miss 即放弃本次更新等下次重查。
     // 落缓存的同时补写 sidecar（N3），让该版本目录可被离线回退与同机其他目录副本发现
-    public static bool TryUpdateEngine(string expectedVersion, string? expectedSha256, bool allowDownload = true)
+    public static bool TryUpdateEngine(string expectedVersion, string? expectedSha256, bool allowDownload = true,
+        string? expectedPackageSha256 = null)
     {
         var currentExe = Environment.ProcessPath;
         if (currentExe is null || !File.Exists(currentExe))
@@ -154,7 +177,13 @@ internal static class PackResolver
 
                 Console.WriteLine($"[engine] 下载新程序 {expectedVersion} …");
                 using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(300) };
-                exeBytes = client.GetByteArrayAsync($"{BaseUrl}/{EngineAsset}").GetAwaiter().GetResult();
+                if (string.IsNullOrWhiteSpace(expectedPackageSha256))
+                    throw new InvalidOperationException("发布源 latest.json 缺少 engine_package_sha256，跳过引擎自更新");
+                var packageBytes = client.GetByteArrayAsync($"{BaseUrl}/{EnginePackage}").GetAwaiter().GetResult();
+                var packageHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(packageBytes));
+                if (!packageHash.Equals(expectedPackageSha256, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException($"更新包 SHA-256 不匹配（期望 {expectedPackageSha256[..Math.Min(16, expectedPackageSha256.Length)]}…，实际 {packageHash[..16]}…）");
+                exeBytes = ExtractEngineFromPackage(packageBytes);
 
                 var actual = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(exeBytes));
                 if (!actual.Equals(expectedSha256, StringComparison.OrdinalIgnoreCase))

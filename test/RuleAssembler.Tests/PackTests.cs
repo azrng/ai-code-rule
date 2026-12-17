@@ -1,4 +1,5 @@
 using System.Net;
+using System.IO.Compression;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
@@ -225,7 +226,7 @@ public sealed class PackTests : IDisposable
         var cacheRoot = NewDir();
         using var server = new StubReleaseServer(
             ("latest.json", Encoding.UTF8.GetBytes(
-                $"{{\"version\":\"9.8.7\",\"engine_sha256\":\"{new string('a', 64)}\"}}")));
+                $"{{\"version\":\"9.8.7\",\"engine_sha256\":\"{new string('a', 64)}\",\"engine_package_sha256\":\"{new string('c', 64)}\"}}")));
         WithReleaseUrl(server.BaseUrl, () =>
         {
             var offer = PackResolver.TryFetchUpdateOffer("2.5", new List<string>());
@@ -242,10 +243,34 @@ public sealed class PackTests : IDisposable
     }
 
     [Fact]
-    public void 统一检查_缺引擎哈希_视为无更新()
+    public void 更新包_只提取根目录的exe()
     {
-        // 旧发布源兼容：latest.json 未携带 engine_sha256 时拒绝静默落位二进制，
-        // 即使版本落后也不触发更新（落位的字节绝不接受未校验）
+        using var stream = new MemoryStream();
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            var entry = archive.CreateEntry(PackResolver.EngineAsset, CompressionLevel.Optimal);
+            using var output = entry.Open();
+            output.Write(Encoding.UTF8.GetBytes("exe payload"));
+        }
+
+        var extracted = PackResolver.ExtractEngineFromPackage(stream.ToArray());
+        Assert.Equal("exe payload", Encoding.UTF8.GetString(extracted));
+    }
+
+    [Fact]
+    public void 更新包_拒绝缺失的exe()
+    {
+        using var stream = new MemoryStream();
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+            archive.CreateEntry("nested/use-ai-rule.exe");
+
+        Assert.Throws<InvalidOperationException>(() => PackResolver.ExtractEngineFromPackage(stream.ToArray()));
+    }
+
+    [Fact]
+    public void 统一检查_缺少引擎哈希_视为无更新()
+    {
+        // 更新清单未提供 exe 与 zip 哈希时拒绝更新，避免安装未校验字节。
         using var server = new StubReleaseServer(
             ("latest.json", Encoding.UTF8.GetBytes("{\"version\":\"9.8.7\"}")));
         WithReleaseUrl(server.BaseUrl, () =>
@@ -258,11 +283,25 @@ public sealed class PackTests : IDisposable
     }
 
     [Fact]
+    public void 统一检查_较新版本缺少更新包哈希_不提供在线更新()
+    {
+        using var server = new StubReleaseServer(
+            ("latest.json", Encoding.UTF8.GetBytes(
+                $"{{\"version\":\"9.8.7\",\"engine_sha256\":\"{new string('a', 64)}\"}}")));
+        WithReleaseUrl(server.BaseUrl, () =>
+        {
+            var offer = PackResolver.TryFetchUpdateOffer("2.5", new List<string>());
+            Assert.NotNull(offer);
+            Assert.False(offer.HasAnyUpdate);
+        });
+    }
+
+    [Fact]
     public void 统一检查_已是最新_不产生更新结论()
     {
         using var server = new StubReleaseServer(
             ("latest.json", Encoding.UTF8.GetBytes(
-                $"{{\"version\":\"1.0.0\",\"engine_sha256\":\"{new string('b', 64)}\"}}")));
+                $"{{\"version\":\"1.0.0\",\"engine_sha256\":\"{new string('b', 64)}\",\"engine_package_sha256\":\"{new string('d', 64)}\"}}")));
         WithReleaseUrl(server.BaseUrl, () =>
         {
             var offer = PackResolver.TryFetchUpdateOffer("1.0.0", new List<string>());

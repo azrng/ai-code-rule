@@ -1,8 +1,9 @@
 ﻿# 构建并发布 use-ai-rule 生成器（win-x64，框架依赖模式）。
 # 目标机需自装 .NET 10 运行时（https://dotnet.microsoft.com/download/dotnet/10.0）。
-# 产物（exe 单产物口径，规则与技能内容全量打进 exe）：
-#   dist/use-ai-rule.exe              —— win-x64 framework-dependent 单文件（体积小，跟随运行时更新）
-#   dist/latest.json                  —— 更新检查清单（统一版本 + exe SHA-256），随 Release 上传
+# 产物（exe 为用户主产物，规则与技能内容全量打进 exe）：
+#   dist/use-ai-rule.exe              —— win-x64 framework-dependent 单文件
+#   dist/use-ai-rule-update.zip       —— 仅含 exe 的压缩更新包
+#   dist/latest.json                  —— 更新检查清单（exe 与更新包 SHA-256），随 Release 上传
 # 统一版本口径：exe 内嵌内容的 manifest.vars.version 与 exe 的 InformationalVersion 同源注入，
 # banner 与更新检查基准都读它；交互启动时拉 latest.json 一次对照 exe 版本，发现更新弹确认
 #（默认更新），下载或同机共享缓存命中后校验替换；无网络回退内嵌资源，单 exe 离线永远可用。
@@ -54,14 +55,17 @@ if (-not (Test-Path -LiteralPath $publishedBinary -PathType Leaf)) {
 }
 $distBinary = Join-Path $distDirectory 'use-ai-rule.exe'
 Copy-Item -LiteralPath $publishedBinary -Destination $distBinary -Force
+$updatePackage = Join-Path $distDirectory 'use-ai-rule-update.zip'
+Compress-Archive -LiteralPath $distBinary -DestinationPath $updatePackage -CompressionLevel Optimal -Force
 
 # latest.json（统一版本）：version = exe 注入版本；
-# engine_sha256 供确认后自更新做下载完整性校验（缺省则跳过引擎替换）；
+# engine_sha256 校验 exe，engine_package_sha256 校验压缩更新包；
 # engine_version 是旧版 exe（2.x 引擎轨道）的兼容字段，写同值助其一次性迁移到新 exe
 $latest = [ordered]@{
     version = $version
     engine_version = $version
     engine_sha256 = Get-Sha256 $distBinary
+    engine_package_sha256 = Get-Sha256 $updatePackage
 }
 # 落盘 latest.json：exe 更新检查与 Release 上传都依赖此文件；UTF-8 无 BOM（PS 5.1 的 Set-Content UTF8 带 BOM 会让 exe 解析失败）
 $latestJson = $latest | ConvertTo-Json

@@ -5,7 +5,7 @@ name: release-win-x64
 #   latest.json 共用同一个版本号；改 fragments / skills / 生成器代码都必须升版。
 #   CI 对 push 触发的发布校验版本严格大于已发布最高 tag，不升版直接失败（保证每次发布可被检测）。
 # Release tag = v<版本>，exe 的 InformationalVersion = 同一版本，banner 与更新检查都读它。
-# 规则与技能内容全量打进 exe（程序集内嵌），不再发布独立内容包。
+# 规则与技能内容全量打进 exe（程序集内嵌）；更新 zip 只包含该 exe，用于压缩传输。
 # engine_version 是旧版 exe（引擎版本 2.x 独立轨道口径）的兼容字段，写入同一版本值：
 # 旧 exe 读到 engine_version 高于自身即自更新到新 exe，一次跳跃完成版本模型迁移。
 on:
@@ -112,18 +112,28 @@ jobs:
             -p:InformationalVersion='${{ steps.release_meta.outputs.version }}' `
             -o '${{ env.PUBLISH_DIR }}'
 
+      - name: Build compressed update package
+        shell: pwsh
+        run: |
+          $exe = '${{ env.PUBLISH_DIR }}/use-ai-rule.exe'
+          $zip = '${{ env.PUBLISH_DIR }}/use-ai-rule-update.zip'
+          Compress-Archive -LiteralPath $exe -DestinationPath $zip -CompressionLevel Optimal -Force
+
       - name: Build latest.json
         shell: pwsh
         run: |
           $version = '${{ steps.release_meta.outputs.version }}'
+          $exeHash = (Get-FileHash -Algorithm SHA256 '${{ env.PUBLISH_DIR }}/use-ai-rule.exe').Hash.ToLowerInvariant()
+          $packageHash = (Get-FileHash -Algorithm SHA256 '${{ env.PUBLISH_DIR }}/use-ai-rule-update.zip').Hash.ToLowerInvariant()
 
           # latest.json（统一版本）：version = exe 注入版本；
-          # engine_sha256 供确认后自更新做下载完整性校验（缺省则跳过引擎替换）；
+          # engine_sha256 校验解压 exe，engine_package_sha256 校验自更新 zip；
           # engine_version 是旧版 exe（2.x 引擎轨道）的兼容字段，写同值助其一次性迁移到新 exe
           $latest = [ordered]@{
             version = $version
             engine_version = $version
-            engine_sha256 = (Get-FileHash -Algorithm SHA256 '${{ env.PUBLISH_DIR }}/use-ai-rule.exe').Hash.ToLowerInvariant()
+            engine_sha256 = $exeHash
+            engine_package_sha256 = $packageHash
           }
           # 必须落盘：release 上传清单引用 manifest_path，漏写会导致 fail_on_unmatched_files 报错
           # 仓库口径 UTF-8 无 BOM：exe 的 JsonSerializer 对 BOM 字符直接解析失败
@@ -146,13 +156,15 @@ jobs:
           target_commitish: ${{ github.sha }}
           files: |
             ${{ env.PUBLISH_DIR }}/use-ai-rule.exe
+            ${{ env.PUBLISH_DIR }}/use-ai-rule-update.zip
             ${{ steps.release_meta.outputs.manifest_path }}
           body: |
             use-ai-rule 自动发布（统一版本 ${{ steps.release_meta.outputs.version }}）
 
             ## 产物
             - use-ai-rule.exe：win-x64 framework-dependent 单文件（需自装 [.NET 10 运行时](https://dotnet.microsoft.com/download/dotnet/10.0)），规则与技能内容全量内嵌
-            - latest.json：更新检查清单（统一版本 + exe SHA-256）
+            - latest.json：更新检查清单（统一版本 + exe 与更新包 SHA-256）
+            - use-ai-rule-update.zip：仅包含 use-ai-rule.exe，供启动自更新下载
 
             ## 版本说明
             - 统一版本 ${{ steps.release_meta.outputs.version }}：exe、tag 同源，
