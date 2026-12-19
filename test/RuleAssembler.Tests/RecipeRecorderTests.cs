@@ -90,7 +90,8 @@ public sealed class RecipeRecorderTests : IDisposable
         var message = new RecipeRecorder().EnsureGitignored(_root, "hybrid");
 
         var content = File.ReadAllText(Path.Combine(_root, ".gitignore"));
-        Assert.Contains(".ai-rule-profile.json", content);
+        // 配方记录属可复现的项目状态，随目标仓库提交，不进默认忽略块
+        Assert.DoesNotContain(".ai-rule-profile.json", content);
         // 通配条目同时覆盖 use-ai-rule.exe、无扩展名本体与历史带 RID 后缀的副本
         Assert.Contains("use-ai-rule*", content);
         // 规则效果反馈记录属本地产物，随生成器忽略块一起写入
@@ -116,7 +117,7 @@ public sealed class RecipeRecorderTests : IDisposable
 
         var content = File.ReadAllText(Path.Combine(_root, ".gitignore"));
         Assert.StartsWith("bin/\nobj/\n", content);
-        Assert.Contains(".ai-rule-profile.json", content);
+        Assert.DoesNotContain(".ai-rule-profile.json", content);
         Assert.Contains("use-ai-rule*", content);
         Assert.Contains(".ai-rule-feedback.md", content);
         // 追加路径同样补齐 AI 工具本地目录
@@ -136,18 +137,64 @@ public sealed class RecipeRecorderTests : IDisposable
     [Fact]
     public void EnsureGitignored_AppendsOnlyMissingEntries()
     {
-        // 旧版生成器只忽略配方记录：再跑一次必须只补缺失条目，不重复已有条目
+        // 旧版生成器只忽略配方记录：再跑一次必须只补缺失条目，并移除配方遗留忽略行
         File.WriteAllText(Path.Combine(_root, ".gitignore"), "bin/\n.ai-rule-profile.json\n");
 
         var message = new RecipeRecorder().EnsureGitignored(_root, "dotnet");
 
         var content = File.ReadAllText(Path.Combine(_root, ".gitignore"));
-        Assert.Equal(1, content.Split("\n", StringSplitOptions.RemoveEmptyEntries)
-            .Count(line => line.Trim() == ".ai-rule-profile.json"));
+        // 配方记录不再忽略：旧版本写入的行被整行移除
+        Assert.DoesNotContain(".ai-rule-profile.json", content);
+        Assert.StartsWith("bin/\n", content);
         Assert.Contains("use-ai-rule*", content);
         Assert.Contains(".ai-rule-feedback.md", content);
         Assert.Contains(".codegraph/", content);
         Assert.Contains("追加忽略规则：use-ai-rule*、.ai-rule-feedback.md、.agents/、.zcode/", message);
+        Assert.Contains("移除配方记录遗留忽略行", message);
+    }
+
+    [Fact]
+    public void EnsureGitignored_RemovesLegacyRecipeEntry()
+    {
+        // 条目齐全的 .gitignore 混入旧版本写入的配方行：再跑一次只移除该行，其余内容不动
+        var recorder = new RecipeRecorder();
+        recorder.EnsureGitignored(_root, "dotnet");
+        var baseline = File.ReadAllText(Path.Combine(_root, ".gitignore"));
+
+        File.WriteAllText(
+            Path.Combine(_root, ".gitignore"),
+            baseline.Replace(".ai-rule-feedback.md\n", ".ai-rule-feedback.md\n.ai-rule-profile.json\n"));
+
+        var message = recorder.EnsureGitignored(_root, "dotnet");
+
+        Assert.Contains("移除配方记录遗留忽略行", message);
+        Assert.DoesNotContain("追加忽略规则", message);
+        Assert.Equal(baseline, File.ReadAllText(Path.Combine(_root, ".gitignore")));
+    }
+
+    [Fact]
+    public void EnsureGitignored_RemovesLegacyRecipeEntryAtEofWithoutNewline()
+    {
+        // 遗留行落在文件末尾且无换行符：同样被整行移除，不残留空行
+        File.WriteAllText(Path.Combine(_root, ".gitignore"), "bin/\nuse-ai-rule*\n.ai-rule-profile.json");
+
+        new RecipeRecorder().EnsureGitignored(_root, "dotnet");
+
+        var content = File.ReadAllText(Path.Combine(_root, ".gitignore"));
+        Assert.DoesNotContain(".ai-rule-profile.json", content);
+        Assert.StartsWith("bin/\nuse-ai-rule*\n", content);
+    }
+
+    [Fact]
+    public void EnsureGitignored_KeepsUserAnnotatedRecipeIgnoreLine()
+    {
+        // 带行尾注释的行是用户显式忽略，自动清理不触碰
+        File.WriteAllText(Path.Combine(_root, ".gitignore"), "bin/\n.ai-rule-profile.json # 本地口径\n");
+
+        new RecipeRecorder().EnsureGitignored(_root, "dotnet");
+
+        Assert.Contains(".ai-rule-profile.json # 本地口径",
+            File.ReadAllText(Path.Combine(_root, ".gitignore")));
     }
 
     [Fact]

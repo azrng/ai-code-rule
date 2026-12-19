@@ -4,6 +4,9 @@ namespace RuleAssembler;
 // 只覆盖构建产物、本地环境与编辑器目录，末尾统一带 AI rule 忽略块。
 internal static class GitignoreTemplates
 {
+    // 配方记录文件名（RecipeRecorder.RecordFileName 指向此常量）：记录生成选择，属可复现的项目状态，
+    // 随目标仓库提交供团队 --upgrade / --recipe 重放，不进忽略清单；
+    // EnsureGitignored 会移除旧版本追加的遗留忽略行
     public const string RecipeEntry = ".ai-rule-profile.json";
 
     // 生成器本体：使用方式是拷贝到目标项目根目录执行，属于本地产物，不应提交。
@@ -13,7 +16,8 @@ internal static class GitignoreTemplates
     // 规则效果反馈记录：目标项目 AI 执行过程的本地登记文件，属本地产物，不随项目提交，回传规则源仓库时显式复制内容
     public const string FeedbackEntry = ".ai-rule-feedback.md";
 
-    public static readonly string[] GeneratorEntries = { RecipeEntry, ExeEntry, FeedbackEntry };
+    // 生成器本地产物忽略条目（配方记录不在此列：属项目状态，随目标仓库提交）
+    public static readonly string[] GeneratorEntries = { ExeEntry, FeedbackEntry };
 
     // AI 工具本地目录：ZCode / Claude Code / Codex / pi / Cursor 等的会话状态、本地缓存与导入副本，属本地产物不提交。
     // 口径与规则源仓库自身 .gitignore 的「ai忽略文件」块一致；其中 .agents / .claude / .zcode / .pi 也是技能导入目标
