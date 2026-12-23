@@ -277,6 +277,20 @@ public sealed class ProjectDetectorTests : IDisposable
     }
 
     [Fact]
+    public void Detect_AwauiProject_RecommendsAwauiExe()
+    {
+        // AwAUI 桌面工程形态：net10.0 + PackageReference AwAUI.Desktop.App（纯 C# 自绘跨平台）
+        File.WriteAllText(
+            Path.Combine(_root, "AppName.csproj"),
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework></PropertyGroup><ItemGroup><PackageReference Include=\"AwAUI.Desktop.App\" Version=\"0.3.9\" /></ItemGroup></Project>");
+
+        var result = new ProjectDetector(_manifest).Detect(_root);
+
+        Assert.NotNull(result);
+        Assert.Equal("awauiExe", result!.SampleProfileId);
+    }
+
+    [Fact]
     public void Detect_WorkerSdkProject_RecommendsDotnetWorker()
     {
         // Worker SDK 强特征：后台常驻服务（Windows 服务 / systemd / 容器 worker）

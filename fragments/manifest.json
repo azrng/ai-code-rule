@@ -1,7 +1,7 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.38.13",
+    "version": "3.38.14",
     "last_updated": "2026-12-23"
   },
   "schema_version": 3,
@@ -46,7 +46,7 @@
     { "id": "bootstrap-blazor", "group": ".NET 后端" },
     { "id": "avalonia", "group": ".NET 桌面", "when": { "frontend": "avalonia" } },
     { "id": "wpf", "group": ".NET 桌面", "when": { "frontend": "wpf" } },
-    { "id": "awaui", "group": ".NET 桌面" },
+    { "id": "awaui", "group": ".NET 桌面", "when": { "frontend": "awaui" } },
     { "id": "frontend-design", "group": "前端 / UI", "when": { "form": ["web", "desktop"] } },
     { "id": "design-taste-frontend", "group": "前端 / UI" },
     { "id": "ui-ux-pro-max", "group": "前端 / UI", "when": { "form": ["web", "desktop"] } },
@@ -506,6 +506,10 @@
         "winforms": {
           "label": "WinForms",
           "desc": "WinForms Windows 桌面"
+        },
+        "awaui": {
+          "label": "AwAUI",
+          "desc": "AwAUI 纯 C# 自绘跨平台桌面"
         },
         "console": {
           "label": "控制台界面",
@@ -3335,6 +3339,84 @@
       "designSystemSource": "arch/winformsExe/design-system.yaml"
     },
     {
+      "id": "awauiExe",
+      "kind": "form",
+      "label": "AwAUI 跨平台桌面应用",
+      "desc": "AwAUI 纯 C# 自绘 + CSS 跨平台桌面客户端（无 XAML：C# 组件节点树 + 标准样式表 + 信号状态）",
+      "when": {
+        "form": "desktop",
+        "backend": "none",
+        "frontend": "awaui",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "no"
+      },
+      "family": "desktop",
+      "root": {
+        "subrule-index": [
+          "| 文件 | 适用范围 | 何时阅读 |",
+          "| --- | --- | --- |",
+          "| `ui-AGENTS.md` | 组件、布局、样式、状态信号、交互、界面 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
+          "| `application-AGENTS.md` | Store、Service、命令、状态流转、应用层测试 | 涉及业务编排、命令逻辑或应用层实现时 |",
+          {
+            "line": "| `infrastructure-AGENTS.md` | Repository、数据访问、依赖注入、配置、构建发布链路 | 涉及数据库、仓储、配置、打包或交付时 |",
+            "features": [
+              "infra"
+            ]
+          },
+          {
+            "when": [
+              {
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明、`design-system.yaml` | 涉及阶段 0、文档维护或设计系统时；或首次创建 / 改写 README 时 |",
+                "features": [
+                  "doc",
+                  "design-system"
+                ]
+              },
+              {
+                "line": "| `doc-AGENTS.md` | 设计文档、契约说明 | 涉及阶段 0、文档维护或契约说明时；或首次创建 / 改写 README 时 |",
+                "features": [
+                  "doc"
+                ]
+              }
+            ]
+          }
+        ],
+        "understanding-checklist": [
+          "- 涉及界面时，已查看相关组件、Store、状态信号、样式资源和设计 token",
+          "- 涉及业务逻辑时，已查看相关 Store、Service、DTO / Model、调用方和现有测试"
+        ],
+        "contract-error-line": "阶段 1 输出的 DTO / 契约在阶段 2 发现缺口时，应先回到契约变更流程，修改 DTO 后同步 Store、Service、Repository 映射和相关文档，再继续实现；不得绕过契约直接补临时字段",
+        "search-nouns": "组件、Store、State、Service、Repository、DTO、样式与测试实现",
+        "task-kind-nouns": "界面、应用层还是基础设施",
+        "high-risk-nouns": "数据库迁移、配置结构变更、发布链路调整、第三方集成"
+      },
+      "files": [
+        {
+          "source": "arch/awauiExe/ui-AGENTS.md",
+          "output": "ui-AGENTS.md"
+        },
+        {
+          "source": "arch/awauiExe/application-AGENTS.md",
+          "output": "application-AGENTS.md"
+        },
+        {
+          "source": "arch/awauiExe/infrastructure-AGENTS.md",
+          "output": "infrastructure-AGENTS.md",
+          "feature": "infra"
+        },
+        {
+          "output": "doc-AGENTS.md",
+          "feature": "doc",
+          "sources": [
+            "shared/skeletons/desktop-xaml/doc-AGENTS.md"
+          ]
+        }
+      ],
+      "designSystemSource": "arch/awauiExe/design-system.yaml"
+    },
+    {
       "id": "dotnetConsole",
       "kind": "form",
       "label": ".NET 控制台程序",
@@ -5196,6 +5278,16 @@
     },
     {
       "when": {
+        "frontend": "awaui"
+      },
+      "require": {
+        "form": "desktop",
+        "shell": "none",
+        "backend": "none"
+      }
+    },
+    {
+      "when": {
         "frontend": "console"
       },
       "require": {
@@ -5808,6 +5900,21 @@
         "form": "desktop",
         "backend": "none",
         "frontend": "winforms",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "no"
+      }
+    },
+    {
+      "profile": "awauiExe",
+      "label": "AwAUI 跨平台桌面应用",
+      "desc": "AwAUI 纯 C# 自绘 + CSS，跨平台桌面客户端",
+      "family": "desktop",
+      "selection": {
+        "form": "desktop",
+        "backend": "none",
+        "frontend": "awaui",
         "shell": "none",
         "arch-style": "single",
         "blazor-flavor": "none",

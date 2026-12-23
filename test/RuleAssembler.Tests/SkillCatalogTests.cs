@@ -129,6 +129,23 @@ public sealed class SkillCatalogTests
     }
 
     [Fact]
+    public void awaui_组合预选awaui技能且其他桌面组合不预选()
+    {
+        // awaui 技能按 frontend=awaui 预选（登记 when 与 avalonia / wpf 同款）；
+        // avalonia 组合预选 avalonia 技能，两组合互不串预选
+        var manifest = LoadManifest();
+        var recommended = RecommendedIds(manifest, SelectionOf(
+            ("form", "desktop"), ("backend", "none"), ("frontend", "awaui")));
+        var avaloniaRecommended = RecommendedIds(manifest, SelectionOf(
+            ("form", "desktop"), ("backend", "none"), ("frontend", "avalonia")));
+
+        Assert.Contains("awaui", recommended);
+        Assert.DoesNotContain(recommended, id => id == "avalonia");
+        Assert.Contains("avalonia", avaloniaRecommended);
+        Assert.DoesNotContain(avaloniaRecommended, id => id == "awaui");
+    }
+
+    [Fact]
     public void 条件取值是任一命中_维度缺失视为证据不足()
     {
         var definition = new SkillDefinition

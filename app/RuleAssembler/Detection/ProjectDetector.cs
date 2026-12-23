@@ -173,6 +173,7 @@ internal sealed class ProjectDetector
         WpfDesktop,
         WinFormsDesktop,
         AvaloniaDesktop,
+        AwauiDesktop,
         ElectronNetHost,
         Blazor,
         WorkerService,
@@ -199,6 +200,9 @@ internal sealed class ProjectDetector
 
         if (content.Contains("Avalonia", StringComparison.OrdinalIgnoreCase))
             return DotnetProjectKind.AvaloniaDesktop;
+
+        if (content.Contains("AwAUI", StringComparison.OrdinalIgnoreCase))
+            return DotnetProjectKind.AwauiDesktop;
 
         if (content.Contains("ElectronNET.API", StringComparison.OrdinalIgnoreCase))
             return DotnetProjectKind.ElectronNetHost;
@@ -272,6 +276,7 @@ internal sealed class ProjectDetector
         var uiFormDefined = kinds.Any(kind => kind is DotnetProjectKind.MauiMobile
             or DotnetProjectKind.WpfDesktop
             or DotnetProjectKind.AvaloniaDesktop
+            or DotnetProjectKind.AwauiDesktop
             or DotnetProjectKind.ElectronNetHost
             or DotnetProjectKind.Blazor)
             || signals.HasWailsJson
@@ -309,6 +314,10 @@ internal sealed class ProjectDetector
                 case DotnetProjectKind.AvaloniaDesktop:
                     evidence.Add(new("form", "desktop", "csproj 引用 Avalonia"));
                     evidence.Add(new("frontend", "avalonia", "csproj 引用 Avalonia（Avalonia UI）"));
+                    continue;
+                case DotnetProjectKind.AwauiDesktop:
+                    evidence.Add(new("form", "desktop", "csproj 引用 AwAUI"));
+                    evidence.Add(new("frontend", "awaui", "csproj 引用 AwAUI（AwAUI 界面）"));
                     continue;
                 case DotnetProjectKind.ElectronNetHost:
                     evidence.Add(new("form", "desktop", "csproj 引用 ElectronNET.API"));
