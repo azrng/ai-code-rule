@@ -1,8 +1,8 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.38.12",
-    "last_updated": "2026-12-17"
+    "version": "3.38.13",
+    "last_updated": "2026-12-23"
   },
   "schema_version": 3,
   "line_ending": "LF",
@@ -46,6 +46,7 @@
     { "id": "bootstrap-blazor", "group": ".NET 后端" },
     { "id": "avalonia", "group": ".NET 桌面", "when": { "frontend": "avalonia" } },
     { "id": "wpf", "group": ".NET 桌面", "when": { "frontend": "wpf" } },
+    { "id": "awaui", "group": ".NET 桌面" },
     { "id": "frontend-design", "group": "前端 / UI", "when": { "form": ["web", "desktop"] } },
     { "id": "design-taste-frontend", "group": "前端 / UI" },
     { "id": "ui-ux-pro-max", "group": "前端 / UI", "when": { "form": ["web", "desktop"] } },
