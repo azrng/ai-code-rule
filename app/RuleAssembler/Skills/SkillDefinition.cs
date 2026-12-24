@@ -5,11 +5,15 @@ namespace RuleAssembler;
 
 
 // ID 与 SkillInfo.Id 同一口径（含 SKILL.md 的最外层目录名，不含归档目录前缀）；
-// when 缺省 = 任何组合都推荐；条件支持单组（全部维度命中）或多组（任一组命中）
+// when 缺省时仅展示，不预选；条件支持单组（全部维度命中）或多组（任一组命中）
 internal sealed class SkillDefinition
 {
     [JsonPropertyName("id")]
     public string Id { get; set; } = "";
+
+    // 选择器显示的中文简介，独立于上游技能的触发描述
+    [JsonPropertyName("desc")]
+    public string Desc { get; set; } = "";
 
     // 展示分组文案；分组在技能多选中以树形组呈现
     [JsonPropertyName("group")]

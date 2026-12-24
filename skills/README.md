@@ -188,6 +188,16 @@ GitHub：https://github.com/kociden/sakurai-skill
 
 可选伪 3D 像素素材技能，随附四视图切片、转台预览与运行时脚本。切片需 Python 3、Pillow 和 NumPy。[上游项目](https://github.com/danielwh2/sprite-stacking)，MIT。
 
+#### phaser-core
+
+可选的 Phaser 场景管理、资源加载、黑屏排查与版本迁移指南，涵盖 Phaser 4 和锁定在 3.90 的项目。
+
+#### phaser-arcade-physics
+
+可选的 Phaser Arcade 物理指南，涵盖移动、重力、碰撞、重叠触发与对象池。使用 Matter 的项目无需选择。
+
+以上两项来自 [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/2edd54a2af7234030770e862b155057df79988be/skills/web-engines)，各自保留 Apache 2.0 的 LICENSE 与 NOTICE。可独立导入，无需配置远程 MCP。
+
 ### 内容、生活与个人效率
 
 #### 漫画创作

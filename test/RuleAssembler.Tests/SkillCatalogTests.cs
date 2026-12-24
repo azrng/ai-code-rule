@@ -31,6 +31,21 @@ public sealed class SkillCatalogTests
     }
 
     [Fact]
+    public void 导入与管理均展示内置技能的中文简介并可按中文搜索()
+    {
+        var manifest = LoadManifest();
+        var skills = DiscoverSkills();
+        foreach (var sync in new[] { false, true })
+        {
+            var picker = SkillPicker.Create("技能", manifest, skills, [], [], sync);
+            Assert.All(picker.Choices, choice => Assert.Matches("[一-鿿]", choice.Desc));
+            picker.Search = "碰撞检测";
+            var visible = picker.Visible().SelectMany(group => group.SkillIndices);
+            Assert.Contains(visible, index => skills[index].Id == "phaser-arcade-physics");
+        }
+    }
+
+    [Fact]
     public void 无上下文时不做任何推荐()
     {
         var manifest = LoadManifest();

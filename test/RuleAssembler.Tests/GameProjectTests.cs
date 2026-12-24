@@ -58,6 +58,26 @@ public sealed class GameProjectTests
     }
 
     [Fact]
+    public void 制作与验收技能分别内嵌手感指南并共用台账()
+    {
+        var template = ReadSkill("game-make", "pipeline-template.md");
+        Assert.Contains("试玩假设与反例", template);
+        Assert.Contains("操作、预期与实际", template);
+        foreach (var (id, path, index) in new[]
+        {
+            ("game-make", "references/game-feel.md", "stages.md"),
+            ("game-qa", "game-feel.md", "checks.md")
+        })
+        {
+            Assert.Contains($"({path})", ReadSkill(id, "SKILL.md"));
+            Assert.Contains($"({path})", ReadSkill(id, index));
+            var guide = ReadSkill(id, path);
+            foreach (var topic in new[] { "44 × 44 CSS px", "拖动", "冷却", "破纪录", "静音", "降级" })
+                Assert.Contains(topic, guide);
+        }
+    }
+
+    [Fact]
     public void 游戏技能默认推荐三项且可选素材技能携带许可与工具()
     {
         var manifest = new ManifestLoader(new ResourceStore()).Load();
@@ -67,13 +87,17 @@ public sealed class GameProjectTests
         var recommended = SkillCatalog.Recommend(manifest, selection, skills).Select(i => skills[i].Id).ToList();
         foreach (var id in new[] { "game-make", "game-qa", "sakurai" })
             Assert.Contains(id, recommended);
-        foreach (var id in new[] { "pixelfx", "sprite-stacking" })
+        foreach (var id in new[] { "pixelfx", "sprite-stacking", "phaser-core", "phaser-arcade-physics" })
         {
             Assert.DoesNotContain(id, recommended);
             Assert.Contains($"name: {id}", ReadSkill(id, "SKILL.md"));
             Assert.Contains("Copyright", ReadSkill(id, "LICENSE"));
             Assert.Contains(id, ReadSkill("game-make", "SKILL.md"));
         }
+        foreach (var id in new[] { "phaser-core", "phaser-arcade-physics" })
+            Assert.Contains("awesome-gamedev-agent-skills", ReadSkill(id, "NOTICE"));
+        Assert.NotEmpty(ReadSkill("phaser-core", "references/scene-flow.md"));
+        Assert.NotEmpty(ReadSkill("phaser-arcade-physics", "references/bodies-and-collision.md"));
         Assert.NotEmpty(ReadSkill("pixelfx", "NOTICE.md"));
         Assert.NotEmpty(ReadSkill("sprite-stacking", "scripts/views_to_slices.py"));
         Assert.NotEmpty(ReadSkill("sprite-stacking", "scripts/viewer.html"));

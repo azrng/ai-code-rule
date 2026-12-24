@@ -46,6 +46,7 @@ internal sealed class SkillPicker(
         IReadOnlyList<LocalSkill> local, IReadOnlyList<int> recommended, bool sync, IReadOnlyList<int>? previous = null)
     {
         var sources = local.ToLookup(copy => copy.Skill);
+        var descriptions = manifest.Skills.ToLookup(def => def.Id, def => def.Desc, StringComparer.OrdinalIgnoreCase);
         var installed = Enumerable.Range(0, skills.Count).Where(i => sources.Contains(skills[i])).ToList();
         var choices = skills.Select(skill =>
         {
@@ -53,7 +54,10 @@ internal sealed class SkillPicker(
             var prefix = sources.Contains(skill) ? $"已安装于 {string.Join("、", labels)} · " : "";
             if (sources[skill].Any(copy => copy.Different))
                 prefix += "有差异 · ";
-            return new UiChoice(skill.Id, prefix + SkillsImportFlow.TruncateDescription(skill.Description));
+            var description = descriptions[skill.Id].FirstOrDefault();
+            if (string.IsNullOrWhiteSpace(description))
+                description = skill.Description;
+            return new UiChoice(skill.Id, prefix + SkillsImportFlow.TruncateDescription(description));
         }).ToList();
         var suggested = recommended.Except(sync ? installed : []).ToList();
         var first = sync ? installed.Concat(suggested).ToList() : suggested;
