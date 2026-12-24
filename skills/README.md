@@ -180,6 +180,14 @@ GitHub：https://github.com/peterskoett/self-improving-agent
 
 GitHub：https://github.com/kociden/sakurai-skill
 
+#### pixelfx
+
+可选像素特效技能，提供检索、渲染、查看、调色与导出流程。需另备 [pixelfx 源码库](https://github.com/patch-gg/pixelfx) 和 Node 18+，GIF / MP4 预览可用 ffmpeg。MIT，保留 LICENSE 和 NOTICE.md。
+
+#### sprite-stacking
+
+可选伪 3D 像素素材技能，随附四视图切片、转台预览与运行时脚本。切片需 Python 3、Pillow 和 NumPy。[上游项目](https://github.com/danielwh2/sprite-stacking)，MIT。
+
 ### 内容、生活与个人效率
 
 #### 漫画创作
