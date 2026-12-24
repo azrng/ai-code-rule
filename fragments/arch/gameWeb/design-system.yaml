@@ -1,0 +1,139 @@
+# 设计与组件规则的唯一事实来源（网页小游戏形态）。
+# 颜色、主题、字体、风格关键词当前为内置基线值：首次界面任务前按游戏品牌定制，完成后把 meta.status 改为「已定制」。
+# status 为「已定制」后 use-ai-rule 重新生成不再覆盖本文件；结构契约与定制流程见界面子规则的设计系统小节。
+# 该文件面向人和 AI 共同使用：可读、可解析、非可执行、易于比对。
+# 技术栈：React + TypeScript + Tailwind CSS 4 + shadcn/ui + Phaser / three（游戏渲染按需）
+
+meta:
+  name: "网页小游戏设计系统（基线）"
+  version: "1.0.0"
+  last_updated: "2026-12-24"
+  status: "基线待定制"
+  owners:
+    - "design"
+    - "frontend"
+  tech_stack:
+    styling: "Tailwind CSS 4 + shadcn CSS 变量（UI 唯一样式引擎）"
+    ui_kit: "shadcn/ui（Radix Primitive 复制式组件，落在 src/components/ui/）"
+    icons: "lucide-react（唯一图标库，尺寸 16-24px）；游戏卡片 emoji 属内容数据，不经图标库"
+    game_render: "Canvas 2D / Phaser / three 按需，同一游戏只用一套渲染管线"
+    state_global: "Zustand（大厅与跨页面共享状态）"
+    state_local: "React Hooks + 游戏自身状态机（页面与对局内状态）"
+    routing: "React Router（createBrowserRouter，basename 取 BASE_URL）"
+  default_ports:
+    frontend: 5173 # Vite 开发服务器；部署在静态托管的子路径时与线上前缀保持一致
+
+usage:
+  read_order:
+    - "进行任何 UI 改动前阅读本文件"
+    - "然后查看样式入口（globals.css 的 @theme 与 shadcn 变量）的 token 实现资源"
+    - "再查看 src/components/ 下现有组件实现"
+  principles:
+    - "优先复用 shadcn/ui 与已有业务组件，不重复造"
+    - "大厅、菜单、设置、结果页等 UI 只使用本文件 token，禁止硬编码颜色 / 间距 / 圆角"
+    - "游戏内 Canvas / WebGL 画面属内容渲染，使用该游戏自身的风格规范，不套用本文件 token"
+
+tokens:
+  colors:
+    primary: "#3B5BDB"
+    primary-foreground: "#FFFFFF"
+    accent: "#EDF1FF" # 选中软背景、品牌浅底
+    background: "#F5F7FB" # 大厅与页面底色
+    card: "#FFFFFF" # 面板 / 卡片底
+    secondary: "#F1F4F9" # 次级面板（Tab 未选中底）
+    foreground: "#1A2233" # 主文字
+    muted-foreground: "#5B667A" # 次级文字
+    border: "#DCE2EC" # 常规描边
+    border-strong: "#B9C3D6" # hover 强描边
+    destructive: "#D92D20" # 失败 / 删除
+    success: "#12805C" # 胜利 / 达成
+    warning: "#B54708" # 提醒
+    ring: "#3B5BDB" # 焦点环
+    # 游戏画面配色不在此定义：每个游戏在自身目录维护 style tokens，并在游戏说明里写出色板
+
+  typography:
+    font-sans: "system-ui, -apple-system, 'Segoe UI', 'Noto Sans SC', sans-serif"
+    font-mono: "'JetBrains Mono', ui-monospace, monospace"
+    size:
+      display: "2.25rem" # 结果页大标题
+      title: "1.5rem" # 页面标题
+      section: "1.125rem" # 区块标题
+      body: "0.9375rem" # 正文
+      caption: "0.8125rem" # 辅助说明 / HUD 次要信息
+    weight:
+      regular: 400
+      medium: 500
+      bold: 700
+    leading:
+      tight: 1.25
+      normal: 1.6
+
+  spacing:
+    scale: "Tailwind 默认 4px 基尺"
+    page-gutter: "1rem" # 窄屏页面左右留白
+    page-gutter-wide: "1.5rem" # 桌面页面左右留白
+    card-padding: "1rem"
+    hud-gap: "0.5rem"
+
+  radius:
+    sm: "0.5rem"
+    md: "0.75rem"
+    lg: "1rem"
+    pill: "9999px"
+
+  shadows:
+    sm: "0 1px 2px rgba(16, 24, 40, 0.06)"
+    md: "0 4px 12px rgba(16, 24, 40, 0.08)"
+    lg: "0 12px 32px rgba(16, 24, 40, 0.12)"
+
+  motion:
+    duration-fast: "120ms" # 按钮态、hover
+    duration-base: "200ms" # 面板进出
+    duration-slow: "360ms" # 结果页、庆祝演出
+    easing-standard: "cubic-bezier(0.2, 0, 0, 1)"
+    easing-emphasis: "cubic-bezier(0.2, 0.8, 0.2, 1)"
+    reduced-motion: "遵循系统「减少动态效果」：关闭位移与缩放动画，保留状态瞬时切换"
+
+game_ui:
+  hud:
+    principles:
+      - "HUD 只放决策必需信息：分数、进度、剩余生命 / 时间、当前目标"
+      - "HUD 与游戏内容不重叠：固定区域在画布外或使用安全边距"
+      - "常驻会干扰画面的内容改为按需出现（例如阶段性提示、连击提示）"
+    touch_target: "44px" # 移动端可点区最小边
+  overlays:
+    pause: "暂停层必须可用键盘操作，Esc 开关，返回大厅前提示对局将结束"
+    result: "结果页给出成绩、最高记录与再来一局 / 返回大厅；关闭演出后可立即操作"
+  accessibility:
+    - "核心流程可仅用键盘完成，焦点可见"
+    - "不单靠颜色传递状态：同时使用形状、文字或图案"
+    - "字号不小于 caption，正文对比度满足 WCAG AA"
+
+component_rules:
+  buttons:
+    - "主要操作用 primary 填充，次要操作用描边或 ghost"
+    - "同一区域的主按钮只保留一个"
+  panels:
+    - "面板使用 card 底 + border 描边，圆角取 radius.lg"
+    - "禁止卡片内再叠卡片"
+  empty_and_error:
+    - "空态给出一句引导与一个可执行动作，不放长说明"
+    - "错误态说明发生了什么与下一步，不暴露实现细节"
+
+responsive:
+  breakpoints: "Tailwind 默认（sm 640 / md 768 / lg 1024 / xl 1280）"
+  mobile_first: true
+  game_viewports:
+    - "桌面与窄屏两个视口都必须能完成一局"
+    - "窄屏下 HUD 允许折叠，但不得遮挡可交互区域"
+
+do:
+  - "视觉取值一律引用 token，取不到再提请补充 token"
+  - "新组件先确认 shadcn/ui 是否已有对应能力"
+  - "游戏画面风格在游戏目录内单独声明色板与线条规则"
+
+dont:
+  - "禁止 inline style 承载静态视觉值（动态数值例外，且集中管理）"
+  - "禁止硬编码十六进制颜色、像素字号、临时圆角"
+  - "禁止在游戏画布里反向引用 UI token"
+  - "禁止另建平行 token 体系或第二套主题方案"

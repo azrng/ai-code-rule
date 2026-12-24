@@ -1,8 +1,8 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.38.14",
-    "last_updated": "2026-12-23"
+    "version": "3.39.0",
+    "last_updated": "2026-12-24"
   },
   "schema_version": 3,
   "line_ending": "LF",
@@ -54,6 +54,9 @@
     { "id": "hallmark", "group": "前端 / UI" },
     { "id": "design-mobile-apps", "group": "前端 / UI", "when": { "form": "mobile" } },
     { "id": "redesign-existing-projects", "group": "前端 / UI" },
+    { "id": "game-make", "group": "游戏开发", "when": { "form": "game" } },
+    { "id": "game-qa", "group": "游戏开发", "when": { "form": "game" } },
+    { "id": "sakurai", "group": "游戏开发", "when": { "form": "game" } },
     { "id": "min-web-search", "group": "通用工具" },
     { "id": "flutter-implementation", "group": "Flutter", "when": { "frontend": "flutter" } },
     { "id": "flutter-add-widget-test", "group": "Flutter", "when": { "frontend": "flutter" } },
@@ -442,6 +445,10 @@
         "static": {
           "label": "静态 HTML 站点",
           "desc": "原生 HTML/CSS/JS，无框架无构建"
+        },
+        "game": {
+          "label": "游戏开发",
+          "desc": "网页小游戏：玩法、关卡、表现与性能，静态托管发布"
         },
         "xiaohongshu-comic": {
           "label": "小红书漫画创作",
@@ -916,6 +923,130 @@
           ]
         }
       ]
+    },
+    {
+      "id": "game-web-shell",
+      "kind": "form",
+      "label": "网页小游戏公共壳",
+      "desc": "form=game 的根骨架：游戏阶段门禁、玩法名词与技能路由经根变量注入，前端框架差异由界面组件承担",
+      "when": {
+        "form": "game",
+        "backend": "none",
+        "shell": "none",
+        "ai-capability": "no"
+      },
+      "family": "frontend-static",
+      "root": {
+        "subrule-index": [
+          "| 文件 | 适用范围 | 何时阅读 |",
+          "| --- | --- | --- |",
+          "| `game-AGENTS.md` | 玩法门禁、进度与证据口径、性能与素材红线 | 新增或改动玩法、关卡、表现或准备发布时 |",
+          "| `frontend-AGENTS.md` | 单游戏结构、主循环、输入、存档、资源与可玩性验收 | 涉及游戏实现或性能时；新游戏开工前必读 |",
+          {
+            "line": "| `doc-AGENTS.md` | 设计文档、玩法与内容口径 | 涉及阶段 0、玩法规格或文档维护时；或首次创建 / 改写 README 时 |",
+            "features": [
+              "doc"
+            ]
+          },
+          {
+            "line": "| `infra-AGENTS.md` | 构建脚本、环境变量、静态托管与发布链路 | 涉及构建、部署、环境变量或交付链路时 |",
+            "features": [
+              "infra"
+            ]
+          }
+        ],
+        "dev-stage": [
+          "### 四个阶段",
+          "",
+          "```text",
+          "阶段 0 玩法与设计   →   阶段 1 灰盒与核心循环   →   阶段 2 内容与表现   →   阶段 3 性能与验收",
+          "（用户确认）            （无美术也能连续玩）          （美术 / 音效 / 演出）    （降帧实测 + 取证）",
+          "```",
+          "",
+          "- 新增玩法或玩法结构变更须走完整阶段；以下场景可简化阶段 0：Bug 修复、文案与样式微调、单个数值调整、配置调整",
+          "- 阶段 1 的门禁是「能玩」而不是「能渲染」：灰盒下核心循环闭合、30 秒内看懂目标、用户试玩后想再来一局",
+          "- 阶段 2 之前不做美术、音效与演出；风格规范落盘后，画面、UI 与素材统一按规范执行",
+          "- 阶段 3 的性能门禁必须有实测数字；降级档只降表现，不改判定与数值",
+          "- 允许跳过阶段，但必须在 `GAME_PIPELINE.md` 记 `跳过` 与原因；性能阶段跳过时结论只能是「不可发布」",
+          "- 试验 / POC 模式可从灰盒直接开始；转正式功能前回补阶段 0 的玩法与设计文档",
+          "",
+          "### 阶段职责",
+          "- 阶段 0：玩法与卖点、核心循环、内容量，细则见 `game-AGENTS.md` 与 `game-make` 技能",
+          "- 阶段 1：单游戏结构、主循环、输入与存档，细则见 `frontend-AGENTS.md`",
+          "- 阶段 2：风格规范落地、素材、音效、演出与动画原则",
+          {
+            "line": "- 阶段 3：性能实测、构建体积、发布验证，结合当前文件与 `infra-AGENTS.md`",
+            "features": [
+              "infra"
+            ]
+          }
+        ],
+        "extra-sections": [
+          "## 游戏技能加载\n- 新建游戏、推进制作阶段：加载 `game-make`；验收与发布前检查：加载 `game-qa`；设计原则按其路由加载 `sakurai`\n- 阶段进度与证据写在项目根 `GAME_PIPELINE.md`，不另建进度文件；证据落 `artifacts/<用途>/<任务名>/`\n- 技能的阶段细节不在规则文件重复；两处口径冲突以本仓库规则门禁为准，并作为规则反馈记录"
+        ],
+        "reading-order": [
+          "1. 先读当前文件，确认全局规则、阶段门禁和交付要求。",
+          "2. 根据任务类型命中对应子规则，不预读全部文件。",
+          {
+            "line": "3. 涉及大厅或 UI 时，在命中 `frontend-AGENTS.md` 后，按任务查阅 `design-system.yaml` 对应章节；游戏画布配色查该游戏自身规范。",
+            "features": [
+              "design-system"
+            ]
+          },
+          "4. 再阅读相关游戏目录、玩法实现与现有组件，确认复用点后再动手。"
+        ],
+        "search-nouns": "游戏目录、关卡数据、主循环、输入层、存档封装、资源加载和测试实现",
+        "root-scope-nouns": "玩法、关卡、UI、文档、基础设施",
+        "context-scope-nouns": "玩法与关卡、表现与资源、存档与输入",
+        "high-risk-nouns": "玩法结构变更、存档结构变更、素材许可、发布链路调整",
+        "task-kind-nouns": "玩法、表现还是性能",
+        "evidence-nouns": "试玩录屏、截图、帧率、控制台输出、测试",
+        "reuse-noun": "组件与玩法模块",
+        "destructive-nouns": "存档数据清理、素材目录清理",
+        "boundary-nouns": "玩法逻辑与渲染 / 状态层",
+        "verify-nouns": "玩法参数、素材许可、",
+        "rollback-scope": "发布产物、静态资源",
+        "persistence-line": "- 玩法与进度必须真实可玩；需要保存的数据必须落到存档封装，不能停留在刷新即丢的内存状态"
+      },
+      "files": [
+        {
+          "source": "arch/gameWeb/game-AGENTS.md",
+          "output": "game-AGENTS.md"
+        }
+      ]
+    },
+    {
+      "id": "game-web-frontend-react",
+      "kind": "frontend",
+      "label": "React 网页小游戏界面",
+      "desc": "游戏形态的 React 界面组件（gameWeb）：单游戏三件套、主循环与性能门禁",
+      "when": {
+        "form": "game",
+        "backend": "none",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "no"
+      },
+      "family": "frontend-static",
+      "files": [
+        {
+          "source": "arch/gameWeb/frontend-AGENTS.md",
+          "output": "frontend-AGENTS.md"
+        },
+        {
+          "source": "arch/generalProject/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "source": "arch/generalProject/infra-AGENTS.md",
+          "output": "infra-AGENTS.md",
+          "feature": "infra"
+        }
+      ],
+      "designSystemSource": "arch/gameWeb/design-system.yaml"
     },
     {
       "id": "frontend-static-web-shell",
@@ -5203,6 +5334,22 @@
     },
     {
       "when": {
+        "form": "game"
+      },
+      "require": {
+        "shell": "none"
+      }
+    },
+    {
+      "when": {
+        "form": "game"
+      },
+      "forbid": {
+        "frontend": "none"
+      }
+    },
+    {
+      "when": {
         "form": "web"
       },
       "require": {
@@ -6155,6 +6302,21 @@
         "form": "mobile",
         "backend": "none",
         "frontend": "flutter",
+        "shell": "none",
+        "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "no"
+      }
+    },
+    {
+      "profile": "gameWeb",
+      "label": "React 网页小游戏",
+      "desc": "React + Vite 的 Web 小游戏（Canvas / Phaser / three），无独立后端，静态托管发布；玩法门禁与性能验收按游戏阶段执行",
+      "family": "frontend-static",
+      "selection": {
+        "form": "game",
+        "backend": "none",
+        "frontend": "react",
         "shell": "none",
         "arch-style": "single",
         "blazor-flavor": "none",
