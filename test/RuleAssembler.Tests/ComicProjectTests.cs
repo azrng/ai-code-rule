@@ -4,45 +4,67 @@ namespace RuleAssembler.Tests;
 
 public sealed class ComicProjectTests
 {
-    [Fact]
-    public void 漫画形态能选择并生成独立规则()
+    [Theory]
+    [InlineData("xiaohongshu-comic", "comic", "一张封面加一张四格")]
+    [InlineData("video", "video", "成片")]
+    [InlineData("education", "education", "独立")]
+    [InlineData("fiction", "fiction", "伏笔")]
+    public void 非软件形态能选择并生成独立规则(string form, string family, string keyword)
     {
         var resources = new ResourceStore();
         var manifest = new ManifestLoader(resources).Load();
         var selection = new Selection();
-        selection.Dimensions["form"] = "xiaohongshu-comic";
+        selection.Dimensions["form"] = form;
         Assert.Null(new SelectionEngine(manifest).NextQuestion(selection));
-        Assert.Equal(new[] { "xiaohongshu-comic" }, SelectionEngine.MatchCompatibilityCases(manifest, selection));
+        Assert.Equal(new[] { form }, SelectionEngine.MatchCompatibilityCases(manifest, selection));
         var plan = new CompositionPlanner(manifest).Plan(selection);
-        Assert.Equal(new[] { "comic-core" }, plan.ModuleIds);
+        Assert.Equal(new[] { $"{family}-core" }, plan.ModuleIds);
         var files = new RuleRenderer(resources).Plan(manifest, plan, FeatureSelection.Defaults(manifest, plan));
         var root = Assert.Single(files, file => file.Output == "AGENTS.md");
-        var comic = Assert.Single(files, file => file.Output == "comic-AGENTS.md");
-        Assert.Contains("comic-AGENTS.md", root.Content);
-        Assert.Contains("一张封面加一张四格", comic.Content);
-        Assert.DoesNotContain(files, file => file.Output == "backend-AGENTS.md" || file.Output == "collaboration-AGENTS.md");
+        var subrule = $"{family}-AGENTS.md";
+        Assert.Equal(new[] { "AGENTS.md", "CLAUDE.md", "GEMINI.md", "GROK.md", subrule }.Order(),
+            files.Select(file => file.Output).Order());
+        Assert.Contains(subrule, root.Content);
+        var content = Assert.Single(files, file => file.Output == subrule).Content;
+        Assert.Contains($"rule_id: {family}-agents", content);
+        Assert.Contains(keyword, content);
+        foreach (var other in new[] { "comic", "video", "education", "fiction" }.Where(id => id != family))
+            Assert.DoesNotContain($"{other}-AGENTS.md", root.Content);
         Assert.DoesNotContain("编码硬约束", root.Content);
     }
 
     [Fact]
-    public void 漫画技能只在漫画形态预选()
+    public void 各形态只预选自己的技能()
     {
         var manifest = new ManifestLoader(new ResourceStore()).Load();
         var skills = new SkillsStore().Discover();
-        var selection = new Selection();
-        selection.Dimensions["form"] = "xiaohongshu-comic";
-        var recommended = SkillCatalog.Recommend(manifest, selection, skills).Select(i => skills[i].Id).ToList();
-        foreach (var id in new[] { "cognitive-path-comic-content", "baoyu-comic", "comic-story-master", "comic-gag-story" })
-            Assert.Contains(id, recommended);
-        foreach (var id in new[] { "red-alarm", "xiaohongshu-prohibited-word" })
+        var expected = new Dictionary<string, string[]>
+        {
+            ["xiaohongshu-comic"] = ["xiaohongshu-content", "cognitive-path-comic-content", "baoyu-comic", "comic-story-master", "comic-gag-story"],
+            ["video"] = ["anime-video-director"],
+            ["education"] = ["personal-tutor"],
+            ["fiction"] = ["fiction-writer"]
+        };
+
+        foreach (var (form, ids) in expected)
+            Assert.Equal(ids.Order(), Recommended(form).Order());
+
+        var web = Recommended("web").ToHashSet();
+        foreach (var id in new[] { "red-alarm", "xiaohongshu-prohibited-word", "chinese-culture-illustration", "wechat-sticker-pack" })
         {
             Assert.Contains(skills, skill => skill.Id == id);
-            Assert.DoesNotContain(id, recommended);
+            Assert.DoesNotContain(id, web);
         }
-        selection.Dimensions["form"] = "web";
-        var web = SkillCatalog.Recommend(manifest, selection, skills).Select(i => skills[i].Id).ToList();
-        Assert.DoesNotContain("baoyu-comic", web);
-        Assert.DoesNotContain("comic-gag-story", web);
+
+        foreach (var id in expected.Values.SelectMany(ids => ids))
+            Assert.DoesNotContain(id, web);
+
+        IEnumerable<string> Recommended(string form)
+        {
+            var selection = new Selection();
+            selection.Dimensions["form"] = form;
+            return SkillCatalog.Recommend(manifest, selection, skills).Select(i => skills[i].Id);
+        }
     }
 
     [Fact]
@@ -55,13 +77,16 @@ public sealed class ComicProjectTests
         Assert.Contains("核心模块不存在或没有 rootSource", error.Message);
     }
 
-    [Fact]
-    public void 漫画形态与其他维度混选会被拒绝()
+    [Theory]
+    [InlineData("xiaohongshu-comic")]
+    [InlineData("video")]
+    [InlineData("education")]
+    [InlineData("fiction")]
+    public void 非软件形态与其他维度混选会被拒绝(string form)
     {
-        // 漫画形态只有 form 一个维度；混入后端等取值时没有任何选中组件表达它，必须报错而不是产出混血规则
         var manifest = new ManifestLoader(new ResourceStore()).Load();
         var selection = new Selection();
-        selection.Dimensions["form"] = "xiaohongshu-comic";
+        selection.Dimensions["form"] = form;
         selection.Dimensions["backend"] = "dotnet";
         var error = Assert.Throws<InvalidOperationException>(() => new CompositionPlanner(manifest).Plan(selection));
         Assert.Contains("未被任何选中组件表达", error.Message);
@@ -102,14 +127,18 @@ public sealed class ComicProjectTests
         Assert.Contains("包含多个公共根模块", error.Message);
     }
 
-    [Fact]
-    public void 漫画配方重放不补全无关维度()
+    [Theory]
+    [InlineData("xiaohongshu-comic")]
+    [InlineData("video")]
+    [InlineData("education")]
+    [InlineData("fiction")]
+    public void 非软件配方重放不补全无关维度(string form)
     {
         var resources = new ResourceStore();
         var manifest = new ManifestLoader(resources).Load();
         var renderer = new RuleRenderer(resources);
         var selection = new Selection();
-        selection.Dimensions["form"] = "xiaohongshu-comic";
+        selection.Dimensions["form"] = form;
         var plan = new CompositionPlanner(manifest).Plan(selection);
         var files = renderer.Plan(manifest, plan, FeatureSelection.Defaults(manifest, plan));
         var record = RecipeRecorder.BuildComposition(
@@ -122,30 +151,33 @@ public sealed class ComicProjectTests
         });
 
         var result = new RecipeReplayer(manifest, renderer).Replay(
-            json, Path.Combine(Path.GetTempPath(), "ruleassembler-comic-replay"));
+            json, Path.Combine(Path.GetTempPath(), $"ruleassembler-{form}-replay"));
 
         // 问答没问过的维度不写回配方，也不报「按缺省值补全」；产物与组合渲染逐字节一致
         Assert.Equal(new[] { "form" }, result.Record.Selection!.Keys.ToArray());
+        Assert.Equal(form, result.Record.Selection["form"]);
         Assert.DoesNotContain(result.Notes, note => note.Contains("补全", StringComparison.Ordinal));
         Assert.Equal(files.Select(file => file.Output), result.Files.Select(file => file.Output));
         foreach (var (expected, actual) in files.Zip(result.Files))
             Assert.Equal(expected.Content, actual.Content);
     }
 
-    [Fact]
-    public void 漫画根规则的反馈条款与协作子规则同文()
+    [Theory]
+    [InlineData("xiaohongshu-comic")]
+    [InlineData("video")]
+    [InlineData("education")]
+    [InlineData("fiction")]
+    public void 非软件根规则的反馈条款与协作子规则同文(string form)
     {
-        // 漫画形态没有 collaboration-AGENTS.md，规则效果反馈条款落在漫画根规则；
-        // 正文必须与软件项目协作子规则的同一条款逐行一致，防止两处各改各的
         var resources = new ResourceStore();
         var manifest = new ManifestLoader(resources).Load();
         var renderer = new RuleRenderer(resources);
 
-        var comic = Render("xiaohongshu-comic").Single(file => file.Output == "AGENTS.md").Content;
+        var root = Render(form).Single(file => file.Output == "AGENTS.md").Content;
         var collaboration = Render("generalProject").Single(file => file.Output == "collaboration-AGENTS.md").Content;
 
-        Assert.Equal(FeedbackSection(collaboration), FeedbackSection(comic));
-        Assert.Contains(".ai-rule-feedback.md", FeedbackSection(comic));
+        Assert.Equal(FeedbackSection(collaboration), FeedbackSection(root));
+        Assert.Contains(".ai-rule-feedback.md", FeedbackSection(root));
 
         List<PlannedFile> Render(string profile)
         {

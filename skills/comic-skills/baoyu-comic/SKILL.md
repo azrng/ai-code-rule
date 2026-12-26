@@ -1,6 +1,6 @@
 ---
 name: baoyu-comic
-description: Knowledge comic creator supporting multiple art styles and tones. Creates original educational comics with detailed panel layouts and batch-capable image generation. Use when user asks to create "知识漫画", "教育漫画", "biography comic", "tutorial comic", or "Logicomix-style comic".
+description: 根据已确认的角色、画风、脚本或分镜绘制漫画并逐图质检，支持知识漫画、故事漫画、角色四格及批量出图。适用于漫画角色合照和单人三视图、画漫画、生成漫画图片、重绘或检查成图的任务。仅做选题、脚本、发布文案时不触发。
 version: 1.117.4
 metadata:
   openclaw:
@@ -12,6 +12,10 @@ metadata:
 ---
 
 # Knowledge Comic Creator
+
+## 角色与连续性
+
+创建角色合照、单人三视图、处理多张不同用途的参考图或检查跨页动作时，参照[角色参考与成图复核](references/character-continuity.md)。已有定稿可直接沿用。
 
 ## Project settings and handoff
 

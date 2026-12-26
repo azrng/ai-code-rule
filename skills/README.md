@@ -202,7 +202,28 @@ GitHub：https://github.com/kociden/sakurai-skill
 
 #### 漫画创作
 
-`cognitive-path-comic-content` 用于知识科普选题和认知路径，`comic-story-master` 用于故事向创意、连载脚本与分镜提示词（本地改编技能，上游溯源见其目录内 README），`comic-gag-story` 用于人物驱动的原创日常喜剧和四格笑点，`baoyu-comic` 用于出图。选择小红书漫画项目形态时预选这四个技能，按任务取用。`red-alarm` 辅助内容审查，`xiaohongshu-prohibited-word` 提供第三方词库扫描，均可按需选择，不默认预选；第三方检测需要凭证或积分，付费须经用户明确授权。
+`xiaohongshu-content` 用于账号与选题研究、热门笔记拆解和原创转化、时间节点与钩子设计、标题封面、发布文案和关注转化复盘。`cognitive-path-comic-content` 用于知识科普选题和认知路径，`comic-story-master` 用于故事向创意、连载脚本与分镜提示词（本地改编技能，上游溯源见其目录内 README），`comic-gag-story` 用于人物驱动的原创日常喜剧和四格笑点，`baoyu-comic` 用于出图。选择小红书漫画项目形态时预选这五个技能，按任务取用。`red-alarm` 辅助内容审查，`xiaohongshu-prohibited-word` 提供第三方词库扫描，均可按需选择，不默认预选；第三方检测需要凭证或积分，付费须经用户明确授权。
+
+#### 视频创作
+
+选择视频项目形态时仅预选 `anime-video-director`。它可以从创意、剧本、首帧或首尾帧出发，编排动作、运镜、时间轴、声音与镜头衔接，交付视频提示词或局部修改稿。支持按需使用现有分镜素材，独立于漫画技能。可灵示例面向提示词写作，实际渲染需要另行使用视频生成服务。
+
+#### 教育与个人学习
+
+选用教育项目时仅预选 [personal-tutor](education-skills/personal-tutor/SKILL.md)。适用于课业辅导、成人自学和编程练习。按需使用摸底、分级提示、作业核对、双份材料、周测和复盘流程。学习档案、进度和错题模板保存在技能的 `assets/` 下，实际学习记录保存在目标项目。
+
+#### 小说与故事创作
+
+选用小说项目时仅预选 [fiction-writer](writing-skills/fiction-writer/SKILL.md)。可从灵感起稿或沿用既有章节，处理短篇、家庭与职场故事、公众号叙事、长篇续写和局部润色。故事中的人物、时间线、伏笔和视角按原稿核对，适用于纯文字创作。
+
+#### 插画与表情
+
+这两个技能可通过「仅导入 Skills」单独选用，不随项目形态预选。
+
+- [chinese-culture-illustration](illustration-skills/chinese-culture-illustration/SKILL.md) 处理整首诗词拆图、一色一诗、一色一源、一色一物，分别交付底图提示词、后期字层和资料核验项。
+- [wechat-sticker-pack](illustration-skills/wechat-sticker-pack/SKILL.md) 处理聊天短句、循环动作、样张和投稿配图，可选用 Python 3 和 Pillow 只读检查 GIF、配图规格和投稿含义词表。
+
+从已有提示词目录迁移时，按[图文创作提示词迁移](../doc/图文创作提示词迁移.md)选择技能、保留项目资料并试用。
 
 #### blog-author
 
