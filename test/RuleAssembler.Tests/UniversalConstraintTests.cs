@@ -5,7 +5,7 @@ namespace RuleAssembler.Tests;
 public sealed class UniversalConstraintTests
 {
     private static bool IsSoftware(CompatibilityCase item) =>
-        item.Family is not ("comic" or "video" or "education" or "fiction");
+        item.Family is not ("comic" or "video" or "education" or "fiction" or "wechat");
 
     [Fact]
     public void EveryProfile_RootAgents_ContainsPowerShellChainBan()

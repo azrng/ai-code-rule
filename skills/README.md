@@ -216,6 +216,10 @@ GitHub：https://github.com/kociden/sakurai-skill
 
 选用小说项目时仅预选 [fiction-writer](writing-skills/fiction-writer/SKILL.md)。可从灵感起稿或沿用既有章节，处理短篇、家庭与职场故事、公众号叙事、长篇续写和局部润色。故事中的人物、时间线、伏笔和视角按原稿核对，适用于纯文字创作。
 
+#### 微信公众号创作
+
+仅预选 [wechat-writer](writing-skills/wechat-writer/SKILL.md)。可从一句想法、生活经历、读书笔记、语音转写或旧稿写起，支持[随笔、观点、科普、教程、评论和复盘等体裁](writing-skills/wechat-writer/references/genres.md)。可单独选题、改稿、拟标题与摘要、审稿和学习作者改动。介绍具体项目时再按需读专项参考。独立使用，无需安装 WeWrite CLI 或配置公众号凭证。虚构小说沿用 `fiction-writer`。
+
 #### 插画与表情
 
 这两个技能可通过「仅导入 Skills」单独选用，不随项目形态预选。

@@ -9,6 +9,7 @@ public sealed class ComicProjectTests
     [InlineData("video", "video", "成片")]
     [InlineData("education", "education", "独立")]
     [InlineData("fiction", "fiction", "伏笔")]
+    [InlineData("wechat", "wechat", "公众号")]
     public void 非软件形态能选择并生成独立规则(string form, string family, string keyword)
     {
         var resources = new ResourceStore();
@@ -28,7 +29,7 @@ public sealed class ComicProjectTests
         var content = Assert.Single(files, file => file.Output == subrule).Content;
         Assert.Contains($"rule_id: {family}-agents", content);
         Assert.Contains(keyword, content);
-        foreach (var other in new[] { "comic", "video", "education", "fiction" }.Where(id => id != family))
+        foreach (var other in new[] { "comic", "video", "education", "fiction", "wechat" }.Where(id => id != family))
             Assert.DoesNotContain($"{other}-AGENTS.md", root.Content);
         Assert.DoesNotContain("编码硬约束", root.Content);
     }
@@ -43,7 +44,8 @@ public sealed class ComicProjectTests
             ["xiaohongshu-comic"] = ["xiaohongshu-content", "cognitive-path-comic-content", "baoyu-comic", "comic-story-master", "comic-gag-story"],
             ["video"] = ["anime-video-director"],
             ["education"] = ["personal-tutor"],
-            ["fiction"] = ["fiction-writer"]
+            ["fiction"] = ["fiction-writer"],
+            ["wechat"] = ["wechat-writer"]
         };
 
         foreach (var (form, ids) in expected)
@@ -82,6 +84,7 @@ public sealed class ComicProjectTests
     [InlineData("video")]
     [InlineData("education")]
     [InlineData("fiction")]
+    [InlineData("wechat")]
     public void 非软件形态与其他维度混选会被拒绝(string form)
     {
         var manifest = new ManifestLoader(new ResourceStore()).Load();
@@ -132,6 +135,7 @@ public sealed class ComicProjectTests
     [InlineData("video")]
     [InlineData("education")]
     [InlineData("fiction")]
+    [InlineData("wechat")]
     public void 非软件配方重放不补全无关维度(string form)
     {
         var resources = new ResourceStore();
@@ -167,6 +171,7 @@ public sealed class ComicProjectTests
     [InlineData("video")]
     [InlineData("education")]
     [InlineData("fiction")]
+    [InlineData("wechat")]
     public void 非软件根规则的反馈条款与协作子规则同文(string form)
     {
         var resources = new ResourceStore();

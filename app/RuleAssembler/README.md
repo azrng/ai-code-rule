@@ -12,7 +12,7 @@
 
 ## 设计
 
-`fragments/` 是唯一维护源，生成器按维度组合把公共模块、组件根变量与组件规则片段拼装成目标文件。组件可通过 `coreModuleId` 指定独立核心模块；缺省仍使用软件项目 `core`，核心模块必须提供根模板且组合只能有一个根模板。漫画、视频、教育和小说分别使用 `comic-core`、`video-core`、`education-core` 与 `fiction-core`，仅需选择 `form`，各自生成独立的根规则、入口指针与创作子规则。
+`fragments/` 是唯一维护源，生成器按维度组合把公共模块、组件根变量与组件规则片段拼装成目标文件。组件可通过 `coreModuleId` 指定独立核心模块；缺省仍使用软件项目 `core`，核心模块必须提供根模板且组合只能有一个根模板。漫画、视频、教育、小说和公众号分别使用 `comic-core`、`video-core`、`education-core`、`fiction-core` 与 `wechat-core`，仅需选择 `form`，各自生成独立的根规则、入口指针与创作子规则。
 
 ```text
 fragments/

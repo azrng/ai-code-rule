@@ -1,7 +1,7 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.45.1",
+    "version": "3.46.1",
     "last_updated": "2026-12-26"
   },
   "schema_version": 3,
@@ -41,6 +41,7 @@
     { "id": "wechat-sticker-pack", "desc": "制作微信动态表情、检查 GIF 与含义词、准备专辑投稿资料", "group": "插画与表情" },
     { "id": "personal-tutor", "desc": "根据学习记录设计练习、批改作业并核查独立掌握情况", "group": "教育与个人学习", "when": { "form": "education" } },
     { "id": "fiction-writer", "desc": "创作、续写与修订小说和故事，检查人物、伏笔与情节连续性", "group": "小说与故事创作", "when": { "form": "fiction" } },
+    { "id": "wechat-writer", "desc": "从灵感或素材撰写公众号文章，拟标题摘要、审稿和学习文风", "group": "微信公众号创作", "when": { "form": "wechat" } },
     { "id": "dotnet-best-practices", "desc": "按项目约定编写与审查 .NET 和 C# 代码", "group": ".NET 后端", "when": { "backend": "dotnet" } },
     { "id": "aspnet-core", "desc": "开发、调试、升级和审查 ASP.NET Core 应用", "group": ".NET 后端", "when": { "backend": "dotnet" } },
     { "id": "console-di", "desc": "使用 Azrng 依赖注入库搭建 .NET 控制台应用", "group": ".NET 后端", "when": [{ "backend": "dotnet", "shell": "electron" }, { "frontend": "console" }] },
@@ -147,6 +148,12 @@
       "id": "fiction-core",
       "label": "小说与故事创作核心模块",
       "rootSource": "root/fiction-AGENTS.md",
+      "pointers": ["CLAUDE.md", "GEMINI.md", "GROK.md"]
+    },
+    {
+      "id": "wechat-core",
+      "label": "微信公众号创作核心模块",
+      "rootSource": "root/wechat-AGENTS.md",
       "pointers": ["CLAUDE.md", "GEMINI.md", "GROK.md"]
     },
     {
@@ -403,7 +410,8 @@
     { "id": "comic", "label": "漫画创作", "desc": "面向小红书的漫画图文创作" },
     { "id": "video", "label": "视频创作", "desc": "短片策划、动态分镜与视频提示词" },
     { "id": "education", "label": "教育与个人学习", "desc": "个人辅导、作业批改、练习与进度复盘" },
-    { "id": "fiction", "label": "小说与故事创作", "desc": "小说构思、章节写作、续写与审稿" }
+    { "id": "fiction", "label": "小说与故事创作", "desc": "小说构思、章节写作、续写与审稿" },
+    { "id": "wechat", "label": "微信公众号创作", "desc": "公众号选题、随笔、观点、科普、教程与改稿" }
   ],
   "wizard": {
     "steps": [
@@ -496,6 +504,10 @@
         "fiction": {
           "label": "小说与故事创作",
           "desc": "小说构思、章节写作、续写与审稿"
+        },
+        "wechat": {
+          "label": "微信公众号创作",
+          "desc": "公众号选题、随笔、观点、科普、教程与改稿"
         },
         "general": {
           "label": "通用项目",
@@ -701,6 +713,18 @@
       "coreModuleId": "fiction-core",
       "files": [
         { "source": "arch/fiction/fiction-AGENTS.md", "output": "fiction-AGENTS.md" }
+      ]
+    },
+    {
+      "id": "wechat",
+      "kind": "form",
+      "label": "微信公众号创作",
+      "desc": "公众号选题、随笔、观点、科普、教程与改稿",
+      "when": { "form": "wechat" },
+      "family": "wechat",
+      "coreModuleId": "wechat-core",
+      "files": [
+        { "source": "arch/wechat/wechat-AGENTS.md", "output": "wechat-AGENTS.md" }
       ]
     },
     {
@@ -6526,6 +6550,13 @@
       "desc": "小说构思、章节写作、续写与审稿",
       "family": "fiction",
       "selection": { "form": "fiction" }
+    },
+    {
+      "profile": "wechat",
+      "label": "微信公众号创作",
+      "desc": "公众号选题、随笔、观点、科普、教程与改稿",
+      "family": "wechat",
+      "selection": { "form": "wechat" }
     }
   ]
 }
