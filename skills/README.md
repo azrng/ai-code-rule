@@ -5,7 +5,7 @@
 | 分组 | 技能 |
 |---|---|
 | 小红书创作 | [xiaohongshu-content](comic-skills/xiaohongshu-content/SKILL.md)、[baoyu-xhs-images](illustration-skills/baoyu-xhs-images/SKILL.md)、[xiaohongshu-card-renderer](illustration-skills/xiaohongshu-card-renderer/SKILL.md)、[cross-platform-rewrite](writing-skills/cross-platform-rewrite/SKILL.md)、[comic-story-master](comic-skills/comic-story-master/SKILL.md)、[baoyu-comic](comic-skills/baoyu-comic/SKILL.md)、[red-alarm](comic-skills/red-alarm/SKILL.md)、[xiaohongshu-prohibited-word](comic-skills/xiaohongshu-prohibited-word/SKILL.md) |
-| 创作管理 | [content-material-library](writing-skills/content-material-library/SKILL.md)、[content-planner](writing-skills/content-planner/SKILL.md) |
+| 创作管理 | [content-material-library](writing-skills/content-material-library/SKILL.md)、[content-planner](writing-skills/content-planner/SKILL.md)、[content-analytics](writing-skills/content-analytics/SKILL.md)、[content-fact-check](writing-skills/content-fact-check/SKILL.md) |
 | 视频创作 | [anime-video-director](video-skills/anime-video-director/SKILL.md) |
 | 插画与表情 | [chinese-culture-illustration](illustration-skills/chinese-culture-illustration/SKILL.md)、[wechat-sticker-pack](illustration-skills/wechat-sticker-pack/SKILL.md)、[baoyu-article-illustrator](illustration-skills/baoyu-article-illustrator/SKILL.md)、[baoyu-cover-image](illustration-skills/baoyu-cover-image/SKILL.md)、[baoyu-infographic](illustration-skills/baoyu-infographic/SKILL.md) |
 | 教育与个人学习 | [personal-tutor](education-skills/personal-tutor/SKILL.md) |
@@ -205,10 +205,12 @@ GitHub：https://github.com/kociden/sakurai-skill
 
 #### 创作管理
 
-按需手选，可在公众号、小红书等项目独立使用，也可用素材编号关联。以已有栏目表、文风档案和小说进度为准。只要建议时不建档。两个工具都使用 Python 3.10+ 标准库，只维护本地记录。
+按需手选，可在公众号、小红书等项目独立使用，也可用素材编号关联。以已有栏目表、文风档案和小说进度为准。只要建议时不建档。素材库、日历与 CSV 分析使用 Python 3.10+ 标准库，只处理本地文件。
 
 - [content-material-library](writing-skills/content-material-library/SKILL.md) 收录、检索、去重并追踪实际用过的出处。例如“把这条读者问题匿名收录，找出此前没用过的同题材料”。核验状态与使用许可分别记录。[素材样例](writing-skills/content-material-library/assets/materials.json)
 - [content-planner](writing-skills/content-planner/SKILL.md) 编排多期内容、核对日期与选题冲突。例如“下周给两个账号各排一篇，同一个例子分成不同角度，先给我看排期”。批量变更默认预览，指定 `--save` 才写入。支持可选的素材核对。[排期样例](writing-skills/content-planner/assets/add.json)
+- [content-analytics](writing-skills/content-analytics/SKILL.md) 分组对比多篇作品，输出离线网页与 JSON。例如“用这两份表对比发布 48 小时的阅读和每百阅读分享，挑一组回看原稿”。支持 CSV，读取 XLSX 另需 openpyxl 和 defusedxml。[虚构数据](writing-skills/content-analytics/assets/example.csv)与[列映射](writing-skills/content-analytics/assets/mapping.json)
+- [content-fact-check](writing-skills/content-fact-check/SKILL.md) 按断言查出处、比证据、给出可复核的改句。例如“查这篇文章的诗句版本和统计分母，标出没查到原件的说法”。平台风险另由 `red-alarm` 处理。[核验示例](writing-skills/content-fact-check/references/report.md)
 
 #### 小红书创作
 
@@ -221,7 +223,7 @@ GitHub：https://github.com/kociden/sakurai-skill
 
 单张封面、单幅信息图与正文配图仍使用对应插画技能。以下是原有内容创作流程。
 
-- `xiaohongshu-content` 用于账号与选题研究、热门笔记拆解和原创转化、时间节点与钩子设计、标题封面、发布文案和关注转化复盘。
+- `xiaohongshu-content` 用于账号与选题研究、[搜索意图和长尾词选题](comic-skills/xiaohongshu-content/references/search-intent.md)、热门笔记拆解和原创转化、时间节点与钩子设计、标题封面、发布文案和关注转化复盘。
 - [cross-platform-rewrite](writing-skills/cross-platform-rewrite/SKILL.md) 将已有稿件改成小红书图文笔记或抖音口播脚本。可以直接要求“把这篇公众号文章改成小红书笔记，再写一版 30 秒抖音口播”。其他项目可在「小红书创作」分组单独勾选。
 - [fiction-writer](writing-skills/fiction-writer/SKILL.md) 用于短篇小说、文字故事和连载。正文与小红书发布文案分开交付。
 - [comic-story-master](comic-skills/comic-story-master/SKILL.md) 负责漫画编剧和分镜，按题材选读[科普](comic-skills/comic-story-master/references/knowledge.md)、[故事](comic-skills/comic-story-master/references/story.md)或[喜剧](comic-skills/comic-story-master/references/comedy.md)。
@@ -249,7 +251,7 @@ GitHub：https://github.com/kociden/sakurai-skill
 
 排版可手选 [baoyu-markdown-to-html](writing-skills/baoyu-markdown-to-html/SKILL.md)，用 Bun 在本地生成 HTML，首次需要安装锁定依赖，不代发文章。
 
-仅预选 [wechat-writer](writing-skills/wechat-writer/SKILL.md)。可从一句想法、生活经历、读书笔记、语音转写或旧稿写起，支持[随笔、观点、科普、教程、评论和复盘等体裁](writing-skills/wechat-writer/references/genres.md)。可单独选题、改稿、拟标题与摘要、[检查模板化表达](writing-skills/wechat-writer/references/edit.md)和[学习作者改动](writing-skills/wechat-writer/references/voice.md)。写作前可参考项目内已确认的 `文风.md`，不要求先建档。介绍具体项目时再按需读专项参考。独立使用，无需安装 WeWrite CLI 或配置公众号凭证。虚构小说沿用 `fiction-writer`。
+仅预选 [wechat-writer](writing-skills/wechat-writer/SKILL.md)。可从一句想法、生活经历、读书笔记、语音转写或旧稿写起，支持[随笔、观点、科普、教程、评论和复盘等体裁](writing-skills/wechat-writer/references/genres.md)。可单独选题、改稿、拟标题与摘要、[检查模板化表达](writing-skills/wechat-writer/references/edit.md)和[学习作者改动](writing-skills/wechat-writer/references/voice.md)。[拆解优秀文章](writing-skills/wechat-writer/references/article-analysis.md)和[账号运营复盘](writing-skills/wechat-writer/references/operations.md)也从这里进入。写作前可参考项目内已确认的 `文风.md`，不要求先建档。介绍具体项目时再按需读专项参考。独立使用，无需安装 WeWrite CLI 或配置公众号凭证。虚构小说沿用 `fiction-writer`。
 
 #### 插画与表情
 

@@ -117,7 +117,12 @@ public sealed class ComicProjectTests
             ["baoyu-xhs-images"] = ["LICENSE", "references/style-layout-matrix.md", "references/elements/canvas.md"],
             ["xiaohongshu-card-renderer"] = ["scripts/render.py", "scripts/layout.js", "scripts/cards.css", "assets/example.md"],
             ["content-material-library"] = ["scripts/library.py", "assets/materials.json"],
-            ["content-planner"] = ["scripts/plan.py", "scripts/schedule.py", "assets/add.json", "assets/edit.json"]
+            ["content-planner"] = ["scripts/plan.py", "scripts/schedule.py", "assets/add.json", "assets/edit.json"],
+            ["content-analytics"] = [
+                "scripts/analyze.py", "scripts/metrics.py", "scripts/sources.py", "scripts/report.html",
+                "assets/example.csv", "assets/mapping.json"
+            ],
+            ["content-fact-check"] = ["references/evidence.md", "references/report.md"]
         };
         foreach (var (id, paths) in required)
         {
@@ -132,6 +137,17 @@ public sealed class ComicProjectTests
                 Assert.Equal(3, files.Count(path => path.StartsWith("references/palettes/", StringComparison.Ordinal)));
             }
         }
+    }
+
+    [Theory]
+    [InlineData("wechat-writer", "references/operations.md")]
+    [InlineData("wechat-writer", "references/article-analysis.md")]
+    [InlineData("xiaohongshu-content", "references/search-intent.md")]
+    public void 平台专项参考随原写作技能导入(string id, string reference)
+    {
+        var store = new SkillsStore();
+        var files = store.ReadFiles(store.Find(id)!);
+        Assert.Contains(files, file => file.RelativePath == reference);
     }
 
     [Fact]

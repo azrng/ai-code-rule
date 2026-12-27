@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>作品复盘 · 本地报告</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#172f2d;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1080px;padding:38px 24px}
+header,.filters,.cards,.heading{display:flex;align-items:center;gap:16px;justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:30px}h2{font-size:19px}
+header{border-bottom:2px solid;padding-bottom:14px}
+small,header span,label,.note,footer{color:#556964;font-size:13px}
+.filters{margin:22px 0 10px}label{flex:2;min-width:0}label+label{flex:1}
+select{display:block;width:100%;border:1px solid #bac5bf;background:white;color:#173633;border-radius:7px;padding:9px;font:inherit;font-size:15px;margin-top:4px}
+.cards{gap:10px;margin:18px 0}
+.cards div{flex:1;background:#e1ede6;border-radius:10px;padding:16px 20px}
+strong{font-size:27px;font-weight:600;display:block}
+section{background:white;border-radius:12px;padding:20px 24px;margin-bottom:16px;border:1px solid #e6e6dd}
+.heading{flex-wrap:wrap;gap:5px;margin-bottom:8px}
+#chart{list-style:none;margin:12px 0 0;padding:0}
+li{display:grid;grid-template-columns:minmax(200px,2fr) 3fr 92px;align-items:center;gap:15px;border-top:1px solid #edece7;padding:9px 0}
+li small{display:block}li b{text-align:right;font-weight:550}
+li span,li b,td,th,p,small{overflow-wrap:anywhere}
+.track{height:14px;position:relative;background:#f3f3ef;border-radius:3px}
+.fill{height:100%;background:#187666;border-radius:3px}
+.marker{position:absolute;height:24px;width:2px;background:#bb5726;top:-5px}
+table{border-collapse:collapse;width:100%;margin-top:10px;text-align:right}
+td,th{border-top:1px solid #edece7;padding:10px 6px}
+td:first-child,th:first-child{text-align:left}
+th{font-weight:500;color:#52645e}td small{display:block}
+#warnings:not(:empty){background:#ffebd8;padding:12px;margin:12px 0}
+#review{margin-top:10px;padding:10px 14px;background:#f6f5ef;border-radius:6px}
+@media(max-width:650px){
+main{padding:20px 12px}section{padding:15px}.filters{display:block}label{display:block;margin-bottom:8px}
+.cards{gap:5px;flex-wrap:wrap}.cards div{padding:10px;min-width:95px}strong{font-size:20px}
+li{grid-template-columns:1fr 83px;gap:6px}li span{grid-column:1/-1}
+table{font-size:13px}th,td{padding:8px 3px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>作品复盘</h1><span>本地报告 · 按发布日</span></header>
+<div id="warnings"></div>
+<div class="filters">
+<label>对照组<select id="group"></select></label>
+<label>观察指标<select id="metric"></select></label>
+</div>
+<p class="note" id="scope"></p>
+<div class="cards" aria-live="polite">
+<div><small>有效篇数 / 全组</small><strong id="coverage"></strong></div>
+<div><small>逐篇中位数</small><strong id="median"></strong></div>
+<div><small id="totalLabel"></small><strong id="total"></strong></div>
+</div>
+<section>
+<div class="heading"><h2>逐篇表现</h2><small id="legend"></small></div>
+<p class="note" id="formula"></p>
+<ol id="chart"></ol>
+<p class="note" id="review"></p>
+</section>
+<section>
+<div class="heading"><h2>题材对照</h2><small>按首次出现顺序排列</small></div>
+<table>
+<thead><tr><th>题材</th><th>有效 / 全部</th><th>逐篇中位数</th><th id="summaryLabel"></th></tr></thead>
+<tbody id="topics"></tbody>
+</table>
+</section>
+<footer>合计仅包含有记录的作品。人数跨篇相加没有去重。比率只使用分子已知且分母为正的配对记录。样本少、来源不同或有额外推广时，请先回看原始材料再判断。</footer>
+</main>
+<script type="application/json" id="data"><!--DATA--></script>
+<script>
+const el = id => document.getElementById(id)
+const data = JSON.parse(el('data').textContent)
+const group = el('group'), metric = el('metric')
+const fmt = n => n == null ? '—' : n.toLocaleString('zh-CN', {maximumFractionDigits: 2})
+function add(parent, tag, value, name) {
+  const node = document.createElement(tag)
+  if (value != null) node.textContent = value
+  if (name) node.className = name
+  parent.append(node)
+  return node
+}
+function render() {
+  const g = data.分组[group.value], key = metric.value, stats = g.统计[key]
+  const formula = g.公式[key], mid = stats.中位数
+  el('scope').textContent = g.口径 + ' · ' + g.作品[0].发布日期 + ' 至 ' + g.作品.at(-1).发布日期
+  el('coverage').textContent = stats.有效篇数 + ' / ' + g.作品.length
+  el('median').textContent = fmt(mid)
+  el('totalLabel').textContent = el('summaryLabel').textContent = formula ? '合并后计算' : '逐篇合计'
+  el('total').textContent = fmt(stats.汇总值)
+  el('legend').textContent = (mid == null ? '' : '橙线为组内中位数 · ') + '缺失或无法计算用 — 表示'
+  el('formula').textContent = formula ? formula.join(' ÷ ') + ' × 100' + (stats.有效篇数 ? ' · 有效配对合计 ' + fmt(stats.分子合计) + ' ÷ ' + fmt(stats.分母合计) + ' × 100' : ' · 无有效配对') : key + ' · 原始计数'
+  const chart = el('chart'), topics = el('topics')
+  const pair = stats.回看作品
+  el('review').textContent = pair
+    ? '建议回看 ' + pair[0] + '（组内最高）和 ' + pair[1] + '（接近中位数）。先核对题材与流量来源，再比较标题和正文。'
+    : '有效样本不足三篇或最高值未超过中位数，暂不选取对照作品。'
+  chart.replaceChildren()
+  topics.replaceChildren()
+  const max = g.作品.reduce((m, row) => Math.max(m, row[key] || 0), 0) || 1
+  for (const row of g.作品) {
+    const li = add(chart, 'li'), title = add(li, 'span', row.标题)
+    add(title, 'small', [row.发布日期, row.题材, row.作品ID].join(' · '))
+    title.title = row.来源
+    const track = add(li, 'div')
+    if (row[key] != null) {
+      track.className = 'track'
+      add(track, 'div', null, 'fill').style.width = 100 * row[key] / max + '%'
+      add(track, 'div', null, 'marker').style.left = 100 * mid / max + '%'
+    }
+    const value = add(li, 'b', fmt(row[key]))
+    if (formula && row[key] != null) {
+      const [a, b] = formula
+      add(value, 'small', fmt(row[a]) + ' / ' + fmt(row[b]))
+    }
+  }
+  for (const topic of g.题材对照) {
+    const tr = add(topics, 'tr'), stat = topic.统计[key]
+    add(tr, 'td', topic.题材)
+    add(tr, 'td', stat.有效篇数 + ' / ' + topic.篇数)
+    add(tr, 'td', fmt(stat.中位数))
+    const total = add(tr, 'td', fmt(stat.汇总值))
+    if (formula && stat.有效篇数) add(total, 'small', fmt(stat.分子合计) + ' / ' + fmt(stat.分母合计))
+  }
+}
+function selectGroup() {
+  const g = data.分组[group.value], previous = metric.value
+  metric.replaceChildren()
+  for (const key of Object.keys(g.统计)) metric.add(new Option(key, key))
+  if (previous in g.统计) metric.value = previous
+  else if ('阅读' in g.统计) metric.value = '阅读'
+  render()
+}
+for (const message of data.提醒) add(el('warnings'), 'p', message)
+data.分组.forEach((g, i) => group.add(new Option([g.平台, g.账号, g.体裁, g.观察小时+' 小时', g.口径].join(' · '), i)))
+group.onchange = selectGroup
+metric.onchange = render
+selectGroup()
+</script>
+</body>
+</html>
