@@ -238,7 +238,8 @@ internal static class Program
     {
         Console.WriteLine(InteractiveSession.Banner);
         Console.WriteLine("双击或不带参数运行。新项目可初始化、检测技术栈或仅导入 Skills。已有配方时可直接更新项目规则、管理 Skills、调整规则配置或重新选择技术栈。");
-        Console.WriteLine("规则文件落盘后可选择把内置 Skills 导入到 Codex（.agents/skills）/ ZCode（.zcode/skills）/ Claude Code（.claude/skills）/ pi（.pi/skills），追加导入、同名技能可覆盖或跳过；--recipe / --upgrade 按配方同步已记录的 Skills。");
+        var targets = string.Join("、", SkillTargets.All.Select(t => $"{t.Label}（{t.RelativeRoot}）"));
+        Console.WriteLine($"规则文件落盘后可选择把内置 Skills 导入到 {targets}，追加导入、同名技能可覆盖或跳过；--recipe / --upgrade 按配方同步已记录的 Skills。");
         Console.WriteLine("「管理 Skills」预选各工具已安装的内置技能。输入关键词搜索，Tab 切换筛选。确认后仅对选中的工具补齐勾选项、删除取消勾选项，并更新配方。");
         Console.WriteLine("--check：只校验 manifest、片段、全部兼容样例的输出契约一致性、问答决策树、组件问答决策树与内置技能，不写入文件。");
         Console.WriteLine("--audit [维护者]：审计规则源（不可达 / 重复 / 冲突候选 / Skill 引用 / 上下文体积），报告写入当前目录，不拦截。");

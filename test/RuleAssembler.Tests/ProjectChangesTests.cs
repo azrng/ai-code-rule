@@ -27,7 +27,7 @@ public sealed class ProjectChangesTests : IDisposable
     public void 保存配方失败时恢复覆盖删除新增和忽略文件()
     {
         var original = Directory.CreateDirectory(Path.Combine(_root, ".agents/skills/brainstorming")).FullName;
-        var deleted = Directory.CreateDirectory(Path.Combine(_root, ".pi/skills/run-tests")).FullName;
+        var deleted = Directory.CreateDirectory(Path.Combine(_root, ".zcode/skills/run-tests")).FullName;
         File.WriteAllText(Path.Combine(original, "SKILL.md"), "旧技能");
         File.WriteAllText(Path.Combine(deleted, "SKILL.md"), "待删除");
         File.WriteAllText(Path.Combine(_root, ".gitignore"), "原忽略规则");
@@ -35,7 +35,7 @@ public sealed class ProjectChangesTests : IDisposable
         {
             changes.Install(_codex, _store.Find("brainstorming")!, _store);
             changes.Install(_codex, _store.Find("aspnet-core")!, _store);
-            changes.RemoveSkill(".pi/skills/run-tests");
+            changes.RemoveSkill(".zcode/skills/run-tests");
             Assert.False(Directory.Exists(deleted));
             // 模拟预检通过后目标路径被占用，原子提交失败。
             Directory.CreateDirectory(RecipePath);

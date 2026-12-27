@@ -3,6 +3,35 @@ namespace RuleAssembler;
 // 技能合并时按工具迁移同步范围，避免把一个工具的勾选扩散到另一个工具。
 internal static class SkillMigration
 {
+    // 旧 pi 配方改用共享目标。只迁移配方，不探测或清理 .pi 下的文件。
+    public static RecipeRecord MergeAgentTargets(RecipeRecord record, string directory)
+    {
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        bool IsAlias(string id) => comparer.Equals(id, "pi") || comparer.Equals(id, "omp");
+        if (record.SkillTargets is not { } targets || !targets.Any(IsAlias))
+            return record;
+
+        var shared = SkillTargets.Find("codex")!;
+        bool IsShared(string id) => IsAlias(id) || comparer.Equals(id, shared.Id);
+        var sources = targets.Where(IsShared).ToList();
+        var excluded = (record.SkillExclusions ?? []).Where(key => !string.IsNullOrWhiteSpace(key)).ToHashSet(comparer);
+        var merged = excluded.Where(key => !IsShared(key.Split('/', 2)[0])).ToList();
+        foreach (var id in (record.Skills ?? []).Where(SkillDefinition.IsShortId).Distinct(comparer))
+        {
+            // 合并两边实际勾选的技能。原 Codex 明确保留的本地副本不能被 pi 的勾选覆盖。
+            var key = $"{shared.Id}/{id}";
+            if (sources.All(t => excluded.Contains($"{t}/{id}"))
+                || (excluded.Contains(key) && CopyPaths(directory, shared, id).Any()))
+                merged.Add(key);
+        }
+
+        return record with
+        {
+            SkillTargets = targets.Select(t => IsShared(t) ? shared.Id : t).Distinct(comparer).Order().ToList(),
+            SkillExclusions = merged.Count == 0 ? null : merged.Order().ToList()
+        };
+    }
+
     public static RecipeRecord Apply(Manifest manifest, RecipeRecord record, string directory, List<string> notes)
     {
         if (record.Skills is not { Count: > 0 } || record.SkillTargets is not { Count: > 0 })

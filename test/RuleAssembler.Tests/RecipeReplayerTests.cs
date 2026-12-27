@@ -521,17 +521,37 @@ public sealed class RecipeReplayerTests : IDisposable
     }
 
     [Fact]
+    public void 旧pi与Codex合并同步范围且保留已排除的本地副本()
+    {
+        var (record, _) = BuildRecipe("vueWailsExe");
+        var source = RecipeRecorder.WithSkills(record, ["brainstorming", "aspnet-core", "run-tests"],
+            ["codex", "PI", "claude"], ["pi/brainstorming", "codex/aspnet-core", "codex/run-tests", "claude/run-tests"]);
+        var local = Directory.CreateDirectory(Path.Combine(_tempDir, ".agents/skills/run-tests"));
+        File.WriteAllText(Path.Combine(local.FullName, "SKILL.md"), "本地版本");
+
+        var merged = _replayer.Replay(JsonSerializer.Serialize(source), _tempDir).Record;
+        Assert.Equal(["claude", "codex"], merged.SkillTargets);
+        Assert.Equal(["claude/run-tests", "codex/run-tests"], merged.SkillExclusions);
+        var plan = _replayer.PlanUpgrade(source, _tempDir);
+        Assert.Equal(merged.SkillTargets, plan.Record.SkillTargets);
+        Assert.Equal(merged.SkillExclusions, plan.Record.SkillExclusions);
+        var writes = SkillUpgrade.Prepare(_tempDir, plan.Record, new SkillsStore(), null).Writes;
+        Assert.Equal(["codex/aspnet-core", "codex/brainstorming"],
+            writes.Where(item => item.Target.Id == "codex").Select(item => item.Key).Order());
+    }
+
+    [Fact]
     public void 合并漫画编剧时按工具去重且保留其他技能的排除项()
     {
         var (record, _) = BuildRecipe("xiaohongshu-comic");
         var source = RecipeRecorder.WithSkills(record,
             ["comic-gag-story", "cognitive-path-comic-content", "comic-story-master", "baoyu-comic"],
-            ["claude", "codex", "pi"], ["codex/comic-story-master", "pi/comic-story-master",
-                "pi/comic-gag-story", "pi/cognitive-path-comic-content", "claude/baoyu-comic"]);
+            ["claude", "codex", "zcode"], ["codex/comic-story-master", "zcode/comic-story-master",
+                "zcode/comic-gag-story", "zcode/cognitive-path-comic-content", "claude/baoyu-comic"]);
 
         var merged = _replayer.PlanUpgrade(source, _tempDir).Record;
         Assert.Equal(new[] { "baoyu-comic", "comic-story-master" }, merged.Skills);
-        Assert.Equal(new[] { "claude/baoyu-comic", "pi/comic-story-master" }, merged.SkillExclusions);
+        Assert.Equal(new[] { "claude/baoyu-comic", "zcode/comic-story-master" }, merged.SkillExclusions);
         var replay = _replayer.Replay(JsonSerializer.Serialize(merged), _tempDir);
         Assert.Equal(merged.Skills, replay.Record.Skills);
         Assert.Equal(merged.SkillExclusions, replay.Record.SkillExclusions);
@@ -544,7 +564,7 @@ public sealed class RecipeReplayerTests : IDisposable
     public void 单独选过旧技能也能重放且本地同名技能不被覆盖(string old)
     {
         var (record, _) = BuildRecipe("xiaohongshu-comic");
-        var source = RecipeRecorder.WithSkills(record, [old], ["codex", "claude", "pi"], [$"pi/{old}"]);
+        var source = RecipeRecorder.WithSkills(record, [old], ["codex", "claude", "zcode"], [$"zcode/{old}"]);
         void Install(string root, string id)
         {
             var folder = Directory.CreateDirectory(Path.Combine(_tempDir, root, "skills", id));
@@ -552,12 +572,12 @@ public sealed class RecipeReplayerTests : IDisposable
         }
         Install(".agents", old);
         Install(".claude", old);
-        Install(".pi", old);
+        Install(".zcode", old);
         Install(".claude", "comic-story-master");
 
         var merged = _replayer.Replay(JsonSerializer.Serialize(source), _tempDir).Record;
         Assert.Equal(new[] { "comic-story-master" }, merged.Skills);
-        Assert.Equal(new[] { "claude/comic-story-master", "pi/comic-story-master" }, merged.SkillExclusions);
+        Assert.Equal(new[] { "claude/comic-story-master", "zcode/comic-story-master" }, merged.SkillExclusions);
         var store = new SkillsStore();
         var item = Assert.Single(SkillMigration.RetiredCopies(_manifest, source, merged, _tempDir, store));
         Assert.False(item.Untouched);

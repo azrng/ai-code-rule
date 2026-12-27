@@ -24,19 +24,19 @@ public sealed class SkillsSyncFlowTests : IDisposable
     public void 并集按实际目录去重并标注工具_保留勾选会补齐缺失副本()
     {
         Install("codex", "brainstorming");
-        Install("pi", "brainstorming");
-        Install("pi", "aspnet-core");
+        Install("zcode", "brainstorming");
+        Install("zcode", "aspnet-core");
         var ui = new SyncUi();
         var recipe = new RecipeRecord
         {
-            Skills = ["run-tests"], SkillTargets = ["codex", "pi"],
+            Skills = ["run-tests"], SkillTargets = ["codex", "zcode"],
             FileHashes = new() { ["AGENTS.md"] = "原哈希" }, ProfileId = "原组合"
         };
         Assert.Equal(0, Sync(ui, recipe));
 
         Assert.Equal(["aspnet-core", "brainstorming"], ui.Installed);
-        Assert.Contains("Codex、pi", ui.Descriptions["brainstorming"]);
-        Assert.Contains("pi", ui.Descriptions["aspnet-core"]);
+        Assert.Contains("Codex / OMP、ZCode", ui.Descriptions["brainstorming"]);
+        Assert.Contains("ZCode", ui.Descriptions["aspnet-core"]);
         Assert.True(File.Exists(Marker("codex", "aspnet-core")));
         Assert.Contains(ui.Lines, line => line.Contains("新增") && line.Contains(".agents/skills/aspnet-core"));
         var saved = RecipeReplayer.TryReadRecipe(_root)!;
@@ -50,20 +50,20 @@ public sealed class SkillsSyncFlowTests : IDisposable
     public void 只勾选部分工具_增删与重放都不影响其他工具()
     {
         Install("codex", "brainstorming");
-        Install("pi", "brainstorming");
-        var ui = new SyncUi { Skills = ["aspnet-core"], Targets = ["pi"] };
-        var recipe = new RecipeRecord { Skills = ["brainstorming"], SkillTargets = ["codex", "pi"] };
+        Install("zcode", "brainstorming");
+        var ui = new SyncUi { Skills = ["aspnet-core"], Targets = ["zcode"] };
+        var recipe = new RecipeRecord { Skills = ["brainstorming"], SkillTargets = ["codex", "zcode"] };
         Assert.Equal(0, Sync(ui, recipe));
 
         var saved = RecipeReplayer.TryReadRecipe(_root)!;
-        Assert.Equal(["codex/aspnet-core", "pi/brainstorming"], saved.SkillExclusions);
+        Assert.Equal(["codex/aspnet-core", "zcode/brainstorming"], saved.SkillExclusions);
         SkillsImportFlow.ImportRecordedSkills(_root, saved, _store);
         Assert.True(File.Exists(Marker("codex", "brainstorming")));
-        Assert.True(File.Exists(Marker("pi", "aspnet-core")));
-        Assert.False(File.Exists(Marker("pi", "brainstorming")));
+        Assert.True(File.Exists(Marker("zcode", "aspnet-core")));
+        Assert.False(File.Exists(Marker("zcode", "brainstorming")));
         Assert.False(File.Exists(Marker("codex", "aspnet-core")));
 
-        Assert.Equal(0, Sync(new SyncUi { Skills = [], Targets = ["pi"] }, saved));
+        Assert.Equal(0, Sync(new SyncUi { Skills = [], Targets = ["zcode"] }, saved));
         var afterClear = RecipeReplayer.TryReadRecipe(_root)!;
         Assert.Equal(["codex"], afterClear.SkillTargets);
         Assert.Equal(["brainstorming"], afterClear.Skills);
@@ -95,12 +95,12 @@ public sealed class SkillsSyncFlowTests : IDisposable
     [InlineData(false)]
     public void 放弃最终确认或不选工具_不改动目录与配方(bool selectTarget)
     {
-        Install("pi", "brainstorming");
-        var ui = new SyncUi { Skills = ["aspnet-core"], Targets = selectTarget ? ["pi"] : [], Accept = false };
+        Install("zcode", "brainstorming");
+        var ui = new SyncUi { Skills = ["aspnet-core"], Targets = selectTarget ? ["zcode"] : [], Accept = false };
         Assert.Equal(0, Sync(ui, new RecipeRecord()));
         Assert.Equal(selectTarget, ui.Confirmed);
-        Assert.True(File.Exists(Marker("pi", "brainstorming")));
-        Assert.False(File.Exists(Marker("pi", "aspnet-core")));
+        Assert.True(File.Exists(Marker("zcode", "brainstorming")));
+        Assert.False(File.Exists(Marker("zcode", "aspnet-core")));
         Assert.False(File.Exists(Path.Combine(_root, ".gitignore")));
         Assert.Null(RecipeReplayer.TryReadRecipe(_root)!.Skills);
     }
@@ -108,13 +108,13 @@ public sealed class SkillsSyncFlowTests : IDisposable
     [Fact]
     public void 保留本地改动_仍能补齐其他工具且重放不覆盖()
     {
-        Install("pi", "brainstorming");
-        var extra = Path.Combine(Path.GetDirectoryName(Marker("pi", "brainstorming"))!, "本地.md");
+        Install("zcode", "brainstorming");
+        var extra = Path.Combine(Path.GetDirectoryName(Marker("zcode", "brainstorming"))!, "本地.md");
         File.WriteAllText(extra, "保留");
-        var ui = new SyncUi { Targets = ["codex", "pi"], ConflictChoice = 0 };
+        var ui = new SyncUi { Targets = ["codex", "zcode"], ConflictChoice = 0 };
         Assert.Equal(0, Sync(ui, new RecipeRecord()));
         var saved = RecipeReplayer.TryReadRecipe(_root)!;
-        Assert.Equal(["pi/brainstorming"], saved.SkillExclusions);
+        Assert.Equal(["zcode/brainstorming"], saved.SkillExclusions);
         SkillsImportFlow.ImportRecordedSkills(_root, saved, _store);
         Assert.True(File.Exists(Marker("codex", "brainstorming")));
         Assert.Equal("保留", File.ReadAllText(extra));
@@ -123,22 +123,22 @@ public sealed class SkillsSyncFlowTests : IDisposable
     [Fact]
     public void 新增失败时暂停删除并保留旧配方()
     {
-        Install("pi", "brainstorming");
+        Install("zcode", "brainstorming");
         File.WriteAllText(Path.Combine(_root, ".agents"), "阻止写入");
-        var ui = new SyncUi { Targets = ["codex", "pi"], Skills = ["aspnet-core"] };
-        Assert.Equal(1, Sync(ui, new RecipeRecord { Skills = ["brainstorming"], SkillTargets = ["pi"] }));
-        Assert.True(File.Exists(Marker("pi", "brainstorming")));
+        var ui = new SyncUi { Targets = ["codex", "zcode"], Skills = ["aspnet-core"] };
+        Assert.Equal(1, Sync(ui, new RecipeRecord { Skills = ["brainstorming"], SkillTargets = ["zcode"] }));
+        Assert.True(File.Exists(Marker("zcode", "brainstorming")));
         var saved = RecipeReplayer.TryReadRecipe(_root)!;
-        Assert.Equal(["pi"], saved.SkillTargets);
+        Assert.Equal(["zcode"], saved.SkillTargets);
         Assert.Equal(["aspnet-core", "brainstorming"], saved.Skills);
     }
 
     [Fact]
     public void 内容和配方均未变化时不询问也不写入()
     {
-        Install("pi", "brainstorming");
+        Install("zcode", "brainstorming");
         var ui = new SyncUi();
-        Assert.Equal(0, Sync(ui, new RecipeRecord { Skills = ["brainstorming"], SkillTargets = ["pi"] }));
+        Assert.Equal(0, Sync(ui, new RecipeRecord { Skills = ["brainstorming"], SkillTargets = ["zcode"] }));
         Assert.False(ui.Confirmed);
         Assert.Contains(ui.Lines, line => line.Contains("最新状态"));
         Assert.False(File.Exists(Path.Combine(_root, ".gitignore")));
@@ -147,24 +147,24 @@ public sealed class SkillsSyncFlowTests : IDisposable
     [Fact]
     public void 仅配方变化也必须展示和确认()
     {
-        Install("pi", "brainstorming");
+        Install("zcode", "brainstorming");
         var ui = new SyncUi { Accept = false };
-        Assert.Equal(0, Sync(ui, new RecipeRecord { Skills = ["brainstorming", "aspnet-core"], SkillTargets = ["pi"] }));
+        Assert.Equal(0, Sync(ui, new RecipeRecord { Skills = ["brainstorming", "aspnet-core"], SkillTargets = ["zcode"] }));
         Assert.True(ui.Confirmed);
-        Assert.Contains(ui.Lines, line => line.Contains("停止升级") && line.Contains("pi/aspnet-core"));
+        Assert.Contains(ui.Lines, line => line.Contains("停止升级") && line.Contains("zcode/aspnet-core"));
         Assert.Contains("aspnet-core", RecipeReplayer.TryReadRecipe(_root)!.Skills!);
     }
 
     [Fact]
     public void 换栈保留原有技能范围并排除确认清理的技能()
     {
-        Install("pi", "brainstorming");
-        var old = new RecipeRecord { Skills = ["brainstorming", "aspnet-core"], SkillTargets = ["pi", "codex"],
-            SkillExclusions = ["pi/brainstorming", "codex/aspnet-core"] };
+        Install("zcode", "brainstorming");
+        var old = new RecipeRecord { Skills = ["brainstorming", "aspnet-core"], SkillTargets = ["zcode", "codex"],
+            SkillExclusions = ["zcode/brainstorming", "codex/aspnet-core"] };
         var saved = SkillRecipeSync.CarryForward(new RecipeRecord(), old, LocalSkill.Scan(_root, _store.Discover()),
-            [new StaleArtifact("aspnet-core", "", false, true) { SkillTargets = ["pi"] }]);
+            [new StaleArtifact("aspnet-core", "", false, true) { SkillTargets = ["zcode"] }]);
         Assert.Equal(["brainstorming"], saved.Skills);
-        Assert.Equal(["pi/brainstorming"], saved.SkillExclusions);
+        Assert.Equal(["zcode/brainstorming"], saved.SkillExclusions);
         Assert.Equal("codex/brainstorming", Assert.Single(SkillRecipeSync.Active(saved)));
     }
 
@@ -172,9 +172,9 @@ public sealed class SkillsSyncFlowTests : IDisposable
     public void 升级跳过一致的副本且不把未安装的交叉组合当作保留项()
     {
         Install("codex", "brainstorming");
-        Install("pi", "aspnet-core");
-        var record = new RecipeRecord { Skills = ["brainstorming", "aspnet-core"], SkillTargets = ["pi", "codex"],
-            SkillExclusions = ["pi/brainstorming", "codex/aspnet-core"] };
+        Install("zcode", "aspnet-core");
+        var record = new RecipeRecord { Skills = ["brainstorming", "aspnet-core"], SkillTargets = ["zcode", "codex"],
+            SkillExclusions = ["zcode/brainstorming", "codex/aspnet-core"] };
         var ui = new ScriptedConsoleUi();
         var plan = SkillUpgrade.Prepare(_root, record, _store, ui);
         Assert.Empty(ui.Titles);
@@ -186,8 +186,8 @@ public sealed class SkillsSyncFlowTests : IDisposable
     public void 逐项覆盖只重写勾选的技能()
     {
         var ui = new ScriptedConsoleUi(2, 1, null);
-        var result = SkillsImportFlow.ResolveConflicts(ui, [], [], new HashSet<string> { "codex/a", "pi/b" });
-        Assert.Equal("pi/b", Assert.Single(result!.SkipKeys!));
+        var result = SkillsImportFlow.ResolveConflicts(ui, [], [], new HashSet<string> { "codex/a", "zcode/b" });
+        Assert.Equal("zcode/b", Assert.Single(result!.SkipKeys!));
     }
 
     private sealed class SyncUi : IConsoleUi

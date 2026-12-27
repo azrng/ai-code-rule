@@ -130,7 +130,7 @@ public sealed class SpectreConsoleUiInteractiveTests
 
         var result = new SpectreConsoleUi(console).ChooseManyGrouped(
             "本地技能",
-            [new("a", "已安装于 pi"), new("b", ""), new("c", "已安装于 Codex")],
+            [new("a", "已安装于 ZCode"), new("b", ""), new("c", "已安装于 Codex")],
             [new("本地已安装", [0, 2]), new("其他", [1])],
             [0, 2]);
 

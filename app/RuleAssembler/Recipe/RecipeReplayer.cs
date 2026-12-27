@@ -120,7 +120,7 @@ internal sealed class RecipeReplayer
 
         try
         {
-            return ParseRecipe(File.ReadAllText(path));
+            return SkillMigration.MergeAgentTargets(ParseRecipe(File.ReadAllText(path)), targetDirectory);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
         {
@@ -130,6 +130,7 @@ internal sealed class RecipeReplayer
 
     private ReplayResult Replay(RecipeRecord recipe, string targetDirectory, IConsoleUi? ui = null, bool editFeatures = false)
     {
+        recipe = SkillMigration.MergeAgentTargets(recipe, targetDirectory);
         // 降级守卫：配方版本新于当前内容包 = 本次会话的内容来源落后于配方（典型：会话内更新了
         // 缓存但 manifest 未重建、引擎与内容包版本倒挂）。继续重放会把正文回退到旧版并把配方
         // 版本拉低，必须显式失败让用户先让新包生效，而不是静默生成旧内容

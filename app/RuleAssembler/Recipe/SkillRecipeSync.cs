@@ -1,7 +1,7 @@
 namespace RuleAssembler;
 
 // 按「工具/技能」合并本次变动，最终再编码为配方的两张列表和排除项。
-// 例如只给 pi 新增 A 时，原来仅使用 B 的 Codex 不能在下次重放时收到 A。
+// 例如只给 ZCode 新增 A 时，原来仅使用 B 的 Codex 不能在下次重放时收到 A。
 internal static class SkillRecipeSync
 {
     public static RecipeRecord Merge(

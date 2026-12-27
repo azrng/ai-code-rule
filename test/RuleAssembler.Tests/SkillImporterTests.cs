@@ -2,7 +2,7 @@ using System.Text;
 
 namespace RuleAssembler.Tests;
 
-// SkillImporter 落盘行为回归：四目标（codex → .agents/skills、zcode、claude、pi → .pi/skills）目录约定、
+// SkillImporter 落盘行为回归：三目标（Codex / OMP → .agents/skills、ZCode、Claude Code）目录约定、
 // 字节级原样拷贝、同名冲突检测（以 SKILL.md 为准）、同名技能先删后写（消除残留）、
 // 无 SKILL.md 目录并入不删除、skipKeys 跳过语义（保留本地版本）、
 // codex 旧目录 .codex/skills 同名技能导入时迁移清理（Codex 只发现 .agents/skills）
@@ -64,16 +64,16 @@ public sealed class SkillImporterTests : IDisposable
         File.WriteAllText(Path.Combine(_root, ".agents"), "阻止导入的文件");
         var skill = _store.Find("brainstorming")!;
         var selection = new SkillsImportFlow.SkillImportSelection(
-            [skill], [SkillTargets.Find("codex")!, SkillTargets.Find("pi")!], null);
+            [skill], [SkillTargets.Find("codex")!, SkillTargets.Find("zcode")!], null);
 
         var imported = SkillsImportFlow.ImportSelected(_root, selection, _store);
         var record = imported.UpdateRecipe(new RecipeRecord(), selection);
 
         Assert.Equal(skill.FileCount, imported.Written);
         Assert.Equal($"codex/{skill.Id}", Assert.Single(imported.Failed));
-        Assert.Equal("pi", Assert.Single(record.SkillTargets!));
+        Assert.Equal("zcode", Assert.Single(record.SkillTargets!));
         Assert.Equal(skill.Id, Assert.Single(record.Skills!));
-        Assert.True(File.Exists(Path.Combine(_root, ".pi", "skills", skill.Id, "SKILL.md")));
+        Assert.True(File.Exists(Path.Combine(_root, ".zcode", "skills", skill.Id, "SKILL.md")));
     }
 
     [Fact]
@@ -184,9 +184,35 @@ public sealed class SkillImporterTests : IDisposable
         Assert.Null(SkillTargets.Find("cursor"));
         var codex = SkillTargets.Find("Codex")!;
         Assert.Equal(".agents/skills", codex.RelativeRoot);
+        Assert.Same(codex, SkillTargets.Find("OMP"));
+        Assert.Equal("Codex / OMP", codex.Label);
+        Assert.Null(SkillTargets.Find("pi"));
+        Assert.Single(SkillTargets.All, t => t.RelativeRoot == ".agents/skills");
         Assert.Equal(".codex/skills", codex.LegacyRoot);
-        Assert.Null(SkillTargets.Find("pi")!.LegacyRoot);
-        Assert.Equal(".pi/skills", SkillTargets.Find("pi")!.RelativeRoot);
+        Assert.Null(SkillTargets.Find("zcode")!.LegacyRoot);
+        Assert.Equal(".zcode/skills", SkillTargets.Find("zcode")!.RelativeRoot);
+    }
+
+    [Fact]
+    public void 旧配方预选共享目标且扫描和重放均忽略原pi目录()
+    {
+        var skill = _store.Find("brainstorming")!;
+        var old = Directory.CreateDirectory(Path.Combine(_root, ".pi/skills", skill.Id));
+        var marker = Path.Combine(old.FullName, "SKILL.md");
+        File.WriteAllText(marker, "原文件");
+        new RecipeRecorder().Write(_root, new RecipeRecord
+        {
+            SkillTargets = ["pi"], Skills = [skill.Id, "aspnet-core"], SkillExclusions = ["pi/aspnet-core"]
+        });
+
+        var record = RecipeReplayer.TryReadRecipe(_root)!;
+        Assert.Equal(["codex"], record.SkillTargets);
+        Assert.Equal(["codex/aspnet-core"], record.SkillExclusions);
+        Assert.Empty(LocalSkill.Scan(_root, [skill]));
+        Assert.Equal(skill.FileCount, SkillsImportFlow.ImportRecordedSkills(_root, record, _store));
+        Assert.True(File.Exists(Path.Combine(_root, ".agents/skills", skill.Id, "SKILL.md")));
+        Assert.False(Directory.Exists(Path.Combine(_root, ".agents/skills/aspnet-core")));
+        Assert.Equal("原文件", File.ReadAllText(marker));
     }
 
     [Fact]

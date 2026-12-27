@@ -1,7 +1,7 @@
 namespace RuleAssembler;
 
 // Skills 导入目标（项目级目录约定，按各工具实际发现的目录）：
-// Codex 读取 .agents/skills，ZCode 读取 .zcode/skills，Claude Code 读取 .claude/skills，pi 读取 .pi/skills
+// Codex 和 OMP 共用 .agents/skills，只登记一个目标，避免重复扫描和写入。
 internal sealed record SkillTarget(string Id, string Label, string RelativeRoot, string? LegacyRoot = null);
 
 internal static class SkillTargets
@@ -10,14 +10,15 @@ internal static class SkillTargets
     {
         // Codex 只发现 .agents/skills（项目级向上探测与用户级 ~/.agents/skills 同标准）；
         // LegacyRoot 是历史版本误写的 .codex/skills（Codex 不读取），导入同名技能时顺手清理迁移
-        new SkillTarget("codex", "Codex", ".agents/skills", ".codex/skills"),
+        new SkillTarget("codex", "Codex / OMP", ".agents/skills", ".codex/skills"),
         new SkillTarget("zcode", "ZCode", ".zcode/skills"),
-        new SkillTarget("claude", "Claude Code", ".claude/skills"),
-        new SkillTarget("pi", "pi", ".pi/skills")
+        new SkillTarget("claude", "Claude Code", ".claude/skills")
     };
 
     public static SkillTarget? Find(string id)
     {
+        if (string.Equals(id, "omp", StringComparison.OrdinalIgnoreCase))
+            id = "codex";
         return All.FirstOrDefault(target => target.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
     }
 }

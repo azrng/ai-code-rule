@@ -9,7 +9,8 @@ internal static class UpgradeFlow
         string targetDirectory, bool force, bool interactive, bool editFeatures = false)
     {
         var recipePath = Path.Combine(targetDirectory, RecipeRecorder.RecordFileName);
-        var previous = RecipeReplayer.ParseRecipe(File.ReadAllText(recipePath));
+        var original = RecipeReplayer.ParseRecipe(File.ReadAllText(recipePath));
+        var previous = SkillMigration.MergeAgentTargets(original, targetDirectory);
         var draft = previous;
         var replayer = new RecipeReplayer(manifest, new RuleRenderer(resources));
         try
@@ -60,7 +61,7 @@ internal static class UpgradeFlow
                     StaleArtifactFlow.Report(stale);
                 var clean = interactive && stale.Count > 0 ? StaleArtifactFlow.Choose(ui, stale) : [];
                 ui.Bullets(SkillRecipeSync.DescribeChanges(previous, skills.Record));
-                var recipeChanged = JsonSerializer.Serialize(previous) !=
+                var recipeChanged = JsonSerializer.Serialize(original) !=
                     JsonSerializer.Serialize(skills.Record with { GeneratedAt = previous.GeneratedAt });
                 if (files.Count + clean.Count + skills.Writes.Count == 0 && !recipeChanged)
                 {
