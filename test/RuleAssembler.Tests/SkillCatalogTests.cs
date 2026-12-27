@@ -46,6 +46,35 @@ public sealed class SkillCatalogTests
     }
 
     [Fact]
+    public void 专项技能按框架和任务范围预选()
+    {
+        var manifest = LoadManifest();
+        List<string> Pick(string form, string frontend, string backend = "none", string ai = "no")
+            => RecommendedIds(manifest, SelectionOf(("form", form), ("frontend", frontend),
+                ("backend", backend), ("ai-capability", ai)));
+
+        var web = Pick("web", "react", "dotnet", "yes");
+        Assert.Contains("vercel-react-best-practices", web);
+        Assert.Contains("prompt-engineering", web);
+        Assert.DoesNotContain("vue-best-practices", web);
+        Assert.DoesNotContain("vue-testing-best-practices", web);
+        Assert.DoesNotContain("vercel-react-best-practices", Pick("game", "react"));
+        var vue = Pick("web", "vue", "python");
+        Assert.Contains("vue-best-practices", vue);
+        Assert.Contains("vue-testing-best-practices", vue);
+        Assert.DoesNotContain("prompt-engineering", vue);
+        Assert.DoesNotContain("vercel-react-best-practices", vue);
+        Assert.Contains("winforms-expert", Pick("desktop", "winforms"));
+        Assert.DoesNotContain("winforms-expert", Pick("desktop", "wpf"));
+
+        // 向导不能判断实际数据库、性能任务和配图需求，保持手选。
+        foreach (var id in new[] { "optimizing-ef-core-queries", "analyzing-dotnet-performance",
+                     "supabase-postgres-best-practices", "baoyu-cover-image", "baoyu-article-illustrator",
+                     "baoyu-infographic", "baoyu-markdown-to-html" })
+            Assert.Empty(manifest.Skills.Single(skill => skill.Id == id).When ?? []);
+    }
+
+    [Fact]
     public void 无上下文时不做任何推荐()
     {
         var manifest = LoadManifest();

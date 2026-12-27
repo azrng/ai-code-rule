@@ -340,8 +340,9 @@ ASALocalRun/
 # BeatPulse healthcheck temp database 
 healthchecksdb
 
-# 忽略xml文件
+# Word 批注模板需要随技能打包
 *.xml
+!/skills/officeSkills/docx/scripts/templates/*.xml
 
 # 忽略生成的文档
 docs/

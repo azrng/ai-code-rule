@@ -10,6 +10,36 @@ public sealed class SkillsStoreTests
     private readonly SkillsStore _store = new();
 
     [Fact]
+    public void 技能声明名称与配方使用的目录标识一致()
+    {
+        foreach (var skill in _store.Discover())
+        {
+            var file = _store.ReadFiles(skill).Single(f => f.RelativePath == "SKILL.md");
+            var lines = Encoding.UTF8.GetString(file.Content).Split('\n');
+            var name = lines.Skip(1).TakeWhile(line => line.Trim() != "---")
+                .Single(line => line.StartsWith("name:", StringComparison.Ordinal));
+            Assert.Equal(skill.Id, name[5..].Trim().Trim('"', '\''));
+        }
+    }
+
+    [Theory]
+    [InlineData("docx", "scripts/templates/comments.xml")]
+    [InlineData("docx", "scripts/templates/commentsExtended.xml")]
+    [InlineData("docx", "scripts/templates/commentsExtensible.xml")]
+    [InlineData("docx", "scripts/templates/commentsIds.xml")]
+    [InlineData("docx", "scripts/templates/people.xml")]
+    [InlineData("pptx", "scripts/apply_theme.js")]
+    [InlineData("baoyu-markdown-to-html", "scripts/bun.lock")]
+    [InlineData("baoyu-markdown-to-html", "scripts/main.ts")]
+    [InlineData("vercel-react-best-practices", "rules/async-parallel.md")]
+    public void 关键资源随技能嵌入(string id, string path)
+    {
+        var skill = _store.Find(id);
+        Assert.NotNull(skill);
+        Assert.Contains(_store.ReadFiles(skill), f => f.RelativePath == path && f.Content.Length > 0);
+    }
+
+    [Fact]
     public void Discover_FindsAllEmbeddedSkills_WithUniqueIds()
     {
         var skills = _store.Discover();

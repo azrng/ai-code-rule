@@ -1,5 +1,5 @@
 ---
-name: microsoft-agent-framework
+name: maf
 description: "Microsoft Agent Framework (.NET) 开发指南：agent、工作流编排、宿主部署、包选型与升级。Keywords: Agent Framework, MAF, Microsoft.Agents.AI, AIAgent, ChatClientAgent, Workflow, Executor, MCP, A2A, AG-UI, Harness, Declarative, Semantic Kernel, AutoGen 迁移."
 ---
 

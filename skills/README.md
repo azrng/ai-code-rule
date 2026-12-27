@@ -1,4 +1,36 @@
-## skills
+# 内置 Skills
+
+按 [manifest](../fragments/manifest.json) 分组，点击技能名查看用法。生成规则时按项目条件预选，也可在「仅导入 Skills」或「管理 Skills」中单独选择。升级旧项目不会自动加入新技能。来源、固定版本、依赖和本地适配见[技能来源清单](../doc/技能来源清单.md)。
+
+| 分组 | 技能 |
+|---|---|
+| 小红书创作 | [xiaohongshu-content](comic-skills/xiaohongshu-content/SKILL.md)、[cross-platform-rewrite](writing-skills/cross-platform-rewrite/SKILL.md)、[comic-story-master](comic-skills/comic-story-master/SKILL.md)、[baoyu-comic](comic-skills/baoyu-comic/SKILL.md)、[red-alarm](comic-skills/red-alarm/SKILL.md)、[xiaohongshu-prohibited-word](comic-skills/xiaohongshu-prohibited-word/SKILL.md) |
+| 视频创作 | [anime-video-director](video-skills/anime-video-director/SKILL.md) |
+| 插画与表情 | [chinese-culture-illustration](illustration-skills/chinese-culture-illustration/SKILL.md)、[wechat-sticker-pack](illustration-skills/wechat-sticker-pack/SKILL.md)、[baoyu-article-illustrator](illustration-skills/baoyu-article-illustrator/SKILL.md)、[baoyu-cover-image](illustration-skills/baoyu-cover-image/SKILL.md)、[baoyu-infographic](illustration-skills/baoyu-infographic/SKILL.md) |
+| 教育与个人学习 | [personal-tutor](education-skills/personal-tutor/SKILL.md) |
+| 小说与故事创作 | [fiction-writer](writing-skills/fiction-writer/SKILL.md) |
+| 微信公众号创作 | [wechat-writer](writing-skills/wechat-writer/SKILL.md)、[baoyu-markdown-to-html](writing-skills/baoyu-markdown-to-html/SKILL.md) |
+| .NET 后端 | [dotnet-best-practices](dotnet-skills/dotnet-best-practices/SKILL.md)、[aspnet-core](dotnet-skills/aspnet-core/SKILL.md)、[console-di](dotnet-skills/console-di/SKILL.md)、[onion-architecture](dotnet-skills/onion-architecture/SKILL.md)、[dotnet-library](dotnet-skills/dotnet-library/SKILL.md)、[azrng-efcore](dotnet-skills/azrng-efcore/SKILL.md)、[maf](dotnet-skills/maf/SKILL.md)、[mudblazor](dotnet-skills/mudblazor/SKILL.md)、[bootstrap-blazor](dotnet-skills/bootstrap-blazor/SKILL.md) |
+| .NET 性能 | [optimizing-ef-core-queries](dotnet-skills/optimizing-ef-core-queries/SKILL.md)、[analyzing-dotnet-performance](dotnet-skills/analyzing-dotnet-performance/SKILL.md) |
+| 数据库 | [supabase-postgres-best-practices](database-skills/supabase-postgres-best-practices/SKILL.md) |
+| AI 应用开发 | [prompt-engineering](ai-skills/prompt-engineering/SKILL.md) |
+| .NET 桌面 | [avalonia](dotnet-skills/avalonia/SKILL.md)、[wpf](dotnet-skills/wpf/SKILL.md)、[winforms-expert](dotnet-skills/winforms-expert/SKILL.md)、[awaui](dotnet-skills/awaui/SKILL.md) |
+| 前端工程 | [vercel-react-best-practices](frontend-skills/vercel-react-best-practices/SKILL.md)、[vue-best-practices](frontend-skills/vue-best-practices/SKILL.md) |
+| 前端 / UI | [frontend-design](ui-skills/frontend-design/SKILL.md)、[design-taste-frontend](ui-skills/design-taste-frontend/SKILL.md)、[ui-ux-pro-max](ui-skills/ui-ux-pro-max/SKILL.md)、[apple-design](ui-skills/apple-design/SKILL.md)、[hallmark](ui-skills/hallmark/SKILL.md)、[design-mobile-apps](ui-skills/design-mobile-apps/SKILL.md)、[redesign-existing-projects](ui-skills/redesign-existing-projects/SKILL.md) |
+| 游戏开发 | [game-make](game-skills/game-make/SKILL.md)、[game-qa](game-skills/game-qa/SKILL.md)、[sakurai](game-skills/sakurai/SKILL.md)、[pixelfx](game-skills/pixelfx/SKILL.md)、[sprite-stacking](game-skills/sprite-stacking/SKILL.md)、[phaser-core](game-skills/phaser-core/SKILL.md)、[phaser-arcade-physics](game-skills/phaser-arcade-physics/SKILL.md) |
+| 通用工具 | [min-web-search](search/min-web-search/SKILL.md)、[grill-me](grill-me/SKILL.md)、[systematic-debugging](systematic-debugging/SKILL.md)、[brainstorming](brainstorming/SKILL.md)、[skill-creator](skill-creator/SKILL.md)、[smyw](smyw/SKILL.md)、[human-first-kiss-engineering](human-first-kiss-engineering/SKILL.md)、[summarize](summarize/SKILL.md)、[github](github/SKILL.md)、[web-access](search/web-access/SKILL.md)、[tavily-search](search/tavily-search/SKILL.md)、[news-summary](news-summary/SKILL.md)、[wechat-ui-sender](wechat-ui-sender/SKILL.md)、[weather-advisor](weather-advisor/SKILL.md) |
+| Flutter | [flutter-implementation](flutter-skills/flutter-implementation/SKILL.md)、[flutter-add-widget-test](flutter-skills/flutter-add-widget-test/SKILL.md)、[flutter-improve-design](flutter-skills/flutter-improve-design/SKILL.md)、[flutter-motion](flutter-skills/flutter-motion/SKILL.md) |
+| 测试 | [run-tests](dotnet-skills/test-skills/run-tests/SKILL.md)、[test-tagging](dotnet-skills/test-skills/test-tagging/SKILL.md)、[test-gap-analysis](dotnet-skills/test-skills/test-gap-analysis/SKILL.md)、[test-anti-patterns](dotnet-skills/test-skills/test-anti-patterns/SKILL.md)、[test-analysis-extensions](dotnet-skills/test-skills/test-analysis-extensions/SKILL.md)、[platform-detection](dotnet-skills/test-skills/platform-detection/SKILL.md)、[filter-syntax](dotnet-skills/test-skills/filter-syntax/SKILL.md)、[find-untested-sources](dotnet-skills/test-skills/find-untested-sources/SKILL.md)、[webapp-testing](test-skills/webapp-testing/SKILL.md)、[vue-testing-best-practices](frontend-skills/vue-testing-best-practices/SKILL.md)、[browser-walkthrough](test-skills/browser-walkthrough/SKILL.md) |
+| Python 后端 | [python-backend-howto](python-skills/python-backend-howto/SKILL.md) |
+| 办公文档 | [xlsx](officeSkills/xlsx/SKILL.md)、[docx](officeSkills/docx/SKILL.md)、[pptx](officeSkills/pptx/SKILL.md)、[pdf](officeSkills/pdf/SKILL.md)、[csv-pipeline](officeSkills/csv-pipeline/SKILL.md)、[tailored-resume-generator](tailored-resume-generator/SKILL.md) |
+
+## 如何选用
+
+- 数据访问用 azrng-efcore 查封装用法。慢 SQL、N+1、跟踪与分页用 optimizing-ef-core-queries。需要看 PostgreSQL 计划和锁时再选 supabase-postgres-best-practices。CPU、分配与异步阻塞用 analyzing-dotnet-performance。这些专项排查保持手选。
+- React 性能技能随 React 网页和桌面项目预选，游戏保留游戏技能。Vue 项目预选 Vue 开发与组件测试，浏览器走查沿用 webapp-testing。WinForms 仅预选对应的框架技能，项目的 AntdUI 和 MVVM 约定仍然生效。
+- 启用 AI 能力时推荐 prompt-engineering，用于应用的提示词模板、异常输入和评测。框架接入用 maf，文章、漫画或视频提示词按各自创作流程处理。
+
+## 部分技能用法与资料
 
 ### 文档与办公
 
@@ -62,13 +94,7 @@ GitHub：https://github.com/dickwu/apple-design-skill
 
 webapp-testing 是一个基于 Playwright 的本地 Web 应用测试工具集，支持前端功能验证、UI 调试、页面截图及浏览器控制台日志采集，遵循“先侦查后执行”的流程。
 
-在线安装：`npx skillsauth add alter123-zz/RaccoonClaw webapp-testing`
-
-#### Agent-browser
-
-浏览器自动化相关 skill，用于在浏览器中打开、导航、检查、截图或测试本地与远程页面。
-
-GitHub：https://github.com/vercel-labs/agent-browser/tree/main/skills/agent-browser
+内置版本使用 Python 和 Playwright，按目标环境安装浏览器。
 
 ### 联网、搜索与数据处理
 
@@ -77,12 +103,6 @@ GitHub：https://github.com/vercel-labs/agent-browser/tree/main/skills/agent-bro
 真实浏览器与联网访问技能，覆盖搜索、网页抓取、登录态页面操作、动态页面读取和网络交互。
 
 GitHub：https://github.com/eze-is/web-access
-
-#### web-scraper
-
-使用 Python 搜索互联网、抓取网页、提取链接/表格/结构化内容，并可处理 JavaScript 渲染页面。
-
-在线安装：`openclaw skills install web-scraper`
 
 #### tavily-search
 
@@ -128,31 +148,13 @@ GitHub：https://github.com/dotnet/wpf
 
 在线安装：`openclaw skills install runesleo-systematic-debugging`
 
-#### pua
-
-高压式问题解决与交付验证风格技能，用于推动 Agent 在失败、返工或质量问题场景下进行更彻底的排查和验证。
-
-GitHub：https://github.com/tanweai/pua
-
 ### Agent 能力与工作流
 
 #### skill-creator
 
 创建或更新 Agent skill 的指导技能，覆盖 skill 结构、触发描述、脚本、参考资料、资产与打包校验。
 
-GitHub：https://github.com/anthropics/skills/tree/main/skills/skill-creator
-
-#### find-skills
-
-发现和安装开放 Agent skills 生态中的可用技能，用于查找某类任务是否已有现成 skill。
-
-在线安装：`npx clawhub@latest install find-skills`
-
-#### self-improving-agent
-
-记录错误、用户纠正、外部工具失败、知识过期和最佳实践，用于持续改进 Agent 行为。
-
-GitHub：https://github.com/peterskoett/self-improving-agent
+内置版本面向 Codex，具体来源版本待核对。
 
 #### brainstorming
 
@@ -230,22 +232,18 @@ GitHub：https://github.com/kociden/sakurai-skill
 
 #### 微信公众号创作
 
+排版可手选 [baoyu-markdown-to-html](writing-skills/baoyu-markdown-to-html/SKILL.md)，用 Bun 在本地生成 HTML，首次需要安装锁定依赖，不代发文章。
+
 仅预选 [wechat-writer](writing-skills/wechat-writer/SKILL.md)。可从一句想法、生活经历、读书笔记、语音转写或旧稿写起，支持[随笔、观点、科普、教程、评论和复盘等体裁](writing-skills/wechat-writer/references/genres.md)。可单独选题、改稿、拟标题与摘要、[检查模板化表达](writing-skills/wechat-writer/references/edit.md)和[学习作者改动](writing-skills/wechat-writer/references/voice.md)。写作前可参考项目内已确认的 `文风.md`，不要求先建档。介绍具体项目时再按需读专项参考。独立使用，无需安装 WeWrite CLI 或配置公众号凭证。虚构小说沿用 `fiction-writer`。
 
 #### 插画与表情
 
-这两个技能可通过「仅导入 Skills」单独选用，不随项目形态预选。
+本组均按需手选。给定稿配图用 baoyu-article-illustrator，单张封面用 baoyu-cover-image，独立的信息图用 baoyu-infographic。绘图依赖所在工具的出图能力，未提供时交付提示词。
 
 - [chinese-culture-illustration](illustration-skills/chinese-culture-illustration/SKILL.md) 处理整首诗词拆图、一色一诗、一色一源、一色一物，分别交付底图提示词、后期字层和资料核验项。
 - [wechat-sticker-pack](illustration-skills/wechat-sticker-pack/SKILL.md) 处理聊天短句、循环动作、样张和投稿配图，可选用 Python 3 和 Pillow 只读检查 GIF、配图规格和投稿含义词表。
 
 从已有提示词目录迁移时，按[图文创作提示词迁移](../doc/图文创作提示词迁移.md)选择技能、保留项目资料并试用。
-
-#### blog-author
-
-深度调研主题、分步规划博客，并在当前工作目录输出结构化 Markdown 长文，支持多语言写作、来源追踪和可选图片插入。
-
-GitHub：https://github.com/AIDotNet/OpenCowork
 
 #### news-summary
 
@@ -270,6 +268,46 @@ GitHub：https://github.com/AIDotNet/OpenCowork
 通过 Windows 微信客户端 UI 自动化发送 Markdown 消息，支持联系人搜索、粘贴发送、重试和审计截图。
 
 在线安装：暂无明确在线来源。
+
+## 外部参考技能（未内置）
+
+以下仅保留原有线索，未纳入内置技能和自动推荐。安装命令来自历史记录，使用前请核对来源、版本和许可。
+
+#### Agent-browser
+
+浏览器自动化相关 skill，用于在浏览器中打开、导航、检查、截图或测试本地与远程页面。
+
+GitHub：https://github.com/vercel-labs/agent-browser/tree/main/skills/agent-browser
+
+#### web-scraper
+
+使用 Python 搜索互联网、抓取网页、提取链接/表格/结构化内容，并可处理 JavaScript 渲染页面。
+
+在线安装：`openclaw skills install web-scraper`
+
+#### pua
+
+高压式问题解决与交付验证风格技能，用于推动 Agent 在失败、返工或质量问题场景下进行更彻底的排查和验证。
+
+GitHub：https://github.com/tanweai/pua
+
+#### find-skills
+
+发现和安装开放 Agent skills 生态中的可用技能，用于查找某类任务是否已有现成 skill。
+
+在线安装：`npx clawhub@latest install find-skills`
+
+#### self-improving-agent
+
+记录错误、用户纠正、外部工具失败、知识过期和最佳实践，用于持续改进 Agent 行为。
+
+GitHub：https://github.com/peterskoett/self-improving-agent
+
+#### blog-author
+
+深度调研主题、分步规划博客，并在当前工作目录输出结构化 Markdown 长文，支持多语言写作、来源追踪和可选图片插入。
+
+GitHub：https://github.com/AIDotNet/OpenCowork
 
 ## 参考资料
 
