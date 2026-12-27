@@ -29,8 +29,7 @@ does not authorize the exhaustive execution procedure below.
 | Java/Kotlin | Remove validation/exception; change nullable/default handling; alter collection or stream predicate |
 
 When framework-specific discovery or assertion APIs are unclear, read only the
-matching language file relative to the supplied `test-analysis-extensions`
-catalog. The helper is reference-only, not an invocable skill.
+matching language file relative to the [language catalog](test-analysis.md).
 
 ## Equivalence and noise filters
 

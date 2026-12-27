@@ -17,15 +17,19 @@
 | AI 应用开发 | [prompt-engineering](ai-skills/prompt-engineering/SKILL.md) |
 | .NET 桌面 | [avalonia](dotnet-skills/avalonia/SKILL.md)、[wpf](dotnet-skills/wpf/SKILL.md)、[winforms-expert](dotnet-skills/winforms-expert/SKILL.md)、[awaui](dotnet-skills/awaui/SKILL.md) |
 | 前端工程 | [vercel-react-best-practices](frontend-skills/vercel-react-best-practices/SKILL.md)、[vue-best-practices](frontend-skills/vue-best-practices/SKILL.md) |
-| 前端 / UI | [frontend-design](ui-skills/frontend-design/SKILL.md)、[design-taste-frontend](ui-skills/design-taste-frontend/SKILL.md)、[ui-ux-pro-max](ui-skills/ui-ux-pro-max/SKILL.md)、[apple-design](ui-skills/apple-design/SKILL.md)、[hallmark](ui-skills/hallmark/SKILL.md)、[design-mobile-apps](ui-skills/design-mobile-apps/SKILL.md)、[redesign-existing-projects](ui-skills/redesign-existing-projects/SKILL.md) |
+| 前端 / UI | [frontend-design](ui-skills/frontend-design/SKILL.md)、[design-taste-frontend](ui-skills/design-taste-frontend/SKILL.md)、[ui-ux-pro-max](ui-skills/ui-ux-pro-max/SKILL.md)、[apple-design](ui-skills/apple-design/SKILL.md)、[hallmark](ui-skills/hallmark/SKILL.md)、[design-mobile-apps](ui-skills/design-mobile-apps/SKILL.md) |
 | 游戏开发 | [game-make](game-skills/game-make/SKILL.md)、[game-qa](game-skills/game-qa/SKILL.md)、[sakurai](game-skills/sakurai/SKILL.md)、[pixelfx](game-skills/pixelfx/SKILL.md)、[sprite-stacking](game-skills/sprite-stacking/SKILL.md)、[phaser-core](game-skills/phaser-core/SKILL.md)、[phaser-arcade-physics](game-skills/phaser-arcade-physics/SKILL.md) |
-| 通用工具 | [min-web-search](search/min-web-search/SKILL.md)、[grill-me](grill-me/SKILL.md)、[systematic-debugging](systematic-debugging/SKILL.md)、[brainstorming](brainstorming/SKILL.md)、[skill-creator](skill-creator/SKILL.md)、[smyw](smyw/SKILL.md)、[human-first-kiss-engineering](human-first-kiss-engineering/SKILL.md)、[summarize](summarize/SKILL.md)、[github](github/SKILL.md)、[web-access](search/web-access/SKILL.md)、[tavily-search](search/tavily-search/SKILL.md)、[news-summary](news-summary/SKILL.md)、[wechat-ui-sender](wechat-ui-sender/SKILL.md)、[weather-advisor](weather-advisor/SKILL.md) |
+| 通用工具 | [min-web-search](search/min-web-search/SKILL.md)、[grill-me](grill-me/SKILL.md)、[systematic-debugging](systematic-debugging/SKILL.md)、[brainstorming](brainstorming/SKILL.md)、[skill-creator](skill-creator/SKILL.md)、[smyw](smyw/SKILL.md)、[human-first-kiss-engineering](human-first-kiss-engineering/SKILL.md)、[summarize](summarize/SKILL.md)、[github](github/SKILL.md)、[web-access](search/web-access/SKILL.md)、[tavily-search](search/tavily-search/SKILL.md)、[news-summary](news-summary/SKILL.md)、[wechat-ui-sender](wechat-ui-sender/SKILL.md) |
 | Flutter | [flutter-implementation](flutter-skills/flutter-implementation/SKILL.md)、[flutter-add-widget-test](flutter-skills/flutter-add-widget-test/SKILL.md)、[flutter-improve-design](flutter-skills/flutter-improve-design/SKILL.md)、[flutter-motion](flutter-skills/flutter-motion/SKILL.md) |
-| 测试 | [run-tests](dotnet-skills/test-skills/run-tests/SKILL.md)、[test-tagging](dotnet-skills/test-skills/test-tagging/SKILL.md)、[test-gap-analysis](dotnet-skills/test-skills/test-gap-analysis/SKILL.md)、[test-anti-patterns](dotnet-skills/test-skills/test-anti-patterns/SKILL.md)、[test-analysis-extensions](dotnet-skills/test-skills/test-analysis-extensions/SKILL.md)、[platform-detection](dotnet-skills/test-skills/platform-detection/SKILL.md)、[filter-syntax](dotnet-skills/test-skills/filter-syntax/SKILL.md)、[find-untested-sources](dotnet-skills/test-skills/find-untested-sources/SKILL.md)、[webapp-testing](test-skills/webapp-testing/SKILL.md)、[vue-testing-best-practices](frontend-skills/vue-testing-best-practices/SKILL.md)、[browser-walkthrough](test-skills/browser-walkthrough/SKILL.md) |
+| 测试 | [run-tests](dotnet-skills/test-skills/run-tests/SKILL.md)、[test-tagging](dotnet-skills/test-skills/test-tagging/SKILL.md)、[test-gap-analysis](dotnet-skills/test-skills/test-gap-analysis/SKILL.md)、[test-anti-patterns](dotnet-skills/test-skills/test-anti-patterns/SKILL.md)、[find-untested-sources](dotnet-skills/test-skills/find-untested-sources/SKILL.md)、[webapp-testing](test-skills/webapp-testing/SKILL.md)、[vue-testing-best-practices](frontend-skills/vue-testing-best-practices/SKILL.md)、[browser-walkthrough](test-skills/browser-walkthrough/SKILL.md) |
 | Python 后端 | [python-backend-howto](python-skills/python-backend-howto/SKILL.md) |
 | 办公文档 | [xlsx](officeSkills/xlsx/SKILL.md)、[docx](officeSkills/docx/SKILL.md)、[pptx](officeSkills/pptx/SKILL.md)、[pdf](officeSkills/pdf/SKILL.md)、[csv-pipeline](officeSkills/csv-pipeline/SKILL.md)、[tailored-resume-generator](tailored-resume-generator/SKILL.md) |
 
 ## 如何选用
+
+- `grill-me` 保持原有软件项目预选，适用于主动挑战方案假设。方向尚未明确时再用 `brainstorming` 比较方案。澄清和确认按已有项目规则处理。
+- `run-tests` 自带[平台识别](dotnet-skills/test-skills/run-tests/references/platform-detection.md)和[筛选语法](dotnet-skills/test-skills/run-tests/references/filter-syntax.md)。`test-tagging`、`test-gap-analysis` 和 `test-anti-patterns` 各自导入时都会带上[语言索引及 11 份资料](dotnet-skills/test-skills/_shared/test-analysis.md)。维护源仅保留一份，直接复制源目录时需同时将 `_shared/` 内容放入对应技能的 `references/`。
+- 纯 .NET 类库、Worker 和 MAUI 可按需手选 `aspnet-core` 和 `azrng-efcore`。Web 宿主与数据访问按项目实际依赖判断。
 
 - 数据访问用 azrng-efcore 查封装用法。慢 SQL、N+1、跟踪与分页用 optimizing-ef-core-queries。需要看 PostgreSQL 计划和锁时再选 supabase-postgres-best-practices。CPU、分配与异步阻塞用 analyzing-dotnet-performance。这些专项排查保持手选。
 - React 性能技能随 React 网页和桌面项目预选，游戏保留游戏技能。Vue 项目预选 Vue 开发与组件测试，浏览器走查沿用 webapp-testing。WinForms 仅预选对应的框架技能，项目的 AntdUI 和 MVVM 约定仍然生效。
@@ -61,6 +65,8 @@ GitHub：https://github.com/anthropics/skills/tree/main/skills/xlsx
 
 ### 前端、UI 与浏览器
 
+现有项目优先沿用品牌、组件库与已定制的设计系统。根据任务选择一个主要设计流程，审查与资料检索按需补充。
+
 #### frontend-design
 
 创建高质量、差异化的前端界面、页面、组件、海报和 Web 应用，强调可用性与视觉完成度。
@@ -75,21 +81,25 @@ GitHub：https://github.com/nishuzumi/show-me-you-want-skill
 
 #### hallmark
 
-Hallmark：新建网站 / 新页面的设计技能，目标是让 AI 生成的界面「像设计的，不像生成的」——一层不可豁免的硬性下限（token 化颜色字体、禁止 `transition: all`、禁止紫色渐变 / 卡中卡 / emoji 图标、hero 首屏可见等），发牌式主题（约 50 个材质主题随机轮换，避免连续构建趋同）、按访客任务组织页面解剖结构，构建后用 sloplint 在真实浏览器里跑反 AI 味检查；仅限新建设计，改动既有页面需显式点名 `/hallmark redesign <path>`。
+仅在明确点名 Hallmark 时使用。支持新站设计、`/hallmark redesign` 和 `/hallmark audit`。公开站点需要探索排版、视觉方向或检查模板感时也可单独选择 design-taste-frontend。
 
 GitHub：https://github.com/nutlope/hallmark
 
 #### ui-ux-pro-max
 
-高质量 UI/UX 设计辅助 skill，用于提升界面设计、交互体验和视觉表达。
+手选配色、交互、字体和图表等资料，含[已有项目改造清单](ui-skills/ui-ux-pro-max/references/redesign-existing-projects.md)。旧配方中的 `redesign-existing-projects` 自动迁移到此入口。
 
 GitHub：https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 
 #### apple-design
 
-Apple 人机界面指南（HIG）评审技能：内嵌 123 页官方 HIG 参考，评审与改进 iOS / macOS / 跨平台界面（Flutter、React Native、Tauri、Electron、SwiftUI、UIKit、AppKit），按 HIG 锚点引用逐条打回，覆盖无障碍、字体层级、颜色、布局、导航、深色模式、Liquid Glass 与视觉一致性；支持截图、Figma、线框与源码输入，输出可执行的修改建议。评审路线与 hallmark / design-taste-frontend 的自有屋规构建路线口径不同：mobile 形态（flutter / maui）默认预选，web / desktop 按需点名使用。
+Web、静态网页、React / Vue 桌面前端和移动端预选。将 Apple 人机界面指南中的层级、触控、可访问性等原则用在前端审查，保留现有品牌与平台交互习惯。
 
 GitHub：https://github.com/dickwu/apple-design-skill
+
+#### design-mobile-apps
+
+React Web 组合预选，用于手机网页、H5 或 React Native 的移动端设计与还原。普通桌面页面不触发。仅适配本地页面不需要密钥，使用 Sleek 在线流程时才需要登录或配置 `SLEEK_API_KEY`。其他技术栈可手选。
 
 #### webapp-testing
 
@@ -101,7 +111,7 @@ webapp-testing 是一个基于 Playwright 的本地 Web 应用测试工具集，
 
 #### web-access
 
-真实浏览器与联网访问技能，覆盖搜索、网页抓取、登录态页面操作、动态页面读取和网络交互。
+动态页面、交互或登录态确实需要时，使用授权的真实浏览器。普通公开检索沿用可用搜索工具。
 
 GitHub：https://github.com/eze-is/web-access
 
@@ -159,7 +169,7 @@ GitHub：https://github.com/dotnet/wpf
 
 #### brainstorming
 
-在创造性开发前进行需求澄清、方案探索和设计确认，帮助把想法转化为可执行规格。
+需求尚未确定时探索方案、比较取舍并明确验收条件。已有明确实施范围时沿用项目流程。
 
 在线安装：`openclaw skills install tlreal/core-brainstorming`
 
@@ -264,7 +274,7 @@ GitHub：https://github.com/kociden/sakurai-skill
 
 #### news-summary
 
-通过可信国际 RSS 源获取和总结新闻，可用于新闻更新、每日简报和世界动态摘要。
+按主题核对原始报道和日期，合并相同事件，默认输出静态网页。可选本地交互解读需已配置 Claude CLI。
 
 在线安装：`npx clawhub@latest install news-summary`
 
@@ -273,12 +283,6 @@ GitHub：https://github.com/kociden/sakurai-skill
 分析岗位描述并生成针对性简历，突出相关经验、技能和成果以提升面试机会。
 
 在线安装：`npx skills i ComposioHQ/awesome-claude-skills/tailored-resume-generator`
-
-#### weather-advisor
-
-智能天气顾问，支持实时天气、未来 7 天预报、穿衣建议和出行活动推荐。
-
-在线安装：`npx skillsauth add alter123-zz/RaccoonClaw weather-advisor`
 
 #### wechat-ui-sender
 

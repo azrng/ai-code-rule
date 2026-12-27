@@ -1,48 +1,16 @@
 ---
 name: ui-ux-pro-max
-description: "UI/UX design intelligence for web, mobile, and desktop. This skill should be used when designing, building, reviewing, or fixing interfaces, including pages, components, design systems, accessibility, interaction, responsive layout, typography, color, charts, and stack-specific UI implementation. Searchable local data: 79 searchable styles (50 active), 192 product palettes and reasoning profiles, 74 font pairings, 119 UX guidelines, 105 icons, 17 GSAP presets, 25 chart types, and 22 stacks."
+description: "检索设计系统、配色、字体、交互、图表和无障碍参考资料，或审查与改造已有网站和应用。普通新页面不自动叠加整套设计流程。"
 ---
 # ui-ux-pro-max
 
-UI/UX design intelligence for web, mobile, and desktop. This skill should be used when designing, building, reviewing, or fixing interfaces, including pages, components, design systems, accessibility, interaction, responsive layout, typography, color, charts, and stack-specific UI implementation. Searchable local data: 79 searchable styles (50 active), 192 product palettes and reasoning profiles, 74 font pairings, 119 UX guidelines, 105 icons, 17 GSAP presets, 25 chart types, and 22 stacks.
+## 按问题选资料
 
-## When to Apply
+已有产品以项目规则、品牌、组件库和已定制的 `design-system.yaml` 为准。新页面已有视觉方向时，仅针对未解决的问题查资料。用户只要求审查时，按影响排序给出位置、证据与修改建议，保留原稿。
 
-当任务涉及 **UI 结构、视觉设计决策、交互模式或用户体验质量控制** 时，应使用此 Skill。
-
-### Primary Use Cases
-
-在以下情况此 Skill 最为有用：
-
-- 设计新的页面（Landing Page、Dashboard、Admin、SaaS、Mobile App）
-- 创建或重构 UI 组件（按钮、弹窗、表单、表格、图表等）
-- 选择配色方案、字体系统、间距规范或布局体系
-- 审查 UI 代码的用户体验、可访问性或视觉一致性
-- 实现导航结构、动效或响应式行为
-- 做产品层级的设计决策（风格、信息层级、品牌表达）
-- 提升界面的感知质量、清晰度或可用性
-
-### Recommended
-
-在以下情况建议使用此 Skill：
-
-- UI 看起来"不够专业"，但原因不明确
-- 收到可用性或体验方面的反馈
-- 准备上线前的 UI 质量优化
-- 需要对齐跨平台设计（Web / iOS / Android）
-- 构建设计系统或可复用组件库
-
-### Skip
-
-在以下情况无需使用此 Skill：
-
-- 纯后端逻辑开发
-- 仅涉及 API 或数据库设计
-- 与界面无关的性能优化
-- 基础设施或 DevOps 工作
-- 非视觉类脚本或自动化任务
-
-**判断准则**：如果任务会改变某个功能 **看起来如何、使用起来如何、如何运动或如何被交互**，就应该使用此 Skill。
+- 改造已有网站或应用时，先读[现有界面改造清单](references/redesign-existing-projects.md)。核对真实任务、状态与视觉层级，定位具体问题后再选针对性改法。
+- 需要配色、字体、图表、无障碍或技术栈建议时，用下方索引和搜索脚本查对应资料。候选方案与品牌冲突时保留现有设计约束。
+- 不主动重建设计系统，不在使用其他设计技能时重复制定视觉方向。纯 API、数据库、脚本与非视觉性能任务跳过。
 
 ## Rule Categories by Priority
 

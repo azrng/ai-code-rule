@@ -1,17 +1,6 @@
----
-name: redesign-existing-projects
-description: Upgrades existing websites and apps to premium quality. Audits current design, identifies generic AI patterns, and applies high-end design standards without breaking functionality. Works with any CSS framework or vanilla CSS.
----
+# 现有界面改造清单
 
-# Redesign Skill
-
-## How This Works
-
-When applied to an existing project, follow this sequence:
-
-1. **Scan** — Read the codebase. Identify the framework, styling method (Tailwind, vanilla CSS, styled-components, etc.), and current design patterns.
-2. **Diagnose** — Run through the audit below. List every generic pattern, weak point, and missing state you find.
-3. **Fix** — Apply targeted upgrades working with the existing stack. Do not rewrite from scratch. Improve what's there.
+先确认任务范围、已有样式约定和不能改变的交互。以下是诊断线索，逐条按页面证据判断。不能为了符合某种风格删掉必要功能、捏造文案或添加无依据的法律声明。仅审查时停在问题和建议，获准改造后再按优先级小步实施、验证回归。
 
 ## Design Audit
 

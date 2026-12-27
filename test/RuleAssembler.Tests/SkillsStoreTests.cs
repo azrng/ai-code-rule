@@ -32,11 +32,33 @@ public sealed class SkillsStoreTests
     [InlineData("baoyu-markdown-to-html", "scripts/bun.lock")]
     [InlineData("baoyu-markdown-to-html", "scripts/main.ts")]
     [InlineData("vercel-react-best-practices", "rules/async-parallel.md")]
+    [InlineData("run-tests", "references/platform-detection.md")]
+    [InlineData("run-tests", "references/filter-syntax.md")]
+    [InlineData("ui-ux-pro-max", "references/redesign-existing-projects.md")]
+    [InlineData("apple-design", "references/heritage.md")]
+    [InlineData("design-mobile-apps", "implementing.md")]
     public void 关键资源随技能嵌入(string id, string path)
     {
         var skill = _store.Find(id);
         Assert.NotNull(skill);
         Assert.Contains(_store.ReadFiles(skill), f => f.RelativePath == path && f.Content.Length > 0);
+    }
+
+    [Theory]
+    [InlineData("test-tagging")]
+    [InlineData("test-gap-analysis")]
+    [InlineData("test-anti-patterns")]
+    public void 测试分析技能可独立携带语言资料(string id)
+    {
+        Assert.Null(_store.Find("test-analysis-extensions"));
+        var skill = _store.Find(id)!;
+        var files = _store.ReadFiles(skill);
+        Assert.Equal(skill.FileCount, files.Count);
+        var catalog = Assert.Single(files, file => file.RelativePath == "references/test-analysis.md");
+        var entries = files.Where(file => file.RelativePath.StartsWith("references/extensions/", StringComparison.Ordinal)).ToList();
+        Assert.Equal(11, entries.Count);
+        Assert.All(entries, entry => Assert.Contains(entry.RelativePath["references/".Length..], Encoding.UTF8.GetString(catalog.Content)));
+        Assert.DoesNotContain(_store.ReadFiles(_store.Find("run-tests")!), file => file.RelativePath == catalog.RelativePath);
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 ---
 name: dotnet-library
-description: "Guide for simple folder-based layering inside a single-project .NET class library (NuGet package): contract vs implementation separation (public API surface in Abstractions, internal implementations, InternalsVisibleTo for tests), one-way folder dependencies maintained by convention without project references, Azrng ecosystem conventions (typed exceptions, {核心词}Options with IValidateOptions startup validation, Add{能力} DI extension with TryAdd, Task/Task<T> with CancellationToken), and the evolution ladder (flat layout → folder layering → interface/implementation package split → multi-project onion). Use when creating or restructuring a class library package, deciding which folder a class belongs in, keeping the public API clean of implementation types, judging when a single package should split into multiple projects, or wiring DI registration extensions. Keywords: 类库分层, 单类库, 单项目分层, 包内分层, 公开面, 契约层, Abstractions, internal, InternalsVisibleTo, Options, IValidateOptions, DI 扩展方法, Add{能力}, TryAdd, 拆包, 接口包, 实现包, 演进阶梯, package layering, public API surface, folder structure, single project."
+description: "组织单个 .NET 类库或 NuGet 包内部的目录和依赖，处理公开契约、内部实现、选项校验、依赖注入扩展、测试可见性与拆分时机。多项目服务端分层使用 onion-architecture。"
 ---
 
 # .NET 单类库简单分层指南

@@ -1,6 +1,6 @@
 ---
 name: hallmark
-description: "Design skill for websites and new pages that look designed, not generated. Use when the user asks to build or design something new, or names Hallmark. Never use it on an existing design unless the user names Hallmark, as in `/hallmark redesign <path>`."
+description: "仅在用户明确点名 Hallmark、/hallmark redesign 或 /hallmark audit 时启动网站设计与审查。普通建站、页面新增和局部修改不触发。"
 argument-hint: "<prompt> | redesign <path> | audit <path>"
 version: 2.0.0
 metadata:
@@ -15,7 +15,7 @@ Makes the UIs a coding assistant generates look made, not generated: a hard floo
 
 ## The Floor
 
-Binds every output in every harness, none of it waivable, even when nothing else is read.
+仅用于本次明确指定 Hallmark 的设计范围。已有品牌、项目规则、设计系统及用户指定约束优先。
 
 1. Every colour and every font goes through a token declared at `:root` (or a declared theme block). No literal colour or `font-family` past the token block. (48)
 2. Never `transition: all`. Never animate `width`, `height`, `top` or `left`. (10a)

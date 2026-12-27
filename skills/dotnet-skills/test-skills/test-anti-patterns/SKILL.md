@@ -20,10 +20,7 @@ license: MIT
 
 Quick, pragmatic analysis of test code in any supported language for anti-patterns and quality issues that undermine test reliability, maintainability, and diagnostic value.
 
-> **Language-specific guidance**: Read the caller-provided or runtime-listed
-> `test-analysis-extensions` catalog and its matching language file when needed.
-> Do not invoke the reference-only
-> helper. If its files are absent, use the built-in framework rules below.
+> 按需查阅[测试分析语言索引](references/test-analysis.md)中的对应框架资料。缺少资料时按项目实际 API 和下列规则判断，说明限制。
 
 ## When to Use
 

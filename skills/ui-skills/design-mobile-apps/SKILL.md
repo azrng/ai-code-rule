@@ -1,11 +1,19 @@
 ---
 name: design-mobile-apps
-description: Design mobile app screens with Sleek, edit Sleek projects, and implement their designs in React Native or HTML.
+description: "为 React 移动网页、H5、React Native 或 Expo 设计和实现手机界面，支持 Sleek 项目与设计稿。用于手机布局、触控交互和移动设计还原。普通桌面 React 页面、仅后台逻辑或无关原生框架不触发。"
 metadata:
   requires-env: SLEEK_API_KEY
 ---
 
-# Designing with Sleek
+# React 移动端界面与 Sleek
+
+先从项目依赖、路由和用户要求区分 React Web 与 React Native。沿用当前组件库、品牌、样式方案和数据层。只有明确使用 Sleek 或已指定其项目时才走下方在线流程。仅做本地移动端适配时，不创建远端项目、不上传稿件、不要求密钥或登录。
+
+- React Web / H5 保持 DOM 和现有路由，设计稿按组件拆解，复用页面状态与请求逻辑。验证窄屏、横屏、键盘弹起、安全区、底部操作区和内容滚动，不能把整段导出 HTML 作为页面内嵌。
+- React Native / Expo 复用现有导航、原生组件和手势约定，核对返回行为、键盘遮挡、触控热区和安全区。不要把 CSS 或浏览器 API 直接搬到原生运行时。
+- 没有现成设计稿时，先确认用户任务与主操作，覆盖加载、空态、出错和恢复路径。核对真实设备或可用模拟尺寸，注明未验证范围。
+
+## Sleek 在线设计与还原
 
 [![Design mobile apps in minutes](https://raw.githubusercontent.com/sleekdotdesign/agent-skills/main/assets/hero.png)](https://sleek.design)
 

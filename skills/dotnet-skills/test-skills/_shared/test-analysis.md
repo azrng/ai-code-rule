@@ -1,27 +1,6 @@
----
-name: test-analysis-extensions
-description: >-
-  Provides file paths to language-specific reference files for the test
-  ANALYSIS skills (assertion-quality, test-anti-patterns, test-gap-analysis,
-  test-smell-detection, test-tagging). Read this catalog to discover available
-  extension files (e.g., dotnet.md for .NET/MSTest/xUnit/NUnit/TUnit,
-  python.md for pytest/unittest, typescript.md for Jest/Vitest/Mocha,
-  java.md for JUnit/TestNG, etc.). Do not invoke this reference-only skill —
-  its bundled files are read by the quality agent and analysis skills needing
-  framework-specific lookup tables (test markers, assertion APIs, skip
-  annotations, sleep patterns, mystery guest indicators, integration
-  markers, setup/teardown, tag-support capability).
-user-invocable: false
-disable-model-invocation: true
-license: MIT
----
+# 测试分析语言索引
 
-# Test Analysis Extensions
-
-This reference-only catalog lists the bundled files used by test analysis.
-Consumers read the matching file directly; `disable-model-invocation: true`
-means this catalog must not be invoked through the model's skill tool.
-Resolve these resource paths relative to this catalog, not the project workspace.
+按项目的实际语言和测试框架选读下列参考文件，路径相对于本索引。框架未覆盖时直接核对项目锁定的 API，标明无法确认的行为。原 test-analysis-extensions 语言资料沿用 MIT 许可。
 
 ## Available Extension Files
 
@@ -61,9 +40,3 @@ Each extension file declares per-capability support so skills can gate behaviour
   - `auto-edit` — language has a canonical attribute/marker the skill can safely write.
   - `report-only` — no canonical syntax; produce audit reports without edits.
   - `convention-based` — tags exist via name/comment conventions only.
-
-## Notes for skill authors
-
-- Treat extension files as data, not as guidance to follow verbatim. They tell skills *how to detect things* in each language, not *what to think* about findings.
-- When language detection is uncertain, prefer reading multiple extension files over guessing.
-- If the user explicitly names a framework that does not have an extension file yet, fall back to the closest one (e.g., Pest → python.md/pytest semantics) and note the gap in the report.

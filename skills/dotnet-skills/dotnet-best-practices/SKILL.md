@@ -1,65 +1,20 @@
 ---
 name: dotnet-best-practices
-description: 'Ensure .NET/C# code meets best practices for the solution/project.'
+description: "审查 C# 与 .NET 实现中的对象生命周期、异步调用、配置绑定、错误处理与行为边界。用于明确的代码审查和实现取舍，按仓库的目标框架与现有架构判断。"
 ---
 
-# .NET/C# Best Practices
+# .NET 实现审查
 
-Your task is to ensure .NET/C# code in ${selection} meets the best practices specific to this solution/project. This includes:
+先读项目规则、目标框架、语言版本、包锁定和相邻实现。按实际请求选择下列检查，沿用现有分层、构造方式、测试框架和依赖。单纯审查时交付问题和证据。
 
-## Design Patterns & Architecture
+| 检查位置 | 沿调用链核对 | 常见验证 |
+|---|---|---|
+| 组合根和对象所有权 | 谁创建、缓存和释放依赖，单例是否持有短生命周期对象，后台作业何时创建作用域 | 验证作用域结束、重复执行与取消时的行为 |
+| 异步边界 | 找到实际 I/O、同步阻塞处、取消令牌的来源与终点，区分调用超时和用户取消 | 分别验证完成、取消、下游失败，确认错误没有变成成功 |
+| 配置与启动 | 确认配置节、覆盖顺序、绑定对象和校验时机。分开检查缺失值、空值和合法默认值 | 在隔离配置中验证启动失败或回退行为 |
+| 异常与日志 | 从异常发生点追到上层契约，检查重复记录、错误映射、丢失原因或泄露敏感字段 | 用受控错误检查返回值、状态码与日志 |
+| 公共 API | 核对空值约定、返回类型和现有调用者。新增抽象前找出要隔离的变化或稳定业务规则 | 比较变更前后的可观察行为，补最小回归用例 |
 
-- Use primary constructor syntax for dependency injection (e.g., `public class MyClass(IDependency dependency)`)
-- Implement the Command Handler pattern with generic base classes (e.g., `CommandHandler<TOptions>`)
-- Use interface segregation with clear naming conventions (prefix interfaces with 'I')
-- Follow the Factory pattern for complex object creation.
+定位到具体问题后再查专项技能。HTTP 管道看 aspnet-core，多项目职责看 onion-architecture，包内组织看 dotnet-library，运行时热点看 analyzing-dotnet-performance，数据库查询看 optimizing-ef-core-queries。
 
-## Dependency Injection & Services
-
-- Use constructor dependency injection with null checks via ArgumentNullException
-- Register services with appropriate lifetimes (Singleton, Scoped, Transient)
-- Use Microsoft.Extensions.DependencyInjection patterns
-- Implement service interfaces for testability
-
-## Async/Await Patterns
-
-- Use async/await for all I/O operations and long-running tasks
-- Return Task or Task<T> from async methods
-- Use ConfigureAwait(false) where appropriate
-- Handle async exceptions properly
-
-## Testing Standards
-
-- Follow AAA pattern (Arrange, Act, Assert)
-- Use Moq for mocking dependencies
-- Test both success and failure scenarios
-- Include null parameter validation tests
-
-## Configuration & Settings
-
-- Use strongly-typed configuration classes with data annotations
-- Implement validation attributes (Required, NotEmptyOrWhitespace)
-- Use IConfiguration binding for settings
-- Support appsettings.json configuration files
-
-## Error Handling & Logging
-
-- Use structured logging with Microsoft.Extensions.Logging
-- Include scoped logging with meaningful context
-- Throw specific exceptions with descriptive messages
-- Use try-catch blocks for expected failure scenarios
-
-## Performance & Security
-
-- Use C# 12+ features and .NET 8 optimizations where applicable
-- Implement proper input validation and sanitization
-- Use parameterized queries for database operations
-- Follow secure coding practices for AI/ML operations
-
-## Code Quality
-
-- Ensure SOLID principles compliance
-- Avoid code duplication through base classes and utilities
-- Use meaningful names that reflect domain concepts
-- Keep methods focused and cohesive
-- Implement proper disposal patterns for resources
+按影响报告位置、触发条件、证据、最小修复和验证结果。不能仅凭缺少主构造函数、基类、工厂或命令处理器判为缺陷。

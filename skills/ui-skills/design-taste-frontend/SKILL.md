@@ -1,9 +1,11 @@
 ---
 name: design-taste-frontend
-description: tasteskill v2, the anti-slop frontend skill. Art direction for websites, distilled from a study of 247 curated gallery sites (One Page Love, Awwwards Sites of the Day). Deals researched directions (idea, composition, type, palette, photographs, section blueprints) from a library, enforces a strict no-slop house style with a real-browser inspector, and runs a look-and-fix loop on screenshots. Use this whenever you build, design, redesign, restyle, polish or review a landing page, marketing site, portfolio, product page, one-pager, hero or any public-facing web page, in any stack (HTML/CSS, React, Next.js, Vue, Svelte, Astro, Tailwind) — also when the user says a page looks generic, templated, "AI-made", sloppy, or asks to make it look designed, premium, award-level or less like every other site. Not for dashboards or app screens.
+description: "为官网、产品落地页、作品集等公开页面探索视觉方向，优化排版、构图、图片选择、动效并做浏览器复核。适用于明确需要视觉探索或摆脱模板感的任务。后台、应用内业务页、普通组件、局部修补和已指定其他设计方法时跳过。"
 ---
 
 # tasteskill v2
+
+按项目品牌和已定制的设计系统筛选候选方向。浏览器检查仅评价本次范围，风格偏好与既有产品规范冲突时以产品规范为准。
 
 A page built by a model usually looks like the average of every page the model has seen: a centred
 headline over three lines, a little label above it, a row of icon cards, a soft gradient, a few thin

@@ -1,10 +1,3 @@
----
-name: filter-syntax
-description: "Reference data for test filter syntax across all platform and framework combinations: VSTest --filter expressions, MTP filters for MSTest/NUnit/xUnit v3/TUnit, and VSTest-to-MTP filter translation. DO NOT USE directly — loaded by run-tests, mtp-hot-reload, and migrate-vstest-to-mtp when they need filter syntax."
-user-invocable: false
-license: MIT
----
-
 # Test Filter Syntax Reference
 
 Filter syntax depends on the **platform** and **test framework**.
@@ -171,3 +164,6 @@ dotnet run --treenode-filter "/*/MyProject.Tests.Integration/*/*/*[Priority=Crit
 | `Name=MethodName` | `--filter-method *MethodName*` | Wildcards for substring match |
 | `Category=Value` (trait) | `--filter-trait "Category=Value"` | Filter by trait name/value pair |
 | Complex expressions | `--filter-query "expr"` | Uses xUnit.net query filter language (see above) |
+
+
+来源为原 `filter-syntax` 参考技能，沿用 MIT 许可。

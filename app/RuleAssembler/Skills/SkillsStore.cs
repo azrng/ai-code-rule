@@ -58,7 +58,7 @@ internal sealed class SkillsStore
                 continue;
 
             claimedRoots.Add(root);
-            var fileCount = _relativeNames.Count(relative => relative.StartsWith(root + "/", StringComparison.Ordinal));
+            var fileCount = Resources(root).Count();
             var content = ReadText(root + "/SKILL.md");
             skills.Add(new SkillInfo(
                 root[(root.LastIndexOf('/') + 1)..],
@@ -76,12 +76,27 @@ internal sealed class SkillsStore
         return Discover().FirstOrDefault(skill => skill.Id.Equals(skillId, StringComparison.OrdinalIgnoreCase));
     }
 
+    // 三个测试分析入口共用同一份语言资料。按导入后的相对路径计数、审计和比对，
+    // 单独选择任一入口时也能在该技能内部找到完整索引。
+    private IEnumerable<(string Path, string Source)> Resources(string root)
+    {
+        const string tests = "dotnet-skills/test-skills/";
+        const string shared = tests + "_shared/";
+        var hasCatalog = root is tests + "test-tagging" or tests + "test-gap-analysis" or tests + "test-anti-patterns";
+        var prefix = root + "/";
+        foreach (var source in _relativeNames)
+        {
+            if (source.StartsWith(prefix, StringComparison.Ordinal))
+                yield return (source[prefix.Length..], source);
+            else if (hasCatalog && source.StartsWith(shared, StringComparison.Ordinal))
+                yield return ("references/" + source[shared.Length..], source);
+        }
+    }
+
     public IReadOnlyList<SkillFile> ReadFiles(SkillInfo skill)
     {
-        var prefix = skill.ResourceRoot + "/";
-        return _relativeNames
-            .Where(name => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-            .Select(name => new SkillFile(name[prefix.Length..], ReadBytes(name)))
+        return Resources(skill.ResourceRoot)
+            .Select(item => new SkillFile(item.Path, ReadBytes(item.Source)))
             .OrderBy(file => file.RelativePath, StringComparer.Ordinal)
             .ToList();
     }

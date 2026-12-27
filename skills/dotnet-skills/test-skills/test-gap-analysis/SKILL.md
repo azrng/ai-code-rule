@@ -60,8 +60,7 @@ code is in scope only to trace an allowed outcome.
 Do not expand a focused request into a repository audit, plan artifact, or
 dashboard. Use source and tests directly for familiar frameworks. When discovery
 or assertion semantics are unclear, read the matching language file relative
-to the caller-provided or runtime-listed `test-analysis-extensions` catalog;
-do not invoke the reference-only helper or search installation directories.
+to the [language catalog](references/test-analysis.md).
 If absent, state the limitation and use the pinned APIs and rules here.
 
 ### 2. Establish one baseline

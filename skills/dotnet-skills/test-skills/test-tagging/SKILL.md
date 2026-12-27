@@ -16,10 +16,7 @@ license: MIT
 
 Analyze an existing test suite in any supported language and apply a standardized set of trait tags to each test method, giving teams visibility into their test distribution (positive vs. negative, critical-path coverage, smoke tests, etc.).
 
-> **Language-specific guidance**: Read the caller-provided or runtime-listed
-> `test-analysis-extensions` catalog and its matching language file.
-> The helper is reference-only, not an invocable skill. If absent,
-> continue with the built-in framework table below and report the limitation.
+> 按需查阅[测试分析语言索引](references/test-analysis.md)中的对应框架资料。缺少资料时按项目实际 API 和下列规则判断，说明限制。
 
 ## When to Use
 

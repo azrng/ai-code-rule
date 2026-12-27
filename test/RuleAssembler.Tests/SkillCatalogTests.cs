@@ -218,13 +218,46 @@ public sealed class SkillCatalogTests
             ("shell", "none"),
             ("arch-style", "single")));
 
-        Assert.DoesNotContain(recommended, id => id == "weather-advisor");
+        Assert.DoesNotContain(DiscoverSkills(), skill => skill.Id == "weather-advisor");
         Assert.DoesNotContain(recommended, id => id == "news-summary");
         Assert.DoesNotContain(recommended, id => id == "summarize");
         Assert.DoesNotContain(recommended, id => id == "github");
         Assert.DoesNotContain(recommended, id => id == "web-access");
     }
 
+
+    [Theory]
+    [InlineData("web", "react", true, true)]
+    [InlineData("web", "vue", true, false)]
+    [InlineData("web", "blazor", true, false)]
+    [InlineData("static", "html", true, false)]
+    [InlineData("desktop", "react", true, false)]
+    [InlineData("desktop", "wpf", false, false)]
+    [InlineData("mobile", "maui", true, false)]
+    [InlineData("mobile", "flutter", true, false)]
+    [InlineData("game", "react", false, false)]
+    public void 前端设计推荐按使用场景区分(string form, string frontend, bool apple, bool sleek)
+    {
+        var ids = RecommendedIds(LoadManifest(), SelectionOf(("form", form), ("frontend", frontend)));
+        Assert.Equal(apple, ids.Contains("apple-design"));
+        Assert.Equal(sleek, ids.Contains("design-mobile-apps"));
+        Assert.Equal(form != "game", ids.Contains("grill-me"));
+        Assert.DoesNotContain("ui-ux-pro-max", ids);
+        Assert.DoesNotContain("hallmark", ids);
+    }
+
+    [Theory]
+    [InlineData("library")]
+    [InlineData("daemon")]
+    [InlineData("mobile")]
+    public void 类库后台任务和移动端不因使用Dotnet预选Web与数据访问(string form)
+    {
+        var ids = RecommendedIds(LoadManifest(), SelectionOf(("form", form), ("backend", "dotnet")));
+        Assert.DoesNotContain("aspnet-core", ids);
+        Assert.DoesNotContain("azrng-efcore", ids);
+        Assert.Contains("grill-me", ids);
+        Assert.Contains("run-tests", ids);
+    }
 
     [Fact]
     public void 多组条件任一组命中即可_条件缺省恒不推荐()

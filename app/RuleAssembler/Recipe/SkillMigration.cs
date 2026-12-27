@@ -42,6 +42,18 @@ internal static class SkillMigration
         var excluded = (record.SkillExclusions ?? []).ToHashSet(comparer);
         var changed = false;
         var active = SkillRecipeSync.Active(record);
+        // 已退役且没有唯一接替者的入口仅退出配方，不扩大勾选范围，不清理本地副本。
+        foreach (var id in new[] { "weather-advisor", "test-analysis-extensions" })
+        {
+            if (manifest.Skills.Any(def => comparer.Equals(def.Id, id)) || !ids.Remove(id))
+                continue;
+            changed = true;
+            foreach (var target in record.SkillTargets)
+                excluded.Remove($"{target}/{id}");
+            notes.Add(id == "weather-advisor"
+                ? "weather-advisor 已下架，本地副本保留。"
+                : "test-analysis-extensions 已随测试分析技能分发，不再单独同步，本地副本保留。");
+        }
         foreach (var def in manifest.Skills.Where(def => def.Replaces is { Count: > 0 }))
         {
             var old = def.Replaces.Where(SkillDefinition.IsShortId).Where(ids.Contains)

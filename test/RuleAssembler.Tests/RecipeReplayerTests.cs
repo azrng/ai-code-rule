@@ -541,6 +541,24 @@ public sealed class RecipeReplayerTests : IDisposable
     }
 
     [Fact]
+    public void 旧测试与界面技能按工具迁移且退役入口不扩选其他技能()
+    {
+        var (record, _) = BuildRecipe("dotnet-layered");
+        var source = RecipeRecorder.WithSkills(record,
+            ["filter-syntax", "platform-detection", "test-gap-analysis", "test-analysis-extensions",
+             "weather-advisor", "redesign-existing-projects"],
+            ["claude", "codex"], ["claude/platform-detection", "claude/filter-syntax", "codex/weather-advisor",
+             "claude/test-analysis-extensions", "codex/redesign-existing-projects", "codex/test-gap-analysis"]);
+        var upgraded = _replayer.PlanUpgrade(source, _tempDir).Record;
+        Assert.Equal(["run-tests", "test-gap-analysis", "ui-ux-pro-max"], upgraded.Skills);
+        Assert.Equal(["claude/run-tests", "codex/test-gap-analysis", "codex/ui-ux-pro-max"], upgraded.SkillExclusions);
+        var replay = _replayer.Replay(JsonSerializer.Serialize(upgraded), _tempDir);
+        Assert.Equal(upgraded.Skills, replay.Record.Skills);
+        Assert.Equal(upgraded.SkillExclusions, replay.Record.SkillExclusions);
+        Assert.Equal(source.Skills, _replayer.PlanUpgrade(source, _tempDir, editFeatures: true).Record.Skills);
+    }
+
+    [Fact]
     public void 合并漫画编剧时按工具去重且保留其他技能的排除项()
     {
         var (record, _) = BuildRecipe("xiaohongshu-comic");

@@ -1,6 +1,6 @@
 ---
 name: onion-architecture
-description: "Guide for the .NET onion/clean architecture used across Azrng solution templates (Core/IDomain/IApplication/Domain/Application/EntityFramework/Service layers, plus Storage/Adapter). Covers layer responsibilities, dependency direction, background tasks (BackgroundService workers), and the cross-cutting AppService conventions — global result-packing, paged queries, and JWT authn/authz. Use when adding a new feature, deciding which project a class belongs in, creating an AppService/Controller/Entity/Configuration/BackgroundService worker, wiring DI/middleware through Service Startup, placing business logic vs data-access vs DTOs, designing login/JWT authentication or authorization policy, resolving the current user, or implementing scheduled scan / lifecycle-advance background tasks. Keywords: onion architecture, clean architecture, 分层, IApplication vs Application, AppService, IResultModel, 分页查询, 认证, 授权, JWT, IBearerAuthService, FallbackPolicy, AllowAnonymous, ICurrentUser, 当前用户, 后台任务, BackgroundService, Worker, 定时扫描, 多实例, 对象存储, S3Store, 缓存选型, ICacheProvider, 可选包速查."
+description: "用于多项目 .NET 洋葱架构，确定 Azrng 各层职责、依赖方向、项目落点、AppService 与控制器协作、结果包装、JWT、分页、后台任务和适配器。单个类库的目录整理使用 dotnet-library。"
 ---
 
 # 洋葱架构（Onion / Clean Architecture）分层指南
@@ -44,50 +44,7 @@ description: "Guide for the .NET onion/clean architecture used across Azrng solu
 
 > **接口/实现结对**：`I*` 项目只有抽象，对应无前缀项目是实现。`IApplication`/`Application`、`IDomain`/`Domain` 总是成对出现。控制器永远只依赖 `I*AppService`，不依赖实现。
 
-## 解决方案与目录结构
-
-解决方案文件放在仓库根目录，使用相对路径引用 `src/` 下的业务项目；测试项目统一放在根目录 `test/` 下。不要把 `.slnx` 放进某个业务项目目录，也不要把测试项目混入 `src/`。
-
-```text
-YourProject/
-├── YourProject.slnx
-├── src/
-│   ├── YourProject.Core/
-│   ├── YourProject.IDomain/
-│   ├── YourProject.IApplication/
-│   ├── YourProject.Domain/
-│   ├── YourProject.Application/
-│   ├── YourProject.EntityFramework/
-│   ├── YourProject.Service/
-│   └── ...
-└── test/
-    └── YourProject.Tests/
-```
-
-`.slnx` 按编号层级文件夹分组，不用 `src` / `test` 平铺：`1.Presentation`（Service）、`2.Application`（Application + IApplication）、`3.Domain`（Domain + IDomain）、`4.Infrastructure`（Core / Storage / Adapter / EntityFramework）、`5.Plugins`（插件工程，无插件省略）；测试项目放 `/test/`。没有测试项目时可以先保留空的 `/test/` 节点：
-
-```xml
-<Solution>
-  <Folder Name="/src/1.Presentation/">
-    <Project Path="src/YourProject.Service/YourProject.Service.csproj" />
-  </Folder>
-  <Folder Name="/src/2.Application/">
-    <Project Path="src/YourProject.Application/YourProject.Application.csproj" />
-    <Project Path="src/YourProject.IApplication/YourProject.IApplication.csproj" />
-  </Folder>
-  <Folder Name="/src/3.Domain/">
-    <Project Path="src/YourProject.Domain/YourProject.Domain.csproj" />
-    <Project Path="src/YourProject.IDomain/YourProject.IDomain.csproj" />
-  </Folder>
-  <Folder Name="/src/4.Infrastructure/">
-    <Project Path="src/YourProject.Core/YourProject.Core.csproj" />
-    <Project Path="src/YourProject.EntityFramework/YourProject.EntityFramework.csproj" />
-  </Folder>
-  <Folder Name="/test/" />
-</Solution>
-```
-
-slnx 用路径式平铺表达分组——同级多个 `<Folder Name="/src/1.Presentation/">` 按 `Name` 路径自动归并；**禁止 `<Folder>` 嵌套 `<Project>` / `<Folder>` 子元素**（slnx 非法语法，VS 打不开、`dotnet sln list` 只解析出 1 个项目）。新增测试项目时，物理路径使用 `test/YourProject.Tests/YourProject.Tests.csproj`，并在 `/test/` 节点下以相对路径引用。
+解决方案和测试工程的目录树、slnx 分组与项目引用见[各层职责与目录结构](references/layer-responsibilities.md)。已有解决方案按实际边界增量修改。
 
 ## 核心规则（AI 必读）
 
@@ -99,161 +56,12 @@ slnx 用路径式平铺表达分组——同级多个 `<Folder Name="/src/1.Pres
 6. **接口先行**：每个 AppService 先在 `IApplication` 定义 `IXxxAppService`，再在 `Application` 实现。控制器注入的是接口。
 7. **返回值走全局包装（首选）**：AppService **成功直接 `return Task<T>`（业务对象）**，由 `CustomResultPackFilter` 自动包成 `ResultModel<T>(success)`；**业务校验/规则失败 `throw new ParameterException(msg)`**（或 `LogicBusinessException`），由全局异常中间件 `app.UseGlobalException()` 统一映射成失败结果。控制器一行转发 `return _appService.XxxAsync(...)`。**三件套缺一不可**（见「全局返回包装」）。历史写法 `Task<IResultModel<T>>` 手动 `Success/Error` 为迁移期可容忍，新代码不再使用。
 
-## 全局返回包装（三件套，缺一不可）
+## 按任务选读
 
-统一对外结果契约：所有 action 返回值最终都是 `{ isSuccess, isFailure, code, message, data, errors }` 形态的 `ResultModel`，但**业务代码不手动包装**——**成功路径靠过滤器，失败路径靠异常中间件**，两者必须都装配，否则失败抛异常会变成裸 500。
-
-| 件 | 注册 | 负责路径 |
-|---|---|---|
-| 返回值包装过滤器 `CustomResultPackFilter` | `services.AddMvcResultPackFilter("/swagger")` | 成功路径：非 `IResultModel` 返回值自动包成 `ResultModel<T>`；已是 `IResultModel` 不重复包装；`[NoWrapper]` 特性或忽略前缀跳过 |
-| 模型校验过滤器 `ModelVerifyFilter` | `services.AddMvcModelVerifyFilter()` | 模型校验失败 → `ResultModel(false,"参数格式不正确","400", errors)` |
-| 全局异常中间件 `CustomExceptionMiddleware` | `app.UseGlobalException()` | 业务异常 / 未处理异常 → 按类型映射成失败结果 |
-
-Service 项目用与 `Program.cs` 平级的 `Startup.cs` 装配三件套（`Program.cs` 只负责创建宿主；`Startup` 显式构造函数，禁主构造函数，见「新项目骨架清单」）。**最常见的坑**：只注册了 `AddMvcResultPackFilter` 却忘了 `app.UseGlobalException()`——业务失败会返回裸 HTTP 500。
-
-**业务异常速查**（`Azrng.Core.Exceptions`，默认按真实 HTTP 状态码返回；`CommonMvcConfig.UseHttpStateCode = false` 可统一 200）：参数/业务校验失败 `ParameterException`（400）、业务规则 `LogicBusinessException`（400）、资源不存在 `NotFoundException`（404）、未认证 `UnauthorizedException`（401）、无权限 `ForbiddenException`（403）。**ErrorCode 有版本差异**（Azrng.Core ≥ 2.0.0 才与状态码对齐；存量锁 `Common.EFCore` 1.7.x 时传递的旧版 `LogicBusinessException` code 为 `"500"`、`ForbiddenException` 无参构造为 `"401"`）——完整映射表、版本口径与前端判错约定（只判 `isSuccess`，不判 `code`）见 `references/result-packing-and-exceptions.md → 业务异常 → 结果映射`。
-
-> **包 API 以实际引用版本为准**：新增包默认取 NuGet 最新稳定版，注入签名 / 参数单位 / 自动注册范围直接查包文档站分包页 <https://azrng.github.io/nuget-packages/>（`llms.txt` 索引 → `packages/<程序集名>.md`，含全部重载、默认行为速查表与版本更新记录）；存量项目锁定的版本与分包页不同时，回退该版本 nupkg 解包 / 源码 tag / 反射。本文档口径可能滞后于包版本（已核实的易错事实清单见 `references/result-packing-and-exceptions.md`）。
-
-### AppService / 控制器写法（全局包装模式）
-
-接口返回裸 `Task<T>`（不出现 `IResultModel`）；实现成功直接 `return`、失败 `throw` 业务异常；控制器一行转发（块体 + `return`，不用表达式体，不写 `Ok()` / `ResultModel`）：
-
-```csharp
-public async Task<OrderDto> GetAsync(long id)
-{
-    var order = await _repository.EntitiesNoTacking.FirstOrDefaultAsync(x => x.Id == id);
-    if (order is null)
-        throw new NotFoundException("订单不存在");        // 资源不存在 → 404
-    return new OrderDto { /* 直接用 order 映射，is null 检查原生收窄可空流分析 */ };
-}
-
-[HttpGet("{id}")]
-public Task<OrderDto> Get(long id)
-{
-    return _orderAppService.GetAsync(id);                // 控制器一行转发
-}
-```
-
-完整结对示例（接口/实现/控制器三方）见 `references/result-packing-and-exceptions.md → AppService / 控制器写法`。历史写法 `Task<IResultModel<T>>` 手动 `Success/Error` 迁移期可共存（过滤器不重复包装），新代码不再使用。
-
-### 其他入口层装配（细则见 references）
-
-- **CORS**：优先用包内置扩展——开发 `services.AddAnyCors()`、生产 `services.AddCorsByOrigins(白名单)`，管道 `app.UseCorsPolicy()` 放在认证之前；禁忌与版本提示见 `references/result-packing-and-exceptions.md → CORS 跨域装配`。
-- **Swagger**：`services.AddDefaultSwaggerGen(title: ...)`（Azrng.Swashbuckle，禁止直接引 Swashbuckle.AspNetCore）；`showJwtToken` 默认 `false`，仅认证方案就绪后传 `true`；行为细节见 `references/layer-responsibilities.md → Swagger 与静态文件装配`。
-- **健康探针**：`HealthController`（`alive`/`ready`）必须 `[NoWrapper]` 返回裸 JSON，`alive` 不依赖外部服务；模板见 `references/layer-responsibilities.md → 默认健康检查控制器`。
-- **文件下载/原始响应**：`return File(...)` 过滤器自动跳过；其它原始 `IActionResult` 显式加 `[NoWrapper]`（`Azrng.AspNetCore.Core.Filter`）。
-
-## 认证与授权（JWT）
-
-登录 / 鉴权是与全局包装、分页同级的横切约定。**设计认证方案时先读 `references/authentication-jwt.md`**（包选型理由、Startup 装配实测模板、FallbackPolicy 细节），不要按通用经验选裸 `Microsoft.AspNetCore.Authentication.JwtBearer` 再自写 `JwtTokenProvider`——那会绕开包内置的密钥校验、统一响应与 token 生命周期管理，产生一次设计返工。
-
-硬约束速记：
-
-- 认证包用 `Azrng.AspNetCore.Authentication.JwtBearer`，**禁止**裸引微软包 + 自写 token 生成器。
-- 发 token 走 `IBearerAuthService`（登录用例所在 AppService 注入）；**无自动注册**，需在 Startup 手动 `services.AddScoped<IBearerAuthService, JwtBearerAuthService>()`。
-- JWT 密钥 **≥32 位且 ≥8 种字符**（旧包「≥16」口径已过期，以锁定版本包内校验器实测为准）。
-- 「操作者从已认证身份解析」直接用 `Azrng.Core` 的 `ICurrentUser<TSubject>`（见 `references/layer-responsibilities.md → 当前用户上下文`），禁止自造同名抽象。
-- 「默认拒绝」用全局 `FallbackPolicy`（`RequireAuthenticatedUser`）兜底，**不靠**逐端点挂 `[Authorize]`；匿名例外（登录、健康探针）显式 `[AllowAnonymous]`。认证就绪前 Swagger `showJwtToken` 保持 `false`。
-
-## 分页查询最佳实践
-
-列表查询**不要手写 `CountAsync()` + `Skip().Take().ToListAsync()`**，也不要自定义 `{ List, Total }` 响应类。用框架的一套：请求继承 `GetPageRequest` + 链式条件 + `ToPageListAsync` + 返回 `GetQueryPageResult<T>`。适用面是**任何层的 IQueryable 列表查询**——AppService 直写与 DomainService 内的查询同理；DomainService 之间传分页参数的 Bo 同样继承 `GetPageRequest`（IDomain 经 Core 已依赖 Azrng.Core），不要手写 `PageIndex`/`PageSize` 字段。
-
-### 四件套
-
-| 角色 | 类型/API | 命名空间（using） |
-|---|---|---|
-| 分页请求基类（带 `PageIndex`/`PageSize`） | `GetPageRequest` | `Azrng.Core.Requests` |
-| 条件筛选（值非空才 Where，替代手写 `if`） | `IQueryable<T>.WhereIfNotNullOrWhiteSpace(value, predicate)` | `Azrng.Core.Extension` |
-| 一次完成 Count + 分页 | `IQueryable<T>.ToPageListAsync(GetPageRequest, RefAsync<int>)` | `Azrng.EFCore.Extensions` |
-| 总数引用容器 | `RefAsync<int>` | `Azrng.Core.CommonDto` |
-| 分页结果（`Rows` + `PageInfo`） | `GetQueryPageResult<T>` | `Azrng.Core.Results` |
-
-**两个必错点**：`ToPageListAsync` 返回 `Task<List<T>>` 而非分页结果，必须再用 `new GetQueryPageResult<T>(list, new GetQueryPageResult(request, total))` 组装（`RefAsync<int>` 有到 `long` 的隐式转换）；完整标准写法（请求类 + AppService 链式查询、全部 using）见 `references/paging-and-json.md → 分页标准写法`。
-
-> 分页/条件扩展 API 的完整签名（`PagedBy`、`WhereIfNotNull<T,F>`、`WhereAny` 等）见 azrng-efcore skill「分页/条件查询扩展」。
-
-## 领域服务 DomainService（可复用公共操作）
-
-当一段领域操作**会被多个 AppService 复用**，或封装**稳定的多实体领域规则/数据访问**时，不要在每个 AppService 里重复写——抽成 DomainService。典型：会话消息收发、系统配置读写、指标计算、同义词管理等“公共能力”。
-
-**结对模式**（与 AppService 一致：接口在 `I*`、实现在无前缀项目；业务域目录统一 `{Module}Manager/`）：
-
-| | 位置 | 命名 |
-|---|---|---|
-| 接口 | `IDomain/{Module}Manager/` | `I{X}DomainService` |
-| 实现 | `Domain/{Module}Manager/` | `{X}DomainService : IScopedDependency, I{X}DomainService` |
-
-**关键点**：
-- DomainService **可注入 `IBaseRepository<T>` / `IUnitOfWork` 自己读写数据**（`Domain` 项目依赖 `EntityFramework`），也可注入 Adapter/缓存等——**数据访问并非 AppService 独占**。
-- AppService 注入 `I{X}DomainService` 调用它，自己只做用例编排 + 实体↔DTO 映射。
-- **DomainService 内的列表查询同样走分页四件套**（请求/Bo 继承 `GetPageRequest` + `WhereIfNotNullOrWhiteSpace` + `ToPageListAsync` + `GetQueryPageResult<T>`），不要手写 `LongCountAsync()` + `Skip/Take`——四件套不是 AppService 专属。
-- DomainService 返回领域对象（Entity/Bo），**不碰 HTTP 与 DTO 映射**（那是 AppService 的活）；同样标 `IScopedDependency` 自动注册。
-- **拆分信号**：单个 DomainService 注入仓储数量持续膨胀（如 5+ 个）或开始横跨多个子域职责（校验 + 额度 + 台账 + 通知混居一类），按职责拆成多个 DomainService；`partial` 拆文件只是给巨型类续命，不算拆职责——文件变小了，类还是那个类。
-
-> 完整代码示例（接口/实现/AppService 调用三方结对）见 `references/layer-responsibilities.md → Domain 层`。
-
-## 后台任务 Worker（BackgroundService 定时扫描 / 生命周期推进）
-
-定时扫描、生命周期推进、到期清理这类需求按固定模式落地（完整 Worker + CAS 代码见 `references/layer-responsibilities.md → 后台任务（Worker）`）：
-
-- **归属**：`BackgroundService` 实现放 `Service` 项目（`Service/HostedServices/`，命名 `{业务域}Worker.cs`），在 `Startup.RegisterServices` 里 `services.AddHostedService<XxxWorker>()` 注册；Worker 只负责调度（周期 / 延迟 / 批次），业务编排调 `IApplication` 接口（DI 在 scope 内解析 `I*AppService`），**禁止**在 Worker 里写 EF 查询与业务规则。
-- **scope 粒度**：Worker 是单例、AppService / 仓储是 scoped——每个处理单元 `CreateScope()` 后解析、完成即释放；**禁止**把 scoped 服务注进 Worker 构造函数、禁止跨处理单元复用（一次失败的脏上下文会传染后续轮次）。
-- **多实例幂等**：多实例部署时记录级领取 / 状态推进的最终裁决必须在数据库侧——CAS 条件更新（`UPDATE ... WHERE status = 旧值`，以影响行数判定争抢成败）、防重复领取用部分唯一索引；**禁止**靠 `lock`、`SemaphoreSlim` 或内存字典去挡另一个进程。
-- **作业级互斥**：整个任务不允许跨实例并行的（报表生成、对外推送、批处理作业），用分布式锁做作业级互斥——这是该场景的正解，CAS 替代不了；但锁只降低碰撞概率不消除碰撞（双持锁失效模式与租约写法见 references 后台任务节），有外部副作用的作业锁内仍须留数据库侧幂等断言（CAS / 批次唯一键）兜底。
-- **启动时序**：首轮等待让启动迁移完成（初始延迟或 `IHostedService.StartedAsync`），验证按 backend-testing「空库真实启动冒烟」。
-
-## 文件上传与外部存储
-
-应用层和领域契约层不接受 `IFormFile`、`HttpContext` 等 ASP.NET 类型。文件上传时，在 `IApplication/{业务域}Manager/Dto/` 定义只包含业务数据的 Command（例如 `FileName`、`Size`、`Stream`；仅本业务域使用，不放 `Core/Models`），由 Controller 把 `IFormFile` 适配后再调用 AppService。
-
-存储能力接口定义在 `Core`（例如 `Core/Storage/IMaterialStorage.cs`；接口放 Core 后 Application / Domain 通过 Core 中的接口使用存储能力），本地磁盘或对象存储实现放在 `Storage` 项目。Service 组合根负责注册实现；禁止 Controller 绕过业务层直接调用存储实现。对象存储落地默认用生态既有包 `Azrng.S3Store`（选型与触发门槛见「何时该拆/不该拆」之「基础设施可选包速查」），不要手写 S3 SDK 调用。
-
-```csharp
-// 文件：IApplication/MaterialManager/Dto/MaterialUploadCommand.cs —— 仅 Material 业务域使用，非跨域通用，不放 Core/Models
-public class MaterialUploadCommand
-{
-    public string FileName { get; set; } = string.Empty;
-    public long Size { get; set; }
-    public Stream Content { get; set; } = Stream.Null;
-}
-
-// 文件：Service/Controllers/MaterialController.cs
-[HttpPost("upload")]
-public Task<MaterialDto> Upload(IFormFile file)
-{
-    return _materialAppService.UploadAsync(new MaterialUploadCommand
-    {
-        FileName = file.FileName,
-        Size = file.Length,
-        Content = file.OpenReadStream()
-    });
-}
-```
-
-> **判断门槛**：操作只被**一个 AppService 用、不会复用**时，直接写在那个 AppService 里即可，不必提前抽 DomainService（避免过度设计）。复用真正出现、或领域规则变复杂时再下沉——`ISystemConfigDomainService` 就是后来被 5+ 个 AppService 共用才抽出来的。
-
-## 外部适配器 Adapter（封装第三方/外部系统调用）
-
-调用**外部系统**（第三方 API、其他微服务、SDK、外部协议）时，用 Adapter 层封装——把 HTTP/协议细节屏蔽在 Adapter 内，对内暴露领域语义方法，让 AppService/DomainService 依赖**接口**而非具体 HttpClient。
-
-### 两层结构（复杂外部调用推荐）
-
-| 层 | 接口位置 | 实现位置 | 数据对象 | 职责 |
-|---|---|---|---|---|
-| 领域适配器 `I{X}Adapter` | `IDomain/Adapter/` | `Adapter/Services/` | **Bo**（`IDomain/Adapter/Bo/{外部系统}/`） | 对外领域语义方法、Bo↔Ho 转换 |
-| HTTP 客户端包装 `I{X}HttpClient` / `{X}HttpClient`（可选） | `Adapter/HttpClients/` | `Adapter/HttpClients/` | **Ho**（`Adapter/Ho/{外部系统}/`） | 注入 `IHttpHelper`，负责真实 HTTP 调用；简单场景可省略 |
-
-### 关键点
-
-- **接口放 IDomain/Adapter/（不放 Core）**：这样 AppService/DomainService 只依赖 IDomain 就能用 Adapter，而 HttpClient/SDK 等**实现细节留在 Adapter 项目**，依赖方向正确（外层 Adapter 实现内层 IDomain 接口；IDomain 不依赖 Adapter）。`Adapter.csproj` 的项目引用只依赖 `IDomain`，外部 HTTP 所需 NuGet 包按需引用在 Adapter。
-- **Bo vs Ho**：`Bo`（业务对象，接口签名用）在 `IDomain/Adapter/Bo/{外部系统}/`；`Ho`（HTTP 传输对象）在 `Adapter/Ho/{外部系统}/`。Adapter 实现里做 Bo↔Ho 转换——外部协议/字段变了只改 Adapter，不波及业务层。**红线：Ho 不得离开 Adapter 项目**——`I{X}Adapter` 接口签名与 Adapter 对外返回值一律用 Bo，Ho 出现在 Adapter 之外（IDomain / Domain / Application 引用 `Adapter/Ho/` 类型）即依赖方向违规，协议变更就会波及业务层。
-- **HTTP 默认走 `IHttpHelper`**（`Common.HttpClients`）：不为单次调用包装 HttpClient，命名客户端、超时、重试等客户端策略在 Service 组合根配置（`AddHttpClientService` / `IHttpHelperFactory`）；只有需要包未暴露的底层控制时才在 Adapter 内使用原生 `HttpClient` / `IHttpClientFactory`，HTTP 细节不向业务层暴露。
-
-> 完整代码示例与 `IHttpHelper` 用法细则（`IHttpResult` 处理、`SendAsync`、版本核对）见 `references/layer-responsibilities.md → Adapter 层`。
-
-> **判断门槛**：调用**本系统数据库** → AppService/DomainService 直接注入 `IBaseRepository`；调用**外部系统** → 走 Adapter（接口 `I{X}Adapter` 在 IDomain，实现+HttpClient 在 Adapter），业务层只依赖接口。简单外部调用可只用 `Adapter/Services/{X}Adapter.cs` 一层，复杂或需要独立测试边界时再拆 `Adapter/HttpClients/`。
+- [返回契约、异常边界与接口装配](references/service-contract.md)
+- [登录授权与分页接口核对](references/auth-and-paging.md)
+- [领域操作与后台任务](references/domain-and-workers.md)
+- [上传、对象存储与外部适配器](references/storage-and-adapters.md)
 
 ## JSON 序列化（IJsonSerializer）
 
@@ -311,31 +119,7 @@ public Task<MaterialDto> Upload(IFormFile file)
   | 运行时可配置动态 SQL / SQL 解析改写 | `Azrng.DynamicSqlBuilder` + `Azrng.JSqlParser`（细则见 azrng-efcore skill「自定义仓储」） | 实现落 Storage 层自定义仓储，连接池等基础设施细节收敛 Storage/组合根 | 组件体量大且独立成工程，**纯 CRUD 项目不引入** |
   | SettingConfig 配置中心保护 | `Azrng.SettingConfig.BasicAuthorization`（`AddSettingConfig(options => options.Authorization = new[] { new BasicAuthAuthorizationFilter(...) })`，多用户、密码 SHA1 哈希、可强制 SSL） | 依附 `Azrng.SettingConfig` 注册点 | 项目引入 SettingConfig 时**必须**挂认证，Dashboard 裸奔视为缺陷；未引入不涉及 |
 
-## 依赖注入与中间件装配（Startup）
-
-AppService 用**约定式自动扫描注册**：实现类实现 `Azrng.Core.DependencyInjection.IScopedDependency`（或 `ITransientDependency`/`ISingletonDependency`），再调一次 `RegisterBusinessServices` 扫描程序集，按生命周期接口自动注册。将所有服务注册放入 `Startup.RegisterServices(IServiceCollection)`，将所有中间件放入 `Startup.SetupMiddlewares(WebApplication)`；完整模板见 `references/layer-responsibilities.md → Program.cs 与 Startup.cs 分工`。
-
-```csharp
-builder.Services.AddEntityFramework<AppDbContext>(o =>
-{
-    o.ConnectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
-    o.Schema = "public";
-});
-
-// 扫描匹配程序集，把实现 IScope/Transient/SingletonDependency 的类自动注册
-builder.Services.RegisterBusinessServices("App.*.dll");
-```
-
-AppService 实现类标接口即可被扫到（无需手写 `AddScoped`）：
-```csharp
-using Azrng.Core.DependencyInjection;
-
-public class ProductAppService : IScopedDependency, IProductAppService  // ← IScopedDependency 触发自动注册
-{ /* ... */ }
-```
-
-> 早期代码里逐个 `AddScoped<IXxx, Xxx>()` 的写法仍在（迁移过渡期），新代码用 `IScopedDependency` + 扫描注册，避免漏注册。控制器由 `AddControllers()` 自动发现，无需注册。
-> **Service.csproj 需引用的包**：`Azrng.AspNetCore.Core`（三件套 + `RegisterBusinessServices`）、对应的 `Common.EFCore.*` provider 包（如 `Common.EFCore.PostgresSql`）、`Azrng.SqlMigration`（SQL 迁移——接库即装，属骨架必装项，不因「暂无业务实体」延后，见下方「新项目骨架清单」）/ `Azrng.Swashbuckle`（Swagger）/ `Azrng.AspNetCore.Authentication.JwtBearer`（JWT，用法与装配见「认证与授权（JWT）」）/ `Azrng.Core.Json`（`ConfigureDefaultJson` + `IJsonSerializer`）/ `DotNetEnv`（仅本地 `.env` 开发配置）。如果代码直接写 `new NpgsqlConnection(...)`，Service 还应显式引用 `Npgsql`；不要依赖 provider 的传递引用。包的注入签名 / 参数单位 / 自动注册范围按实际引用版本查包文档站分包页核实（新增包默认取最新稳定版，见上方「包 API 以实际引用版本为准」）。
+- [依赖注入和中间件注册细节](references/startup.md)
 
 ## 常见反模式（最易踩）
 

@@ -1,46 +1,33 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const url = require('url');
 const { spawn } = require('child_process');
 
-const PORT = 3456;
-const BASE_DIR = path.join(__dirname, "..");
-// 支持从环境变量或当前工作目录读取工作目录
+const PORT = Number(process.env.NEWS_PORT || 0);
 const WORK_DIR = process.env.NEWS_WORK_DIR || process.cwd();
+const ANALYSIS_TIMEOUT = 120000;
 
-console.log(`Server BASE_DIR: ${BASE_DIR}`);
-console.log(`Server WORK_DIR: ${WORK_DIR}`);
-const ANALYSIS_TIMEOUT = 120000; // 120秒超时
-
-const MIME_TYPES = {
-    '.html': 'text/html; charset=utf-8',
-    '.js': 'application/javascript; charset=utf-8',
-    '.css': 'text/css; charset=utf-8',
-    '.json': 'application/json',
-    '.png': 'image/png',
-    '.jpg': 'image/jpeg',
-    '.gif': 'image/gif',
-    '.svg': 'image/svg+xml',
-    '.md': 'text/markdown; charset=utf-8'
-};
+function validId(value) {
+    return typeof value === 'string' && /^[a-zA-Z0-9_-]+$/.test(value);
+}
 
 const server = http.createServer((req, res) => {
-    const parsedUrl = url.parse(req.url, true);
-    const pathname = parsedUrl.pathname;
-
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-    if (req.method === 'OPTIONS') {
-        res.writeHead(200);
-        res.end();
+    // 只接受本机同源界面发起的交互，不向其他站点开放解读与删除接口。
+    const host = '127.0.0.1:' + server.address().port;
+    if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== 'http://' + host)
+        || (req.method !== 'GET' && req.headers.origin !== 'http://' + host)) {
+        res.writeHead(403).end();
         return;
     }
 
-    console.log(`${req.method} ${pathname}`);
-
+    let parsedUrl;
+    try {
+        parsedUrl = new URL(req.url, 'http://' + host);
+    } catch {
+        res.writeHead(400).end();
+        return;
+    }
+    const { pathname, searchParams } = parsedUrl;
     if (pathname === '/news-ai.js') {
         const scriptPath = path.join(__dirname, 'news-ai.js');
         fs.readFile(scriptPath, (err, data) => {
@@ -56,10 +43,10 @@ const server = http.createServer((req, res) => {
     }
 
     if (pathname === '/check-analysis' && req.method === 'GET') {
-        const newsId = parsedUrl.query.newsId;
-        const timestamp = parsedUrl.query.timestamp;
+        const newsId = searchParams.get('newsId');
+        const timestamp = searchParams.get('timestamp');
 
-        if (!newsId || !timestamp) {
+        if (!validId(newsId) || !validId(timestamp)) {
             res.writeHead(400, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'Missing newsId or timestamp' }));
             return;
@@ -68,13 +55,14 @@ const server = http.createServer((req, res) => {
         const analysisFile = path.join(WORK_DIR, 'news-summary', timestamp, 'analysis', `news_analysis_${newsId}.html`);
 
         fs.access(analysisFile, fs.constants.F_OK, (err) => {
-            console.log('发送成功响应'); res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.writeHead(200, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ exists: !err }));
         });
         return;
     }
 
     if (pathname === '/analyze' && req.method === 'POST') {
+        req.setEncoding('utf8');
         let body = '';
         req.on('data', chunk => {
             body += chunk.toString();
@@ -86,6 +74,8 @@ const server = http.createServer((req, res) => {
                 const data = JSON.parse(body);
                 const { newsId, newsUrl, newsSource, newsTime, timestamp, title, summary, customPrompt } = data;
 
+                if (!validId(newsId) || !validId(timestamp))
+                    throw new Error('无效的报告目录或新闻编号');
                 const analysisDir = path.join(WORK_DIR, 'news-summary', timestamp, 'analysis');
                 const analysisFile = path.join(analysisDir, `news_analysis_${newsId}.html`);
 
@@ -145,13 +135,16 @@ ${newsSummary}
                 // 调用Claude CLI生成AI解读
                 console.log('调用Claude CLI生成分析...');
 
-                const claudeProcess = spawn('claude', [
-                    '--print',                      // 非交互式模式
-                    '--model', 'kimi-k2-thinking-turbo'  // 使用kimi模型
-                ], {
+                const claudeProcess = spawn('claude', ['--print'], {
                     stdio: ['pipe', 'pipe', 'pipe'],
-                    shell: true
+                    shell: process.platform === 'win32'
                 });
+                claudeProcess.on('error', () => {
+                    clearTimeout(timeoutId);
+                    res.writeHead(503, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ error: '本机 Claude CLI 不可用，静态报告仍可阅读' }));
+                });
+                claudeProcess.stdin.on('error', err => console.error(err.message));
 
                 let output = '';
                 let errorOutput = '';
@@ -177,6 +170,7 @@ ${newsSummary}
                 claudeProcess.on('close', (code) => {
                     clearTimeout(timeoutId);
 
+                    if (res.writableEnded) return;
                     if (isTimeout) {
                         res.writeHead(408, { 'Content-Type': 'application/json' });
                         res.end(JSON.stringify({ error: 'AI分析请求超时，请稍后重试' }));
@@ -231,10 +225,10 @@ ${newsSummary}
     }
 
     if (pathname === '/delete-analysis' && req.method === 'DELETE') {
-        const newsId = parsedUrl.query.newsId;
-        const timestamp = parsedUrl.query.timestamp;
+        const newsId = searchParams.get('newsId');
+        const timestamp = searchParams.get('timestamp');
 
-        if (!newsId || !timestamp) {
+        if (!validId(newsId) || !validId(timestamp)) {
             res.writeHead(400, { 'Content-Type': 'application/json' });
             res.end(JSON.stringify({ error: 'Missing newsId or timestamp' }));
             return;
@@ -258,10 +252,10 @@ ${newsSummary}
     }
 
     if (pathname === '/view-analysis' && req.method === 'GET') {
-        const newsId = parsedUrl.query.newsId;
-        const timestamp = parsedUrl.query.timestamp;
+        const newsId = searchParams.get('newsId');
+        const timestamp = searchParams.get('timestamp');
 
-        if (!newsId || !timestamp) {
+        if (!validId(newsId) || !validId(timestamp)) {
             res.writeHead(400);
             res.end('Missing newsId or timestamp');
             return;
@@ -276,57 +270,37 @@ ${newsSummary}
                 return;
             }
 
-            // 直接返回 HTML 内容
+            // 在隔离页面展示解读结果。
+            res.setHeader('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'");
             res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
             res.end(data);
         });
         return;
     }
 
-    // 支持两种路径：
-    // 1. /output/ - 从 skill 目录的 output 子目录（向后兼容）
-    // 2. /news-summary/ - 从当前工作目录的 news-summary 子目录
-    if (pathname.startsWith('/output/')) {
-        const filePath = path.join(BASE_DIR, pathname);
-
-        fs.readFile(filePath, (err, data) => {
+    // 保留磁盘上的静态报告，只有通过本服务打开时才加载交互脚本。
+    if (req.method === 'GET' && /^\/news-summary\/[\w-]+\/[\w-]+\.html$/.test(pathname)) {
+        fs.readFile(path.join(WORK_DIR, pathname), 'utf8', (err, html) => {
             if (err) {
-                res.writeHead(404);
-                res.end('File not found');
+                res.writeHead(404).end('未找到报告');
                 return;
             }
-
-            const ext = path.extname(filePath);
-            const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-
-            res.writeHead(200, { 'Content-Type': contentType });
-            res.end(data);
+            res.writeHead(200, {
+                'Content-Type': 'text/html; charset=utf-8',
+                'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'"
+            });
+            res.end(html.includes('/news-ai.js') ? html :
+                html.replace('</body>', '<script src="/news-ai.js"></script></body>'));
         });
         return;
     }
-
-    if (pathname.startsWith('/news-summary/')) {
-        const filePath = path.join(WORK_DIR, pathname);
-
-        fs.readFile(filePath, (err, data) => {
-            if (err) {
-                res.writeHead(404);
-                res.end('File not found');
-                return;
-            }
-
-            const ext = path.extname(filePath);
-            const contentType = MIME_TYPES[ext] || 'application/octet-stream';
-
-            res.writeHead(200, { 'Content-Type': contentType });
-            res.end(data);
-        });
-        return;
-    }
-    res.writeHead(404);
-    res.end('Not found');
+    res.writeHead(404).end('未找到报告');
 });
 
-server.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}/`);
+server.on('error', error => {
+    console.error(error.code === 'EADDRINUSE' ? '端口已占用，请清除 NEWS_PORT 后重试' : error.message);
+    process.exitCode = 1;
+});
+server.listen(PORT, '127.0.0.1', () => {
+    console.log('http://127.0.0.1:' + server.address().port);
 });
