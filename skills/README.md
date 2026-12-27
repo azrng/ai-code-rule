@@ -224,7 +224,9 @@ GitHub：https://github.com/kociden/sakurai-skill
 
 选用小说项目时仅预选 [fiction-writer](writing-skills/fiction-writer/SKILL.md)。可从灵感起稿或沿用既有章节，处理短篇、家庭与职场故事、公众号叙事、长篇续写和局部润色。故事中的人物、时间线、伏笔和视角按原稿核对，适用于纯文字创作。
 
-接手旧稿时可[还原章节大纲](writing-skills/fiction-writer/references/manuscript-outline.md)，续写时按需核对[连载进度与知情范围](writing-skills/fiction-writer/references/serial-progress.md)。小红书短篇可参考[开场和节奏](writing-skills/fiction-writer/references/short-opening.md)，改稿时可[从因果、场景和声音检查模板腔](writing-skills/fiction-writer/references/revision.md)。这些参考随技能一起导入，无需另装工具。
+接手旧稿时可[还原章节大纲](writing-skills/fiction-writer/references/manuscript-outline.md)，续写时按需核对[连载进度与知情范围](writing-skills/fiction-writer/references/serial-progress.md)。小红书短篇可参考[开场和节奏](writing-skills/fiction-writer/references/short-opening.md)，改稿时可[从因果、场景和声音检查模板腔](writing-skills/fiction-writer/references/revision.md)。
+
+长篇按任务选读[分卷与细纲](writing-skills/fiction-writer/references/volume-plan.md)、[章节状态维护](writing-skills/fiction-writer/references/chapter-state.md)和[日更管理](writing-skills/fiction-writer/references/daily-writing.md)。例如“把这本书分成三卷，只细化第一卷”或“今天目标两章，接着上午的进度写，定稿后更新人物和伏笔”。随技能附带的脚本使用 Node.js 18+，无需第三方包。状态保存在作品目录，普通短篇、规划或聊天试写不建档。
 
 #### 微信公众号创作
 

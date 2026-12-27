@@ -1,7 +1,7 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.47.0",
+    "version": "3.48.0",
     "last_updated": "2026-12-27"
   },
   "schema_version": 3,
@@ -39,7 +39,7 @@
     { "id": "chinese-culture-illustration", "desc": "设计诗词海报、传统色壁纸、色名小插画与器物图文", "group": "插画与表情" },
     { "id": "wechat-sticker-pack", "desc": "制作微信动态表情、检查 GIF 与含义词、准备专辑投稿资料", "group": "插画与表情" },
     { "id": "personal-tutor", "desc": "根据学习记录设计练习、批改作业并核查独立掌握情况", "group": "教育与个人学习", "when": { "form": "education" } },
-    { "id": "fiction-writer", "desc": "创作、续写与修订小说和故事，检查人物、伏笔与情节连续性", "group": "小说与故事创作", "when": { "form": ["fiction", "xiaohongshu-comic"] } },
+    { "id": "fiction-writer", "desc": "创作与修订小说，规划长篇分卷，追踪章节、伏笔和日更进度", "group": "小说与故事创作", "when": { "form": ["fiction", "xiaohongshu-comic"] } },
     { "id": "wechat-writer", "desc": "从灵感或素材撰写公众号文章，拟标题摘要、审稿和学习文风", "group": "微信公众号创作", "when": { "form": "wechat" } },
     { "id": "dotnet-best-practices", "desc": "按项目约定编写与审查 .NET 和 C# 代码", "group": ".NET 后端", "when": { "backend": "dotnet" } },
     { "id": "aspnet-core", "desc": "开发、调试、升级和审查 ASP.NET Core 应用", "group": ".NET 后端", "when": { "backend": "dotnet" } },
