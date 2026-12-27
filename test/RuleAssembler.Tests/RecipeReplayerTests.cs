@@ -521,6 +521,51 @@ public sealed class RecipeReplayerTests : IDisposable
     }
 
     [Fact]
+    public void 合并漫画编剧时按工具去重且保留其他技能的排除项()
+    {
+        var (record, _) = BuildRecipe("xiaohongshu-comic");
+        var source = RecipeRecorder.WithSkills(record,
+            ["comic-gag-story", "cognitive-path-comic-content", "comic-story-master", "baoyu-comic"],
+            ["claude", "codex", "pi"], ["codex/comic-story-master", "pi/comic-story-master",
+                "pi/comic-gag-story", "pi/cognitive-path-comic-content", "claude/baoyu-comic"]);
+
+        var merged = _replayer.PlanUpgrade(source, _tempDir).Record;
+        Assert.Equal(new[] { "baoyu-comic", "comic-story-master" }, merged.Skills);
+        Assert.Equal(new[] { "claude/baoyu-comic", "pi/comic-story-master" }, merged.SkillExclusions);
+        var replay = _replayer.Replay(JsonSerializer.Serialize(merged), _tempDir);
+        Assert.Equal(merged.Skills, replay.Record.Skills);
+        Assert.Equal(merged.SkillExclusions, replay.Record.SkillExclusions);
+        Assert.Equal(source.Skills, _replayer.PlanUpgrade(source, _tempDir, editFeatures: true).Record.Skills);
+    }
+
+    [Theory]
+    [InlineData("cognitive-path-comic-content")]
+    [InlineData("comic-gag-story")]
+    public void 单独选过旧技能也能重放且本地同名技能不被覆盖(string old)
+    {
+        var (record, _) = BuildRecipe("xiaohongshu-comic");
+        var source = RecipeRecorder.WithSkills(record, [old], ["codex", "claude", "pi"], [$"pi/{old}"]);
+        void Install(string root, string id)
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(_tempDir, root, "skills", id));
+            File.WriteAllText(Path.Combine(folder.FullName, "SKILL.md"), "本地版本");
+        }
+        Install(".agents", old);
+        Install(".claude", old);
+        Install(".pi", old);
+        Install(".claude", "comic-story-master");
+
+        var merged = _replayer.Replay(JsonSerializer.Serialize(source), _tempDir).Record;
+        Assert.Equal(new[] { "comic-story-master" }, merged.Skills);
+        Assert.Equal(new[] { "claude/comic-story-master", "pi/comic-story-master" }, merged.SkillExclusions);
+        var store = new SkillsStore();
+        var item = Assert.Single(SkillMigration.RetiredCopies(_manifest, source, merged, _tempDir, store));
+        Assert.False(item.Untouched);
+        Assert.Equal(new[] { "codex" }, item.SkillTargets);
+        Assert.Equal("codex/comic-story-master", Assert.Single(SkillUpgrade.Prepare(_tempDir, merged, store, null).Writes).Key);
+    }
+
+    [Fact]
     public void 升级_技能跳过记录随配方保留()
     {
         var (record, _) = BuildRecipe("reactOnly");

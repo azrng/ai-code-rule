@@ -200,9 +200,17 @@ GitHub：https://github.com/kociden/sakurai-skill
 
 ### 内容、生活与个人效率
 
-#### 漫画创作
+#### 小红书创作
 
-`xiaohongshu-content` 用于账号与选题研究、热门笔记拆解和原创转化、时间节点与钩子设计、标题封面、发布文案和关注转化复盘。`cognitive-path-comic-content` 用于知识科普选题和认知路径，`comic-story-master` 用于故事向创意、连载脚本与分镜提示词（本地改编技能，上游溯源见其目录内 README），`comic-gag-story` 用于人物驱动的原创日常喜剧和四格笑点，`baoyu-comic` 用于出图。选择小红书漫画项目形态时预选这五个技能，按任务取用。`red-alarm` 辅助内容审查，`xiaohongshu-prohibited-word` 提供第三方词库扫描，均可按需选择，不默认预选；第三方检测需要凭证或积分，付费须经用户明确授权。
+选择「小红书创作」时预选五个技能。写文字笔记、小说或连载时跳过漫画流程。
+
+- `xiaohongshu-content` 用于账号与选题研究、热门笔记拆解和原创转化、时间节点与钩子设计、标题封面、发布文案和关注转化复盘。
+- [cross-platform-rewrite](writing-skills/cross-platform-rewrite/SKILL.md) 将已有稿件改成小红书图文笔记或抖音口播脚本。可以直接要求“把这篇公众号文章改成小红书笔记，再写一版 30 秒抖音口播”。其他项目可在「小红书创作」分组单独勾选。
+- [fiction-writer](writing-skills/fiction-writer/SKILL.md) 用于短篇小说、文字故事和连载。正文与小红书发布文案分开交付。
+- [comic-story-master](comic-skills/comic-story-master/SKILL.md) 负责漫画编剧和分镜，按题材选读[科普](comic-skills/comic-story-master/references/knowledge.md)、[故事](comic-skills/comic-story-master/references/story.md)或[喜剧](comic-skills/comic-story-master/references/comedy.md)。
+- [baoyu-comic](comic-skills/baoyu-comic/SKILL.md) 负责绘制、局部重绘和成图检查。已有定稿可以直接进入绘制阶段。
+
+`red-alarm` 辅助内容审查，`xiaohongshu-prohibited-word` 提供第三方词库扫描，均可按需选择，不默认预选。第三方检测需要凭证或积分，付费须经用户明确授权。
 
 #### 视频创作
 
@@ -215,6 +223,8 @@ GitHub：https://github.com/kociden/sakurai-skill
 #### 小说与故事创作
 
 选用小说项目时仅预选 [fiction-writer](writing-skills/fiction-writer/SKILL.md)。可从灵感起稿或沿用既有章节，处理短篇、家庭与职场故事、公众号叙事、长篇续写和局部润色。故事中的人物、时间线、伏笔和视角按原稿核对，适用于纯文字创作。
+
+接手旧稿时可[还原章节大纲](writing-skills/fiction-writer/references/manuscript-outline.md)，续写时按需核对[连载进度与知情范围](writing-skills/fiction-writer/references/serial-progress.md)。小红书短篇可参考[开场和节奏](writing-skills/fiction-writer/references/short-opening.md)，改稿时可[从因果、场景和声音检查模板腔](writing-skills/fiction-writer/references/revision.md)。这些参考随技能一起导入，无需另装工具。
 
 #### 微信公众号创作
 

@@ -417,6 +417,31 @@ public sealed class StaleArtifactGuardTests : IDisposable
     }
 
     [Fact]
+    public void 漫画技能合并_交互升级勾选清理并确认后才移除旧目录()
+    {
+        var recipe = RecipeRecorder.WithSkills(Generate("xiaohongshu-comic"),
+            ["comic-gag-story", "cognitive-path-comic-content"], ["codex"]);
+        Write(RecipeRecorder.RecordFileName, JsonSerializer.Serialize(recipe, JsonOptions));
+        const string old = ".agents/skills/comic-gag-story/SKILL.md";
+        const string kept = ".agents/skills/cognitive-path-comic-content/SKILL.md";
+        const string merged = ".agents/skills/comic-story-master/references/comedy.md";
+        Write(old, "喜剧");
+        Write(kept, "科普");
+        int Run(int? confirm) => UpgradeFlow.Run(_manifest, new ResourceStore(), new SkillsStore(),
+            new ScriptedConsoleUi(2, null, confirm), _tempDir, false, interactive: true);
+
+        Assert.Equal(0, Run(null));
+        Assert.True(File.Exists(Path.Combine(_tempDir, old)));
+        Assert.False(File.Exists(Path.Combine(_tempDir, merged)));
+
+        Assert.Equal(0, Run(0));
+        Assert.False(File.Exists(Path.Combine(_tempDir, old)));
+        Assert.True(File.Exists(Path.Combine(_tempDir, kept)));
+        Assert.True(File.Exists(Path.Combine(_tempDir, merged)));
+        Assert.Equal(new[] { "comic-story-master" }, RecipeReplayer.TryReadRecipe(_tempDir)!.Skills);
+    }
+
+    [Fact]
     public void 命令行升级_旧配方残留只告警不删除()
     {
         TrackOrphanInRecipe();

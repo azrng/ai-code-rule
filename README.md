@@ -4,7 +4,7 @@
 
 ## 项目简介
 
-目标是给不同形态的项目（Web、桌面、移动、控制台、包仓库、漫画、视频、教育、小说、公众号）生成一套「轻量入口 + 按需子规则」的 AI 协作规则：根 `AGENTS.md` 只保留硬约束与导航，领域细则放子规则，按任务命中阅读。规则在目标项目使用中发现问题可回传本仓库（`.ai-rule-feedback.md`），形成反馈闭环。
+目标是给不同形态的项目（Web、桌面、移动、控制台、包仓库、小红书、视频、教育、小说、公众号）生成一套「轻量入口 + 按需子规则」的 AI 协作规则：根 `AGENTS.md` 只保留硬约束与导航，领域细则放子规则，按任务命中阅读。规则在目标项目使用中发现问题可回传本仓库（`.ai-rule-feedback.md`），形成反馈闭环。
 
 ## 技术栈
 
@@ -25,21 +25,25 @@
 | mobile | 移动客户端（.NET MAUI、Flutter） |
 | frontend-static | 纯前端 SPA 与静态站点 |
 | general | 技术栈未定的通用项目协作模板 |
-| comic | 小红书选题研究、漫画分镜与绘制、发布文案和复盘 |
+| comic | 小红书文字与图文笔记、小说、漫画、发布文案和复盘 |
 | video | 短片策划、时间轴分镜、视频提示词与成片检查 |
 | education | 课业辅导、成人自学、练习设计与学习进度跟踪 |
 | fiction | 小说与故事的构思、成稿、续写和修订 |
 | wechat | 微信公众号选题、写作、审稿与个人文风 |
 
-完整清单、维度约束与适用场景见 `fragments/manifest.json` 的 `compatibilityCases`，或直接运行 exe 的「检测当前目录组合」由证据推荐。漫画、视频、教育、小说和公众号可以在项目形态中直接选择，无需回答软件技术栈问题。
+完整清单、维度约束与适用场景见 `fragments/manifest.json` 的 `compatibilityCases`，或直接运行 exe 的「检测当前目录组合」由证据推荐。小红书、视频、教育、小说和公众号可以在项目形态中直接选择，无需回答软件技术栈问题。
 
 | 项目形态 | 独立子规则 | 默认推荐 |
 | --- | --- | --- |
-| 小红书漫画创作 | `comic-AGENTS.md` | 小红书内容、科普、故事、喜剧、绘制五个技能 |
+| 小红书创作 | `fiction-AGENTS.md`、`comic-AGENTS.md` | 小红书内容、[跨平台改写](skills/writing-skills/cross-platform-rewrite/SKILL.md)、[小说](skills/writing-skills/fiction-writer/SKILL.md)、[漫画编剧](skills/comic-skills/comic-story-master/SKILL.md)、漫画绘制 |
 | 视频创作 | `video-AGENTS.md` | `anime-video-director` |
 | 教育与个人学习 | `education-AGENTS.md` | `personal-tutor` |
 | 小说与故事创作 | `fiction-AGENTS.md` | `fiction-writer` |
 | 微信公众号创作 | `wechat-AGENTS.md` | `wechat-writer` |
+
+选择「小红书创作」后，写笔记可直接交稿，写小说读小说子规则，制作漫画才读漫画子规则。保留原有的 `xiaohongshu-comic` 配方标识。已有项目可在「管理 Skills」中补选 `fiction-writer` 和 `cross-platform-rewrite`。
+
+旧配方中单独勾选的科普和喜剧技能在升级或重放时合并到 `comic-story-master`。交互升级会列出可清理的旧目录，确认没有需要保留的本地修改后再勾选。命令行不会删除这些目录。
 
 选择「微信公众号创作」后，可以直接给 [wechat-writer](skills/writing-skills/wechat-writer/SKILL.md) 一句话、随手记的素材或一份旧稿。例如“围绕为什么越忙越想整理书桌写一篇轻松的公众号随笔”，或“把这段语音转写整理成读书分享，保留我不认同作者的那部分”。也可以在已有项目中单独导入该技能。
 

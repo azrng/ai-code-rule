@@ -19,6 +19,13 @@ internal sealed class SkillDefinition
     [JsonPropertyName("group")]
     public string Group { get; set; } = "";
 
+    // 并入本技能的旧 ID 仅供旧配方迁移，不单独展示或导入。
+    [JsonPropertyName("replaces")]
+    public List<string> Replaces { get; set; } = [];
+
+    internal static bool IsShortId(string id) =>
+        !string.IsNullOrWhiteSpace(id) && id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
+
     // 推荐条件：维度 -> 任一命中取值清单；组内全部维度命中才算命中（AND + any-of）。
     // 单个条件对象或条件对象数组均可；数组语义为「任一条件命中即推荐」（OR）
     [JsonPropertyName("when")]

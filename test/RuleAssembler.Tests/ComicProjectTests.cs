@@ -23,15 +23,51 @@ public sealed class ComicProjectTests
         var files = new RuleRenderer(resources).Plan(manifest, plan, FeatureSelection.Defaults(manifest, plan));
         var root = Assert.Single(files, file => file.Output == "AGENTS.md");
         var subrule = $"{family}-AGENTS.md";
-        Assert.Equal(new[] { "AGENTS.md", "CLAUDE.md", "GEMINI.md", "GROK.md", subrule }.Order(),
-            files.Select(file => file.Output).Order());
-        Assert.Contains(subrule, root.Content);
+        var expected = new List<string> { "AGENTS.md", "CLAUDE.md", "GEMINI.md", "GROK.md", subrule };
+        if (form == "xiaohongshu-comic")
+            expected.Add("fiction-AGENTS.md");
+        Assert.Equal(expected.Order(), files.Select(file => file.Output).Order());
         var content = Assert.Single(files, file => file.Output == subrule).Content;
         Assert.Contains($"rule_id: {family}-agents", content);
         Assert.Contains(keyword, content);
-        foreach (var other in new[] { "comic", "video", "education", "fiction", "wechat" }.Where(id => id != family))
-            Assert.DoesNotContain($"{other}-AGENTS.md", root.Content);
+        foreach (var id in new[] { "comic", "video", "education", "fiction", "wechat" })
+        {
+            var name = $"{id}-AGENTS.md";
+            Assert.Equal(expected.Contains(name), root.Content.Contains(name, StringComparison.Ordinal));
+        }
         Assert.DoesNotContain("编码硬约束", root.Content);
+    }
+
+    [Fact]
+    public void 旧小红书配方保留技能选择并分开加载小说与漫画规则()
+    {
+        var resources = new ResourceStore();
+        var manifest = new ManifestLoader(resources).Load();
+        var result = new RecipeReplayer(manifest, new RuleRenderer(resources)).Replay("""
+            {
+              "schema_version": 1,
+              "profile_id": "xiaohongshu-comic",
+              "profile_label": "小红书漫画创作",
+              "skills": ["xiaohongshu-content"],
+              "skill_targets": ["codex"]
+            }
+            """, Path.Combine(Path.GetTempPath(), "ruleassembler-xiaohongshu-replay"));
+
+        Assert.Equal("xiaohongshu-comic", result.Record.ProfileId);
+        Assert.Equal("小红书创作", result.Record.ProfileLabel);
+        Assert.Equal(new[] { "xiaohongshu-content" }, result.Record.Skills);
+        var root = result.Files.Single(file => file.Output == "AGENTS.md").Content;
+        var comic = result.Files.Single(file => file.Output == "comic-AGENTS.md").Content;
+        var fiction = result.Files.Single(file => file.Output == "fiction-AGENTS.md").Content;
+        Assert.Contains("fiction-writer", root);
+        Assert.Contains("跳过漫画规则", root);
+        Assert.Contains("伏笔", fiction);
+        foreach (var item in new[] { "NN-标题/", "故事.md", "提示词.md", "发布方案-小红书.md", "一张封面加一张四格" })
+        {
+            Assert.Contains(item, comic);
+            Assert.DoesNotContain(item, root);
+            Assert.DoesNotContain(item, fiction);
+        }
     }
 
     [Fact]
@@ -41,7 +77,9 @@ public sealed class ComicProjectTests
         var skills = new SkillsStore().Discover();
         var expected = new Dictionary<string, string[]>
         {
-            ["xiaohongshu-comic"] = ["xiaohongshu-content", "cognitive-path-comic-content", "baoyu-comic", "comic-story-master", "comic-gag-story"],
+            ["xiaohongshu-comic"] = [
+                "xiaohongshu-content", "cross-platform-rewrite", "fiction-writer", "comic-story-master", "baoyu-comic"
+            ],
             ["video"] = ["anime-video-director"],
             ["education"] = ["personal-tutor"],
             ["fiction"] = ["fiction-writer"],
@@ -67,6 +105,18 @@ public sealed class ComicProjectTests
             selection.Dimensions["form"] = form;
             return SkillCatalog.Recommend(manifest, selection, skills).Select(i => skills[i].Id);
         }
+    }
+
+    [Fact]
+    public void 漫画编剧只保留一个入口并内嵌三类参考和原许可()
+    {
+        var store = new SkillsStore();
+        Assert.DoesNotContain(store.Discover(), skill => skill.Id is "comic-gag-story" or "cognitive-path-comic-content");
+        var files = store.ReadFiles(store.Find("comic-story-master")!).Select(file => file.RelativePath).ToList();
+        Assert.Single(files, path => path.EndsWith("SKILL.md", StringComparison.OrdinalIgnoreCase));
+        foreach (var name in new[] { "knowledge", "story", "comedy" })
+            Assert.Contains($"references/{name}.md", files);
+        Assert.Contains("references/knowledge/LICENSE", files);
     }
 
     [Fact]

@@ -1,10 +1,13 @@
 # comic-story-master
 
-生成小红书故事漫画（图文条漫）的完整创作包：角色设定卡、按页组织的故事脚本、逐图分镜脚本与 AI 出图提示词，支持单篇完结与连载钩子。仅覆盖静态图文漫画，不覆盖视频漫剧。
+漫画编剧共用一个 [技能入口](SKILL.md)，按题材选读[科普](references/knowledge.md)、[故事](references/story.md)或[喜剧](references/comedy.md)。绘制和成图质检由独立的 `baoyu-comic` 处理。
 
 ## 上游来源
 
-基于两个上游技能本地合并改编（去漫剧化）：
+- 科普部分来自 [cognitive-path-comic-content](https://github.com/xiaogege6697/cognitive-path-comic-content) 0.2.0，保留 [MIT 许可](references/knowledge/LICENSE)、行业模块、示例、模板与评测用例。
+- 喜剧部分由本仓库独立编写，原技能名为 `comic-gag-story`。
+
+故事部分基于两个上游技能本地合并改编（去漫剧化）。
 
 - `manga-script-master`：https://github.com/snailzsh/manga-script-master （MIT）
   - 保留：四大赛道节奏模型、角色设定卡（视觉锚点 / AI 标签组 / 情绪表情库）、脚本铁律、多角色同框构图、一致性保障策略、质量检查清单框架。
@@ -18,6 +21,5 @@
 - 时间轴概念从「秒 / 完播率」系统性替换为「页 / 上滑动力」，适配小红书图文（首图 + 5—8 张正文图）。
 - 短篇按项目图数与格数选用节奏模型、引用已有角色资料并按需交付；多页流程与页分配仅作示例，不覆盖项目规格。
 - 新增：与项目内出图技能（如 `baoyu-comic`）的衔接约定、小红书发布物料建议（标题 / 首图文案 / 标签）。
-- 与 `cognitive-path-comic-content` 分工：本技能做故事向创作（人设、情节、爽点、连载钩子），认知路径与知识科普向选题归前者。
 
 重新同步上游时注意：本目录为深度改编版本，不能直接覆盖。

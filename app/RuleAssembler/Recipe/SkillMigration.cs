@@ -1,0 +1,77 @@
+namespace RuleAssembler;
+
+// 技能合并时按工具迁移同步范围，避免把一个工具的勾选扩散到另一个工具。
+internal static class SkillMigration
+{
+    public static RecipeRecord Apply(Manifest manifest, RecipeRecord record, string directory, List<string> notes)
+    {
+        if (record.Skills is not { Count: > 0 } || record.SkillTargets is not { Count: > 0 })
+            return record;
+
+        var comparer = StringComparer.OrdinalIgnoreCase;
+        var ids = record.Skills.ToHashSet(comparer);
+        var excluded = (record.SkillExclusions ?? []).ToHashSet(comparer);
+        var changed = false;
+        var active = SkillRecipeSync.Active(record);
+        foreach (var def in manifest.Skills.Where(def => def.Replaces is { Count: > 0 }))
+        {
+            var old = def.Replaces.Where(SkillDefinition.IsShortId).Where(ids.Contains)
+                .Where(id => !manifest.Skills.Any(s => comparer.Equals(s.Id, id))).ToList();
+            if (old.Count == 0)
+                continue;
+
+            changed = true;
+            notes.Add($"技能 {string.Join("、", old)} 已并入 {def.Id}，旧目录不会自动删除。");
+            ids.ExceptWith(old);
+            var migrate = record.SkillTargets.Where(t => old.Any(id => active.Contains($"{t}/{id}"))).ToHashSet(comparer);
+            if (migrate.Count > 0)
+                ids.Add(def.Id);
+            foreach (var target in record.SkillTargets)
+            {
+                var key = $"{target}/{def.Id}";
+                foreach (var id in old)
+                    excluded.Remove($"{target}/{id}");
+
+                if (!ids.Contains(def.Id) || active.Contains(key))
+                    continue;
+
+                // 排除项可能仅为阻止跨工具安装。已有本地副本时保留，不能借合并覆盖它。
+                var tool = SkillTargets.Find(target);
+                if (migrate.Contains(target) && tool is not null && !CopyPaths(directory, tool, def.Id).Any())
+                    excluded.Remove(key);
+                else
+                    excluded.Add(key);
+            }
+        }
+        return changed ? RecipeRecorder.WithSkills(record, ids.ToList(), record.SkillTargets, excluded) : record;
+    }
+
+    // 只有旧配方实际同步且本次能接替的技能才提供清理选项，沿用未预选、提交成功后再删的流程。
+    public static IEnumerable<StaleArtifact> RetiredCopies(Manifest manifest, RecipeRecord before, RecipeRecord after,
+        string directory, SkillsStore store)
+    {
+        var previous = SkillRecipeSync.Active(before);
+        var current = SkillRecipeSync.Active(after);
+        foreach (var def in manifest.Skills.Where(def => def.Replaces is { Count: > 0 } && store.Find(def.Id) is not null))
+        foreach (var id in def.Replaces.Where(SkillDefinition.IsShortId).Where(id => store.Find(id) is null))
+        {
+            var copies = (from t in SkillTargets.All
+                          where previous.Contains($"{t.Id}/{id}") && !current.Contains($"{t.Id}/{id}")
+                              && current.Contains($"{t.Id}/{def.Id}")
+                          from path in CopyPaths(directory, t, id)
+                          select (t.Id, path)).ToList();
+            if (copies.Count == 0)
+                continue;
+            var paths = string.Join("、", copies.Select(copy => copy.path));
+            yield return new StaleArtifact(id, $"已并入 {def.Id}，可能含本地修改：{paths}", false, true)
+            {
+                SkillTargets = copies.Select(copy => copy.Id).Distinct().ToList()
+            };
+        }
+    }
+
+    private static IEnumerable<string> CopyPaths(string directory, SkillTarget target, string id) =>
+        new[] { target.RelativeRoot, target.LegacyRoot }.Where(root => root is not null)
+            .Select(root => $"{root}/{id}")
+            .Where(path => File.Exists(PathGuard.GetPathWithin(directory, $"{path}/SKILL.md")));
+}

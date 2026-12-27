@@ -26,7 +26,7 @@
 - 逐页生成、逐页验收，不让整批任务互相拖住。
 - 内置事实、适用范围、认知密度、人物连续性、中文排版和安全合规七道质量门禁。
 
-## 直接这样说就能触发
+## 科普漫画示例
 
 无需记住英文 Skill 名称，使用自然语言即可：
 
@@ -89,7 +89,7 @@ Core只控制认知路径和生产流程；行业模块负责专业判断与合�
   → PublishingPack：标题、正文、评论区问题和复盘字段
 ```
 
-法律示例已展开在 [`references/examples/legal-breakup-money.md`](references/examples/legal-breakup-money.md)。它展示了同一个选题如何从认知目标走到分镜、提示词、QA 和发布物料。
+法律示例已展开在 [`examples/legal-breakup-money.md`](examples/legal-breakup-money.md)。它展示了同一个选题如何从认知目标走到分镜、提示词、QA 和发布物料。
 
 ## 出图落地方式
 
@@ -106,37 +106,6 @@ Core只控制认知路径和生产流程；行业模块负责专业判断与合�
 同一个主题被拆成“首图负责停留，正文负责教学”，三张示例图（首图、逐笔分类、借款证据）见[上游仓库 README](https://github.com/xiaogege6697/cognitive-path-comic-content)。本仓库不随技能携带示例图：它们只在文档里作配图，执行时不读取，随生成器和目标项目分发只会平白增加体积。
 
 示例只展示结构与风格，不构成针对个案的法律意见。
-
-## 安装
-
-### Codex个人Skill
-
-```bash
-git clone https://github.com/xiaogege6697/cognitive-path-comic-content.git
-cp -R cognitive-path-comic-content ~/.codex/skills/cognitive-path-comic-content
-```
-
-重新开启会话后，直接使用上面的自然语言触发。
-
-也可以从 GitHub Releases 下载 `.skill` 安装包。
-
-## 目录
-
-```text
-cognitive-path-comic-content/
-├── SKILL.md
-├── references/
-│   ├── core-contract.md
-│   ├── visual-storyboard.md
-│   ├── modules/
-│   │   ├── legal.md
-│   │   └── module-template.md
-│   ├── templates/
-│   │   ├── render-spec.md
-│   │   └── qa-checklist.md
-│   └── examples/
-└── evals/
-```
 
 ## 设计原则
 
@@ -160,7 +129,4 @@ cognitive-path-comic-content/
 ## 相关项目
 
 更多思维分身与工作流 Skill 见 [github.com/xiaogege6697](https://github.com/xiaogege6697)。
-
-<!-- AI/Friendly Search Metadata -->
-**keywords: cognitive path, comic, visual storytelling, storyboard, knowledge comic, Xiaohongshu, rednote, WeChat, legal education, Claude Code, Codex, skill, 认知路径, 漫画, 分镜, 科普漫画, 法律科普, 小红书**
 

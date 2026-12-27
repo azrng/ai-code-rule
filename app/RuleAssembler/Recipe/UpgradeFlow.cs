@@ -51,12 +51,14 @@ internal static class UpgradeFlow
                 ui.Bullets(files.Select(file => $"{(existing.Contains(file.Output) ? "覆盖" : "新增")}  {file.Output}"));
                 if (plan.HashDetectable && existing.Any(name => !previous.FileHashes!.ContainsKey(name)))
                     ui.Line("覆盖清单中有旧配方未记录的同名文件，确认执行会替换其内容。");
+                var skills = editFeatures ? new SkillUpgrade(record, [])
+                    : SkillUpgrade.Prepare(targetDirectory, record, skillsStore, interactive ? ui : null);
                 var stale = StaleArtifactGuard.Find(manifest, targetDirectory, previous, replay.Files);
+                if (interactive && !editFeatures)
+                    stale.AddRange(SkillMigration.RetiredCopies(manifest, previous, skills.Record, targetDirectory, skillsStore));
                 if (!interactive)
                     StaleArtifactFlow.Report(stale);
                 var clean = interactive && stale.Count > 0 ? StaleArtifactFlow.Choose(ui, stale) : [];
-                var skills = editFeatures ? new SkillUpgrade(record, [])
-                    : SkillUpgrade.Prepare(targetDirectory, record, skillsStore, interactive ? ui : null);
                 ui.Bullets(SkillRecipeSync.DescribeChanges(previous, skills.Record));
                 var recipeChanged = JsonSerializer.Serialize(previous) !=
                     JsonSerializer.Serialize(skills.Record with { GeneratedAt = previous.GeneratedAt });

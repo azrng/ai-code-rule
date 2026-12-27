@@ -131,6 +131,7 @@ internal static class CheckCommand
             .Select(skill => skill.Id)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var registered = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var replaced = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var def in manifest.Skills)
         {
             if (string.IsNullOrWhiteSpace(def.Id))
@@ -146,6 +147,14 @@ internal static class CheckCommand
             if (registered.Contains(def.Id))
                 errors.Add($"技能 {def.Id} 在 skills 中重复登记");
             registered.Add(def.Id);
+
+            foreach (var old in def.Replaces ?? [])
+            {
+                if (!SkillDefinition.IsShortId(old))
+                    errors.Add($"技能 {def.Id} 的 replaces 含无效旧 ID：{old}");
+                else if (discoveredIds.Contains(old) || !replaced.Add(old))
+                    errors.Add($"技能 {def.Id} 的旧 ID {old} 仍在使用或重复登记");
+            }
 
             if (!discoveredIds.Contains(def.Id))
                 errors.Add($"skills 登记的技能 {def.Id} 不存在于内置技能（ID 取含 SKILL.md 的最外层目录名）");

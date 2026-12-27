@@ -271,6 +271,8 @@ internal sealed class RecipeReplayer
         // 技能勾选随配方重放：记录保持 skills / skill_targets，供调用方在规则落盘后同步技能
         record = RecipeRecorder.WithSkills(record, recipe.Skills, recipe.SkillTargets, recipe.SkillExclusions)
             with { ExtraFields = recipe.ExtraFields };
+        if (!editFeatures)
+            record = SkillMigration.Apply(_manifest, record, targetDirectory, notes);
 
         return new ReplayResult(plan, features, files, record, notes);
     }
