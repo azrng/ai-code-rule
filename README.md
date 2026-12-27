@@ -43,6 +43,8 @@
 
 选择「小红书创作」后，写笔记可直接交稿，写小说读小说子规则，制作漫画才读漫画子规则。保留原有的 `xiaohongshu-comic` 配方标识。已有项目可在「管理 Skills」中补选 `fiction-writer` 和 `cross-platform-rewrite`。
 
+在「管理 Skills」或「仅导入 Skills」中，小红书多页插画可选 [baoyu-xhs-images](skills/illustration-skills/baoyu-xhs-images/SKILL.md)，需要 Markdown 逐字排成 PNG 时选 [xiaohongshu-card-renderer](skills/illustration-skills/xiaohongshu-card-renderer/SKILL.md)。公众号和小红书都可按需使用[创作管理](skills/README.md#创作管理)分组里的素材库和内容日历。日历只记录计划和实际日期，不连接平台。
+
 旧配方中单独勾选的科普和喜剧技能在升级或重放时合并到 `comic-story-master`。交互升级会列出可清理的旧目录，确认没有需要保留的本地修改后再勾选。命令行不会删除这些目录。
 
 选择「微信公众号创作」后，可以直接给 [wechat-writer](skills/writing-skills/wechat-writer/SKILL.md) 一句话、随手记的素材或一份旧稿。例如“围绕为什么越忙越想整理书桌写一篇轻松的公众号随笔”，或“把这段语音转写整理成读书分享，保留我不认同作者的那部分”。也可以在已有项目中单独导入该技能。

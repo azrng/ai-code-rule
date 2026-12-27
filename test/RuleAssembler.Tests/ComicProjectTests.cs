@@ -108,6 +108,33 @@ public sealed class ComicProjectTests
     }
 
     [Fact]
+    public void 创作专项工具可单独导入且不因平台自动预选()
+    {
+        var manifest = new ManifestLoader(new ResourceStore()).Load();
+        var store = new SkillsStore();
+        var required = new Dictionary<string, string[]>
+        {
+            ["baoyu-xhs-images"] = ["LICENSE", "references/style-layout-matrix.md", "references/elements/canvas.md"],
+            ["xiaohongshu-card-renderer"] = ["scripts/render.py", "scripts/layout.js", "scripts/cards.css", "assets/example.md"],
+            ["content-material-library"] = ["scripts/library.py", "assets/materials.json"],
+            ["content-planner"] = ["scripts/plan.py", "scripts/schedule.py", "assets/add.json", "assets/edit.json"]
+        };
+        foreach (var (id, paths) in required)
+        {
+            var definition = manifest.Skills.Single(skill => skill.Id == id);
+            Assert.Empty(definition.When ?? []);
+            var files = store.ReadFiles(store.Find(id)!).Select(file => file.RelativePath).ToList();
+            Assert.All(paths, path => Assert.Contains(path, files));
+            Assert.DoesNotContain(files, path => path.Contains("__pycache__"));
+            if (id == "baoyu-xhs-images")
+            {
+                Assert.Equal(12, files.Count(path => path.StartsWith("references/presets/", StringComparison.Ordinal)));
+                Assert.Equal(3, files.Count(path => path.StartsWith("references/palettes/", StringComparison.Ordinal)));
+            }
+        }
+    }
+
+    [Fact]
     public void 漫画编剧只保留一个入口并内嵌三类参考和原许可()
     {
         var store = new SkillsStore();

@@ -1,0 +1,16 @@
+{
+  "schema": "content-materials/1",
+  "materials": [
+    {
+      "id": "M01",
+      "kind": "经历",
+      "title": "侧面再写一次箱号",
+      "source": "虚构演示，口述记录.md 第三段",
+      "note": "纸箱摞起后看不到顶标。侧标要朝外。",
+      "tags": ["搬家", "收纳"],
+      "check": "待核验",
+      "scope": "内部",
+      "used_in": []
+    }
+  ]
+}

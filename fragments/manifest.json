@@ -1,7 +1,7 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.49.0",
+    "version": "3.50.0",
     "last_updated": "2026-12-27"
   },
   "schema_version": 3,
@@ -30,11 +30,15 @@
   ],
   "skills": [
     { "id": "xiaohongshu-content", "desc": "研究小红书选题、拆解热门笔记、创作发布文案并复盘", "group": "小红书创作", "when": { "form": "xiaohongshu-comic" } },
+    { "id": "baoyu-xhs-images", "desc": "将主题或定稿拆为小红书系列插画卡片，逐页设计与出图", "group": "小红书创作" },
+    { "id": "xiaohongshu-card-renderer", "desc": "把 Markdown 文字稿本地排版为 PNG 卡片，自动分页或单页重导", "group": "小红书创作" },
     { "id": "cross-platform-rewrite", "desc": "将已有稿件改写成小红书图文笔记或抖音口播脚本", "group": "小红书创作", "when": { "form": "xiaohongshu-comic" } },
     { "id": "comic-story-master", "desc": "漫画编剧，按科普、故事或喜剧编写脚本、分镜和提示词", "group": "小红书创作", "when": { "form": "xiaohongshu-comic" }, "replaces": ["cognitive-path-comic-content", "comic-gag-story"] },
     { "id": "baoyu-comic", "desc": "漫画绘制，按定稿出图、局部重绘并检查成图", "group": "小红书创作", "when": { "form": "xiaohongshu-comic" } },
     { "id": "red-alarm", "desc": "发布前检查内容的事实、隐私、版权与平台风险", "group": "小红书创作" },
     { "id": "xiaohongshu-prohibited-word", "desc": "检查并替换小红书文案中的违禁词", "group": "小红书创作" },
+    { "id": "content-material-library", "desc": "收录与检索创作素材，追踪出处、核验、授权和使用记录", "group": "创作管理" },
+    { "id": "content-planner", "desc": "按账号和栏目编排本地内容日历，核对素材、撞期与历史选题", "group": "创作管理" },
     { "id": "anime-video-director", "desc": "编排动漫短片的镜头、动作与声音，编写可灵等视频提示词", "group": "视频创作", "when": { "form": "video" } },
     { "id": "chinese-culture-illustration", "desc": "设计诗词海报、传统色壁纸、色名小插画与器物图文", "group": "插画与表情" },
     { "id": "wechat-sticker-pack", "desc": "制作微信动态表情、检查 GIF 与含义词、准备专辑投稿资料", "group": "插画与表情" },

@@ -4,7 +4,8 @@
 
 | 分组 | 技能 |
 |---|---|
-| 小红书创作 | [xiaohongshu-content](comic-skills/xiaohongshu-content/SKILL.md)、[cross-platform-rewrite](writing-skills/cross-platform-rewrite/SKILL.md)、[comic-story-master](comic-skills/comic-story-master/SKILL.md)、[baoyu-comic](comic-skills/baoyu-comic/SKILL.md)、[red-alarm](comic-skills/red-alarm/SKILL.md)、[xiaohongshu-prohibited-word](comic-skills/xiaohongshu-prohibited-word/SKILL.md) |
+| 小红书创作 | [xiaohongshu-content](comic-skills/xiaohongshu-content/SKILL.md)、[baoyu-xhs-images](illustration-skills/baoyu-xhs-images/SKILL.md)、[xiaohongshu-card-renderer](illustration-skills/xiaohongshu-card-renderer/SKILL.md)、[cross-platform-rewrite](writing-skills/cross-platform-rewrite/SKILL.md)、[comic-story-master](comic-skills/comic-story-master/SKILL.md)、[baoyu-comic](comic-skills/baoyu-comic/SKILL.md)、[red-alarm](comic-skills/red-alarm/SKILL.md)、[xiaohongshu-prohibited-word](comic-skills/xiaohongshu-prohibited-word/SKILL.md) |
+| 创作管理 | [content-material-library](writing-skills/content-material-library/SKILL.md)、[content-planner](writing-skills/content-planner/SKILL.md) |
 | 视频创作 | [anime-video-director](video-skills/anime-video-director/SKILL.md) |
 | 插画与表情 | [chinese-culture-illustration](illustration-skills/chinese-culture-illustration/SKILL.md)、[wechat-sticker-pack](illustration-skills/wechat-sticker-pack/SKILL.md)、[baoyu-article-illustrator](illustration-skills/baoyu-article-illustrator/SKILL.md)、[baoyu-cover-image](illustration-skills/baoyu-cover-image/SKILL.md)、[baoyu-infographic](illustration-skills/baoyu-infographic/SKILL.md) |
 | 教育与个人学习 | [personal-tutor](education-skills/personal-tutor/SKILL.md) |
@@ -202,9 +203,23 @@ GitHub：https://github.com/kociden/sakurai-skill
 
 ### 内容、生活与个人效率
 
+#### 创作管理
+
+按需手选，可在公众号、小红书等项目独立使用，也可用素材编号关联。以已有栏目表、文风档案和小说进度为准。只要建议时不建档。两个工具都使用 Python 3.10+ 标准库，只维护本地记录。
+
+- [content-material-library](writing-skills/content-material-library/SKILL.md) 收录、检索、去重并追踪实际用过的出处。例如“把这条读者问题匿名收录，找出此前没用过的同题材料”。核验状态与使用许可分别记录。[素材样例](writing-skills/content-material-library/assets/materials.json)
+- [content-planner](writing-skills/content-planner/SKILL.md) 编排多期内容、核对日期与选题冲突。例如“下周给两个账号各排一篇，同一个例子分成不同角度，先给我看排期”。批量变更默认预览，指定 `--save` 才写入。支持可选的素材核对。[排期样例](writing-skills/content-planner/assets/add.json)
+
 #### 小红书创作
 
-选择「小红书创作」时预选五个技能。写文字笔记、小说或连载时跳过漫画流程。
+选择「小红书创作」时预选五个技能。写文字笔记、小说或连载时跳过漫画流程。需要多页卡片时可额外勾选以下两项之一。
+
+| 目标 | 选择 | 示例 |
+|---|---|---|
+| 插画讲解、系列视觉设计 | [baoyu-xhs-images](illustration-skills/baoyu-xhs-images/SKILL.md) | 把搬家编号的故事拆成三张插画，用相同视角比较堆箱前后。只要提示词可直接交付，实际成图需绘图工具。 |
+| 逐字排版、代码、清单和引用 | [xiaohongshu-card-renderer](illustration-skills/xiaohongshu-card-renderer/SKILL.md) | 将[示例稿](illustration-skills/xiaohongshu-card-renderer/assets/example.md)导出成 PNG，改完第二页只重导这一页。使用 Python、Playwright 与 Chromium 本地渲染，支持主题、品牌、字体、配色、手动分隔与自动分页。 |
+
+单张封面、单幅信息图与正文配图仍使用对应插画技能。以下是原有内容创作流程。
 
 - `xiaohongshu-content` 用于账号与选题研究、热门笔记拆解和原创转化、时间节点与钩子设计、标题封面、发布文案和关注转化复盘。
 - [cross-platform-rewrite](writing-skills/cross-platform-rewrite/SKILL.md) 将已有稿件改成小红书图文笔记或抖音口播脚本。可以直接要求“把这篇公众号文章改成小红书笔记，再写一版 30 秒抖音口播”。其他项目可在「小红书创作」分组单独勾选。
