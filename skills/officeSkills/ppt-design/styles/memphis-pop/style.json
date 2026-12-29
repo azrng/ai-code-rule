@@ -1,0 +1,21 @@
+{
+  "style": "memphis-pop",
+  "name": {
+    "zh": "孟菲斯波普",
+    "en": "Memphis Pop"
+  },
+  "description": "霓虹渐变洒满画布，孟菲斯派对永不散场",
+  "category": "大胆 · 宣言",
+  "aliases": [
+    "memphis",
+    "pop",
+    "孟菲斯",
+    "波普"
+  ],
+  "styleCase": "品牌营销、产品发布、教学科普",
+  "imageGeneration": {
+    "prompt": "Playful Memphis Pop abstract composition with neon yellow, lavender and indigo circles, triangles and zigzags, energetic asymmetry and a clean graphic poster feel. Preserve open space for slide content. Do not render text, logos, UI, watermarks, photorealistic objects, or a crowded collage."
+  },
+  "version": "2.0.1",
+  "source": "builtin"
+}

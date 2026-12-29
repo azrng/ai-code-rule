@@ -1,0 +1,20 @@
+{
+  "style": "rainbow-gradient",
+  "name": {
+    "zh": "彩虹渐变",
+    "en": "Rainbow Gradient"
+  },
+  "description": "彩虹在白底流动，每一帧都是庆祝的理由",
+  "category": "效果 · 戏剧",
+  "aliases": [
+    "rainbow",
+    "彩虹",
+    "欢乐"
+  ],
+  "styleCase": "年度庆典、品牌营销、亲子儿童",
+  "imageGeneration": {
+    "prompt": "Joyful flowing rainbow silk ribbons on a clean white field, using a soft seven-color spectrum, airy celebratory motion and a modern abstract poster aesthetic. Keep the composition light with room for slide content. Do not render text, logos, UI, watermarks, hard borders, photorealistic fabric clutter, or a busy background."
+  },
+  "version": "2.0.1",
+  "source": "builtin"
+}

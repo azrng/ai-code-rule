@@ -23,7 +23,7 @@
 | Flutter | [flutter-implementation](flutter-skills/flutter-implementation/SKILL.md)、[flutter-add-widget-test](flutter-skills/flutter-add-widget-test/SKILL.md)、[flutter-improve-design](flutter-skills/flutter-improve-design/SKILL.md)、[flutter-motion](flutter-skills/flutter-motion/SKILL.md) |
 | 测试 | [run-tests](dotnet-skills/test-skills/run-tests/SKILL.md)、[test-tagging](dotnet-skills/test-skills/test-tagging/SKILL.md)、[test-gap-analysis](dotnet-skills/test-skills/test-gap-analysis/SKILL.md)、[test-anti-patterns](dotnet-skills/test-skills/test-anti-patterns/SKILL.md)、[find-untested-sources](dotnet-skills/test-skills/find-untested-sources/SKILL.md)、[webapp-testing](test-skills/webapp-testing/SKILL.md)、[vue-testing-best-practices](frontend-skills/vue-testing-best-practices/SKILL.md)、[browser-walkthrough](test-skills/browser-walkthrough/SKILL.md) |
 | Python 后端 | [python-backend-howto](python-skills/python-backend-howto/SKILL.md) |
-| 办公文档 | [xlsx](officeSkills/xlsx/SKILL.md)、[docx](officeSkills/docx/SKILL.md)、[pptx](officeSkills/pptx/SKILL.md)、[pdf](officeSkills/pdf/SKILL.md)、[csv-pipeline](officeSkills/csv-pipeline/SKILL.md)、[tailored-resume-generator](tailored-resume-generator/SKILL.md) |
+| 办公文档 | [xlsx](officeSkills/xlsx/SKILL.md)、[docx](officeSkills/docx/SKILL.md)、[pptx](officeSkills/pptx/SKILL.md)、[ppt-design](officeSkills/ppt-design/SKILL.md)、[pdf](officeSkills/pdf/SKILL.md)、[csv-pipeline](officeSkills/csv-pipeline/SKILL.md)、[tailored-resume-generator](tailored-resume-generator/SKILL.md) |
 
 ## 如何选用
 
@@ -56,6 +56,10 @@ GitHub：https://github.com/anthropics/skills/tree/main/skills/pdf
 PPTX 幻灯片创建、读取、解析、编辑、合并、拆分、模板处理和演讲者备注处理。
 
 GitHub：https://github.com/anthropics/skills/tree/main/skills/pptx
+
+#### ppt-design
+
+整合 [Oh My PPT](https://github.com/arcsin1/oh-my-ppt/tree/c01000c0fab519cbeded1f039b7807f7ac632f7f/resources) 的 9 个技能与 [38 套风格](officeSkills/ppt-design/styles/index.md)，覆盖资料核验、6 种画布布局、图表和动画设计。可独立使用，制作可编辑演示文稿时可配合 pptx。专属网页动画示例需要对应运行环境。
 
 #### xlsx
 

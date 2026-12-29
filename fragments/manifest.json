@@ -1,7 +1,7 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.52.0",
+    "version": "3.52.1",
     "last_updated": "2026-12-27"
   },
   "schema_version": 3,
@@ -111,6 +111,7 @@
     { "id": "xlsx", "desc": "创建、编辑和分析电子表格及公式", "group": "办公文档" },
     { "id": "docx", "desc": "创建、编辑和排版 Word 文档", "group": "办公文档" },
     { "id": "pptx", "desc": "创建、编辑和整理演示文稿", "group": "办公文档" },
+    { "id": "ppt-design", "desc": "设计演示文稿与多尺寸图文，按需选用 38 套视觉风格", "group": "办公文档" },
     { "id": "pdf", "desc": "提取、合并、拆分和处理 PDF 文档", "group": "办公文档" },
     { "id": "csv-pipeline", "desc": "清洗、转换和分析 CSV 与 JSON 数据并生成报告", "group": "办公文档" },
     { "id": "tailored-resume-generator", "desc": "根据岗位要求定制简历，突出相关经验和技能", "group": "办公文档" },

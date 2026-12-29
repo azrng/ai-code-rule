@@ -8,6 +8,8 @@ license: Complete terms in LICENSE.txt
 
 # PPTX creation, editing, and analysis
 
+涉及资料提炼、布局、图表或视觉风格设计时，若已安装同级 `ppt-design`，可按其入口选择参考资料。文件操作与校验仍按本技能执行。
+
 A `.pptx` is a ZIP archive of XML files. Choose your approach by task:
 
 | Task | Approach |

@@ -1,0 +1,22 @@
+{
+  "style": "orange-sea",
+  "name": {
+    "zh": "晴橙落日海",
+    "en": "Sunset Bay"
+  },
+  "description": "晴空蓝柔杏白落日橙的治愈渐变",
+  "category": "暖色 · 治愈",
+  "aliases": [
+    "落日海",
+    "晴橙",
+    "治愈",
+    "海边",
+    "夕阳"
+  ],
+  "styleCase": "旅游出行、疗愈冥想、教学科普",
+  "imageGeneration": {
+    "prompt": "Tranquil healing seaside sunset with a clear sky-blue horizon, soft cream clouds and a warm orange sun over calm water. Use a minimal watercolor illustration style, gentle reflections and generous negative space for slide text. Do not render words, logos, UI, watermarks, harsh contrast, or photorealistic stock scenes."
+  },
+  "version": "2.0.2",
+  "source": "builtin"
+}

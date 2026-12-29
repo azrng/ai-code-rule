@@ -1,0 +1,22 @@
+{
+  "style": "neon-haze",
+  "name": {
+    "zh": "深色弥散 · 氛围拉满",
+    "en": "Neon Haze"
+  },
+  "description": "深蓝紫底叠加霓虹弥散光的氛围感",
+  "category": "深色 · 沉稳",
+  "aliases": [
+    "弥散光",
+    "深色",
+    "霓虹",
+    "氛围",
+    "赛博"
+  ],
+  "styleCase": "影视音乐、产品发布、品牌营销",
+  "imageGeneration": {
+    "prompt": "Atmospheric abstract cyberpunk haze on a deep blue-violet ground, with softly diffused magenta, electric blue and cyan light blooms, restrained grid mist and cinematic depth. Keep the image spacious and text-safe. Do not render words, logos, UI, watermarks, sharp neon typography, or busy machinery."
+  },
+  "version": "2.0.2",
+  "source": "builtin"
+}

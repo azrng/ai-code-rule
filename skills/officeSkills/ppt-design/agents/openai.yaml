@@ -1,0 +1,4 @@
+interface:
+  display_name: "PPT 设计"
+  short_description: "从参考资料提炼结论，设计演示文稿、图表与多尺寸图文的布局和视觉风格"
+  default_prompt: "使用 $ppt-design 根据我的材料设计演示文稿。"

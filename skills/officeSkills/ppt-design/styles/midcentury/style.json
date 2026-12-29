@@ -1,0 +1,20 @@
+{
+  "style": "midcentury",
+  "name": {
+    "zh": "世纪中叶",
+    "en": "Midcentury"
+  },
+  "description": "芥末黄遇上焦橙与青，世纪中叶的客厅永远舒适",
+  "category": "杂志 · 编辑",
+  "aliases": [
+    "midcentury",
+    "复古",
+    "家居"
+  ],
+  "styleCase": "杂志编辑、艺术视觉、生活方式",
+  "imageGeneration": {
+    "prompt": "Mid-century modern interior photograph with warm cream walls, mustard yellow, burnt orange and teal accents, iconic curved furniture and organic geometric decor. Use soft daylight, tasteful vintage editorial styling and uncluttered negative space. Do not render people, text, logos, UI, watermarks, or anachronistic furniture."
+  },
+  "version": "2.0.1",
+  "source": "builtin"
+}
