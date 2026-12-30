@@ -38,6 +38,7 @@ public sealed class SkillsStoreTests
     [InlineData("writer", "references/tone.md")]
     [InlineData("empirical-research", "references/measurement.md")]
     [InlineData("ui-design-review", "references/task-review.md")]
+    [InlineData("ui-design-review", "references/prototype-review.md")]
     [InlineData("ui-design-review", "references/search-guide.md")]
     [InlineData("ui-design-review", "references/quick-reference-1-3.md")]
     [InlineData("ui-design-review", "references/delivery.md")]
