@@ -190,10 +190,33 @@ public sealed class SkillsSyncFlowTests : IDisposable
         Assert.Equal("zcode/b", Assert.Single(result!.SkipKeys!));
     }
 
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void 升级后仅清理明确勾选且确认的同工具旧副本(bool pick, bool accept)
+    {
+        foreach (var tool in new[] { "codex", "zcode" })
+        {
+            Install(tool, "ui-design-review");
+            var path = Marker(tool, "ui-ux-pro-max");
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, "本地修改");
+        }
+        var recipe = new RecipeRecord { Skills = ["ui-design-review"], SkillTargets = ["codex", "zcode"] };
+        var ui = new SyncUi { Targets = ["codex"], PickRetired = pick, Accept = accept };
+        Assert.Equal(0, Sync(ui, recipe));
+        Assert.Equal(pick && accept, !File.Exists(Marker("codex", "ui-ux-pro-max")));
+        Assert.True(File.Exists(Marker("zcode", "ui-ux-pro-max")));
+        Assert.True(File.Exists(Marker("codex", "ui-design-review")));
+        Assert.Equal(pick, ui.Confirmed);
+    }
+
     private sealed class SyncUi : IConsoleUi
     {
         public string[]? Skills { get; init; }
         public string[]? Targets { get; init; }
+        public bool PickRetired { get; init; }
         public bool Accept { get; init; } = true;
         public int? ConflictChoice { get; init; }
         public bool Confirmed { get; private set; }
@@ -213,7 +236,15 @@ public sealed class SkillsSyncFlowTests : IDisposable
         }
 
         public IReadOnlyList<int> ChooseMany(string title, IReadOnlyList<UiChoice> choices, IReadOnlyList<int> selected)
-            => Targets is null ? selected : Targets.Select(id => SkillTargets.All.ToList().FindIndex(t => t.Id == id)).ToList();
+        {
+            if (title.Contains("可选清理"))
+            {
+                Assert.Empty(selected);
+                Assert.Equal(".agents/skills/ui-ux-pro-max", Assert.Single(choices).Label);
+                return PickRetired ? [0] : [];
+            }
+            return Targets is null ? selected : Targets.Select(id => SkillTargets.All.ToList().FindIndex(t => t.Id == id)).ToList();
+        }
 
         public int? Choose(string title, string zeroHint, IReadOnlyList<UiChoice> choices) => ConflictChoice;
         public int? Review(string title, IReadOnlyList<UiChoice> choices, bool destructive)

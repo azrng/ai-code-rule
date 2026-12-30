@@ -37,17 +37,18 @@ internal static class SkillsSyncFlow
                 return 0;
             selection = selection with { Unchanged = existing.Select(copy => copy.Key).Except(conflicts).ToHashSet() };
             var planned = SkillRecipeSync.Merge(recipe, store, selection, new HashSet<string>(), [], local);
-            var choice = Review(ui, selection, existing, removals, SkillRecipeSync.DescribeChanges(recipe, planned));
+            var retired = SkillMigration.ChooseRetired(ui, manifest, recipe, directory, store, selection);
+            var choice = Review(ui, selection, existing, removals, retired, SkillRecipeSync.DescribeChanges(recipe, planned));
             if (choice is null)
                 return 0;
             if (choice == 0)
-                return Execute(directory, ui, store, recipe, selection, local, removals);
+                return Execute(directory, ui, store, recipe, selection, local, removals, retired: retired);
             pickSkills = choice == 1;
         }
     }
 
     private static int? Review(IConsoleUi ui, SkillsImportFlow.SkillImportSelection selection,
-        List<LocalSkill> existing, List<LocalSkill> removals, List<string> recipeChanges)
+        List<LocalSkill> existing, List<LocalSkill> removals, List<string> retired, List<string> recipeChanges)
     {
         var installed = existing.Select(copy => copy.Key).ToHashSet();
         var writes = new List<string>();
@@ -69,15 +70,18 @@ internal static class SkillsSyncFlow
                 writes.Add($"{(replacing ? "覆盖" : "新增")}  {tool.RelativeRoot}/{skill.Id}");
             }
             overwrite |= updated > 0;
-            var removed = removals.Count(copy => copy.Target == tool);
+            var removed = removals.Count(copy => copy.Target == tool)
+                + retired.Count(path => path.StartsWith(tool.RelativeRoot + "/")
+                    || tool.LegacyRoot is not null && path.StartsWith(tool.LegacyRoot + "/"));
             ui.Line($"{tool.Label} · 新增 {added} · 更新 {updated} · 删除 {removed} · 保留 {selection.Skills.Count - added - updated}");
         }
-        if (writes.Count + removals.Count + recipeChanges.Count == 0)
+        if (writes.Count + removals.Count + retired.Count + recipeChanges.Count == 0)
         {
             ui.Line("当前已是最新状态，未修改文件。");
             return null;
         }
         ui.Bullets(writes);
+        ui.Bullets(retired.Select(path => $"删除旧目录  {path}"));
         ui.Bullets(existing.Where(copy => copy.Legacy && selection.ShouldWrite(copy.Key)).Select(copy => $"迁移后清理  {copy.RelativePath}"));
         ui.Bullets(removals.Select(copy => $"删除  {copy.RelativePath}" + (copy.Different ? "（含本地差异）" : "")));
         if (recipeChanges.Count > 0)
@@ -85,32 +89,36 @@ internal static class SkillsSyncFlow
             ui.Head("配方变更");
             ui.Bullets(recipeChanges);
         }
-        var destructive = overwrite || removals.Count > 0;
+        var destructive = overwrite || removals.Count + retired.Count > 0;
         var recipeOnly = writes.Count == 0 && removals.Count == 0;
         return ui.Review(destructive ? "覆盖和删除会丢弃目录内的本地修改，是否执行？" : "确认以上变更？",
             [new("确认执行", ""), new("返回调整技能", ""), new("返回调整工具", "")], destructive || recipeOnly);
     }
 
     internal static int Execute(string directory, IConsoleUi ui, SkillsStore store, RecipeRecord recipe,
-        SkillsImportFlow.SkillImportSelection selection, List<LocalSkill> local, List<LocalSkill> removals, bool append = false)
+        SkillsImportFlow.SkillImportSelection selection, List<LocalSkill> local, List<LocalSkill> removals, bool append = false,
+        List<string>? retired = null)
     {
         try
         {
             using var changes = new ProjectChanges(directory);
             var result = SkillsImportFlow.ImportSelected(directory, selection, store, changes);
             var retained = new List<LocalSkill>();
-            if (result.Failed.Count > 0 && removals.Count > 0)
+            retired ??= [];
+            var deleted = 0;
+            if (result.Failed.Count > 0 && removals.Count + retired.Count > 0)
             {
                 ui.Line("部分技能导入失败，未执行删除。");
                 retained = removals;
             }
             else
             {
-                foreach (var copy in removals)
-                    changes.RemoveSkill(copy.RelativePath);
+                foreach (var path in removals.Select(copy => copy.RelativePath).Concat(retired))
+                    changes.RemoveSkill(path);
+                deleted = removals.Count + retired.Count;
             }
             changes.Commit(SkillRecipeSync.Merge(recipe, store, selection, result.Failed, retained, local, append), "minimal");
-            ui.Line($"已更新配方，删除 {removals.Count - retained.Count} 个技能目录。");
+            ui.Line($"已更新配方，删除 {deleted} 个技能目录。");
             return result.Report();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

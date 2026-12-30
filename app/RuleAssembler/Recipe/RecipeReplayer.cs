@@ -247,6 +247,14 @@ internal sealed class RecipeReplayer
             notes.Add($"配方记录于规则版本 {recipe.ManifestVersion}，当前为 {_manifest.Vars.Version}：规则内容有更新，正文已按当前（更新后）规则生成");
         }
 
+        // 早期 React + .NET 的 AI 组合只能选单工程。保留历史选择，避免升级隐式换栈。
+        if (PackResolver.IsNewer("3.57.0", recipe.ManifestVersion)
+            && selection.Dimensions.GetValueOrDefault("backend") == "dotnet"
+            && selection.Dimensions.GetValueOrDefault("frontend") == "react"
+            && selection.Dimensions.GetValueOrDefault("ai-capability") == "yes"
+            && selection.Dimensions.GetValueOrDefault("arch-style") == "single")
+            notes.Add("已沿用原配方的单项目架构。若后端实际为多项目，请选「重新选择技术栈」，选择多项目架构并保留 AI 能力。");
+
         // 已定制的设计系统文件属于产品资产：重放同样保留本地版本
         if (files.Any(file => file.Output.Equals("design-system.yaml", StringComparison.OrdinalIgnoreCase))
             && DesignSystemGuard.ShouldPreserve(targetDirectory))

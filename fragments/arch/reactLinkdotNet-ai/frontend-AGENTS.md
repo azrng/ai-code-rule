@@ -171,7 +171,7 @@ frontend/
 
 ### 前端测试
 - 鼓励用 AI 辅助生成关键交互与组件的单元测试（Vitest + React Testing Library）；样板与边缘用例也可借助 AI 生成
-- 仍必须以手动 smoke test 兜底核心功能（含 Agent 输出与流式展示的关键路径）
+- 仍必须以 smoke test 兜底核心功能（含 Agent 输出与流式展示的关键路径）
 
 <!-- include: shared/external-dependencies.md -->
 - 真实模型接口同属第三方服务，测试统一 mock（见「AI 测试」口径）

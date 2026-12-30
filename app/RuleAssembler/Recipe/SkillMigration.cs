@@ -62,7 +62,7 @@ internal static class SkillMigration
                 continue;
 
             changed = true;
-            notes.Add($"技能 {string.Join("、", old)} 已并入 {def.Id}，旧目录不会自动删除。");
+            notes.Add($"技能 {string.Join("、", old)} 已并入 {def.Id}，旧目录不会自动删除。升级后可在「管理 Skills」核对并勾选清理。");
             ids.ExceptWith(old);
             var migrate = record.SkillTargets.Where(t => old.Any(id => active.Contains($"{t}/{id}"))).ToHashSet(comparer);
             if (migrate.Count > 0)
@@ -109,6 +109,33 @@ internal static class SkillMigration
                 SkillTargets = copies.Select(copy => copy.Id).Distinct().ToList()
             };
         }
+    }
+
+    // 命令行升级后配方只记新名。旧目录可能是自建副本，逐路径提示，永不预选。
+    public static List<string> ChooseRetired(IConsoleUi ui, Manifest manifest, RecipeRecord recipe,
+        string directory, SkillsStore store, SkillsImportFlow.SkillImportSelection selection)
+    {
+        var active = SkillRecipeSync.Active(recipe);
+        var choices = new List<UiChoice>();
+        foreach (var target in selection.Targets)
+        foreach (var def in manifest.Skills.Where(d => d.Replaces is { Count: > 0 }))
+        {
+            var key = $"{target.Id}/{def.Id}";
+            if (!active.Contains(key) || !selection.Unchanged.Contains(key)
+                || !selection.Skills.Any(s => s.Id == def.Id))
+                continue;
+            foreach (var id in def.Replaces.Where(SkillDefinition.IsShortId))
+            {
+                if (store.Find(id) is not null || recipe.Skills?.Contains(id, StringComparer.OrdinalIgnoreCase) == true)
+                    continue;
+                foreach (var path in CopyPaths(directory, target, id))
+                    choices.Add(new(path, $"同名旧技能已并入 {def.Id}，请先检查本地修改"));
+            }
+        }
+        if (choices.Count == 0)
+            return [];
+        return ui.ChooseMany("可选清理旧技能目录（来源未核实，默认全部保留）", choices, [])
+            .Select(i => choices[i].Label).ToList();
     }
 
     private static IEnumerable<string> CopyPaths(string directory, SkillTarget target, string id) =>

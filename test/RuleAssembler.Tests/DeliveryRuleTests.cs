@@ -19,6 +19,29 @@ public sealed class DeliveryRuleTests
     }
 
     [Theory]
+    [InlineData("")]
+    [InlineData("-single-container")]
+    [InlineData("-none")]
+    public void AI能力不决定工程边界(string suffix)
+    {
+        var single = Render("reactLinkdotNet-ai" + suffix);
+        var layered = Render("reactLinkdotNet-layered-ai" + suffix);
+        Assert.Equal(single.Keys.Order(), layered.Keys.Order());
+        Assert.Equal(single["ai-AGENTS.md"], layered["ai-AGENTS.md"]);
+        foreach (var name in new[] { "AGENTS.md", "backend-AGENTS.md" })
+        {
+            Assert.Contains("单项目整洁架构", single[name]);
+            Assert.Contains("多项目整洁架构", layered[name]);
+            Assert.DoesNotContain("单项目", layered[name]);
+        }
+        Assert.Contains("禁止循环引用", layered["backend-AGENTS.md"]);
+        Assert.DoesNotContain("方案 A", layered["backend-AGENTS.md"]);
+        Assert.Contains("只改文案", layered["collaboration-AGENTS.md"]);
+        Assert.Contains("等效浏览器自动化", layered["frontend-AGENTS.md"]);
+        Assert.Contains("BLOCKED", layered["frontend-AGENTS.md"]);
+    }
+
+    [Theory]
     [InlineData("reactLinkdotNet")]
     [InlineData("reactWailsExe")]
     [InlineData("vueElectronDotNet")]
@@ -36,6 +59,8 @@ public sealed class DeliveryRuleTests
         Assert.DoesNotContain("出方案前先读上表基础设施规则", root);
         Assert.DoesNotContain("design-system.yaml", root);
         var frontend = files["frontend-AGENTS.md"];
+        if (profile == "reactWailsExe")
+            Assert.Contains("必须进行手动 smoke test", frontend);
         Assert.Contains("少于 10 行且不影响逻辑", frontend);
         Assert.Contains("类型检查不能替代 smoke test", frontend);
         Assert.Contains("关键状态、布局和核心交互未回退", frontend);
@@ -67,6 +92,7 @@ public sealed class DeliveryRuleTests
             Assert.Contains("使用空基址", infra);
             Assert.Contains("不建独立前端镜像", infra);
             Assert.Contains("后端唯一端口", infra);
+            Assert.Equal(design, infra.Contains("backend_container"));
         }
     }
 

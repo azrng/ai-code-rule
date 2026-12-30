@@ -80,7 +80,7 @@ dependencies: [agents-root]
 - 需要工具调用、多轮执行、上下文组织、Skills、运行时控制：在 `IChatClient` 之上加 Agent Framework
 - 先判断需求层级，再选抽象，避免"用 Agent 框架包一个补全调用"的过度设计
 
-### 目录结构建议（落在后端单项目内）
+### 目录结构建议（逻辑分组，物理位置遵循 `backend-AGENTS.md`）
 ```text
 backend/src/YourProject/
 └── AI/
@@ -92,15 +92,14 @@ backend/src/YourProject/
     └── Options/            # AIOptions 等强类型配置
 ```
 
-### 与整洁架构的边界（方案 A：AI 作为平级 feature 文件夹）
-- `AI/` 是与 `Domain/ Application/ Infrastructure/` 平级的 feature 文件夹，集中放置所有 AI 代码（Clients / Agents / Tools / Skills / Prompts / Options），便于整体理解、测试与演进
-- 逻辑职责归属（物理上仍集中在 `AI/`，**不拆散**到其他层）：
+### 与整洁架构的边界
+- 单工程集中放在 `AI/`。多工程按现有职责分层，下列路径表示逻辑分组，不要求共用一个目录。
+- 逻辑职责归属：
   - `AI/Clients/`（`IChatClient` 注册、模型选择）偏基础设施职责，不含业务规则
   - `AI/Agents/`（Agent 编排、工具调度）偏应用层职责
   - `AI/Tools/` 中的工具是对 Repository / Domain 能力的薄封装，不重复业务规则
 - 工具最终触达的数据访问走 Repository，业务规则走 Domain；工具本身只做调用与结果映射
 - Prompt 是资源而非领域逻辑，统一放 `AI/Prompts/`
-- 将来若 AI 代码膨胀，可把 `AI/` 整体升级为独立项目，代码几乎不动
 
 ---
 

@@ -50,11 +50,14 @@ public sealed class ProjectDetectorTests : IDisposable
         var result = new ProjectDetector(_manifest).Detect(_root);
 
         Assert.NotNull(result);
-        // 三个生产工程由宿主引用链相连，部署拓扑仍留给用户选择。
+        // 宿主引用链只能确定工程结构，AI 能力和部署拓扑分别选择。
         Assert.False(result!.Converged);
         Assert.Equal("layered", result.Confirmed["arch-style"]);
         Assert.Contains("deploy-topology", result.Unconfirmed);
-        Assert.Equal(3, result.Candidates.Count);
+        Assert.Contains("ai-capability", result.Unconfirmed);
+        Assert.Equal(6, result.Candidates.Count);
+        foreach (var suffix in new[] { "", "-single-container", "-none" })
+            Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkdotNet-layered-ai" + suffix);
         Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkdotNet");
         Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkdotNet-single-container");
         Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkdotNet-none");
@@ -466,7 +469,8 @@ public sealed class ProjectDetectorTests : IDisposable
         Assert.Equal("react", result.Confirmed["frontend"]);
         // 候选包含纯前端组合（含 AI 变体）后，「无后端」才能作为补答选项出现；
         // 分离组合另含部署拓扑变体（单容器 / 非容器化）
-        Assert.Equal(15, result.Candidates.Count);
+        Assert.Equal(18, result.Candidates.Count);
+        Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkdotNet-layered-ai");
         Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactOnly");
         Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactOnly-ai");
         Assert.Contains(result.Candidates, candidate => candidate.SampleProfileId == "reactLinkdotNet");

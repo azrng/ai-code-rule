@@ -23,6 +23,24 @@ public sealed class RecipeReplayerTests : IDisposable
         Directory.CreateDirectory(_tempDir);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("-single-container")]
+    [InlineData("-none")]
+    public void 旧AI配方保留组件顺序和工程选择并提示显式换栈(string suffix)
+    {
+        var (recipe, _) = BuildRecipe("reactLinkdotNet-ai" + suffix);
+        string[] ids = ["web-dotnet-ai-shell", "web-frontend-react-ai" + suffix,
+            "web-backend-react-single-ai" + suffix, "web-ai-capability-dotnet"];
+        var old = recipe with { ManifestVersion = "3.46.1", ComponentIds = ids.ToList() };
+        var result = _replayer.Replay(JsonSerializer.Serialize(old), _tempDir);
+        Assert.Equal(ids, result.Record.ComponentIds);
+        Assert.Equal("single", result.Record.Selection!["arch-style"]);
+        Assert.Contains(result.Notes, note => note.Contains("重新选择技术栈"));
+        var again = _replayer.Replay(JsonSerializer.Serialize(result.Record), _tempDir);
+        Assert.DoesNotContain(again.Notes, note => note.Contains("重新选择技术栈"));
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_tempDir))

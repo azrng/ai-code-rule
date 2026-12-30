@@ -1,7 +1,7 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.56.0",
+    "version": "3.57.0",
     "last_updated": "2026-12-30"
   },
   "schema_version": 3,
@@ -4298,7 +4298,6 @@
         "backend": "dotnet",
         "frontend": "react",
         "shell": "none",
-        "arch-style": "single",
         "blazor-flavor": "none",
         "ai-capability": "yes"
       },
@@ -4308,7 +4307,7 @@
           "| 文件 | 适用范围 | 何时阅读 |",
           "| --- | --- | --- |",
           "| `frontend-AGENTS.md` | 页面、布局、表单、交互、样式、前端 smoke test | 涉及界面实现与交互时；新功能 / 新模块开发开工前，必读其「原型设计与确认」 |",
-          "| `backend-AGENTS.md` | 单项目整洁架构、服务端逻辑、数据访问、异常处理、服务端测试 | 涉及接口、服务、Repository 或桥接逻辑时 |",
+          "| `backend-AGENTS.md` | 后端分层、服务端逻辑、数据访问、异常处理、服务端测试 | 涉及接口、服务、Repository 或桥接逻辑时 |",
           "| `ai-AGENTS.md` | 模型调用、Agent、工具 / Skills、Prompt、流式、向量与记忆等可选能力 | 涉及任何 AI / Agent / 模型对接时 |",
           {
             "when": [
@@ -4406,15 +4405,14 @@
         "backend": "dotnet",
         "frontend": "react",
         "shell": "none",
-        "arch-style": "single",
         "blazor-flavor": "none",
         "ai-capability": "yes",
         "deploy-topology": "multi-container"
       },
       "root": {
         "extra-sections": [
-          "## 技术栈总览（速查）\n\n| 层次 | 选择 | 第一版作用 |\n| --- | --- | --- |\n| 后端框架 | .NET + ASP.NET Core | 暴露 Agent 与业务接口 |\n| 后端架构 | 单项目整洁架构（1 个 .csproj，文件夹按依赖方向分层） | 少仪式、快试错，可演进为多工程 |\n| 模型调用 | `Microsoft.Extensions.AI`（`IChatClient`）+ `Microsoft.Extensions.AI.OpenAI`（OpenAI 兼容） | 统一模型调用，便于替换 / mock |\n| Agent | Microsoft Agent Framework（包 `Microsoft.Agents.AI.*`，`AIAgent` / `ChatClientAgent`） | 组织工具、Skills、运行时（核心） |\n| ORM | EF Core | 数据访问 |\n| 数据库 | SQLite 默认，PostgreSQL 可选 | 零依赖起步，按需升级 |\n| 缓存 | 无（Redis 可选，非默认） | MVP 不强加基础设施 |\n| 前端 | React + TypeScript + Vite | 承接交互与状态展示 |\n| UI | Tailwind CSS 4 + shadcn/ui | 快速形成统一视觉与组件 |\n| 图标 / 图表 | lucide-react / recharts（图表仅实际需要时引入） | 统一基础视觉 |\n| 部署 | Docker + Docker Compose | 容器化交付 |\n\n> 各层细节与规则见对应子规则文件；AI 相关全部以 `ai-AGENTS.md` 为准。",
-          "## AI 产品选型理念（贯穿全规则）\n\n- 选最稳的起点：第一版优先降低不确定性，不堆 K8s / 微服务 / 向量库 / 复杂权限等基础设施。\n- 核心先闭环：`IChatClient` + 最小 Agent 跑通\"输入 → 运行 → 展示 → 确认\"，向量库、记忆、多 Agent、MCP 等一律按需引入；核心 vs 可选清单见 `ai-AGENTS.md`。\n- AI Coding 友好且可演进：结构边界清晰、反馈循环短、抽象不过度；SQLite 可迁 PostgreSQL、单 Agent 可拆多 Agent、单项目可拆多工程。"
+          "## 技术栈总览（速查）\n\n| 层次 | 选择 | 第一版作用 |\n| --- | --- | --- |\n| 后端框架 | .NET + ASP.NET Core | 暴露 Agent 与业务接口 |\n| 后端架构 | {{slot:wdnai-architecture}} | 遵循 `backend-AGENTS.md` 的依赖方向 |\n| 模型调用 | `Microsoft.Extensions.AI`（`IChatClient`）+ `Microsoft.Extensions.AI.OpenAI`（OpenAI 兼容） | 统一模型调用，便于替换 / mock |\n| Agent | Microsoft Agent Framework（包 `Microsoft.Agents.AI.*`，`AIAgent` / `ChatClientAgent`） | 组织工具、Skills、运行时（核心） |\n| ORM | EF Core | 数据访问 |\n| 数据库 | SQLite 默认，PostgreSQL 可选 | 零依赖起步，按需升级 |\n| 缓存 | 无（Redis 可选，非默认） | MVP 不强加基础设施 |\n| 前端 | React + TypeScript + Vite | 承接交互与状态展示 |\n| UI | Tailwind CSS 4 + shadcn/ui | 快速形成统一视觉与组件 |\n| 图标 / 图表 | lucide-react / recharts（图表仅实际需要时引入） | 统一基础视觉 |\n| 部署 | Docker + Docker Compose | 容器化交付 |\n\n> 各层细节与规则见对应子规则文件；AI 相关全部以 `ai-AGENTS.md` 为准。",
+          "## AI 产品选型理念（贯穿全规则）\n\n- 选最稳的起点：第一版优先降低不确定性，不堆 K8s / 微服务 / 向量库 / 复杂权限等基础设施。\n- 核心先闭环：`IChatClient` + 最小 Agent 跑通\"输入 → 运行 → 展示 → 确认\"，向量库、记忆、多 Agent、MCP 等一律按需引入；核心 vs 可选清单见 `ai-AGENTS.md`。\n- AI Coding 友好且可演进：结构边界清晰、反馈循环短、抽象不过度；SQLite 可迁 PostgreSQL、单 Agent 可拆多 Agent。"
         ]
       },
       "files": [
@@ -4435,15 +4433,14 @@
         "backend": "dotnet",
         "frontend": "react",
         "shell": "none",
-        "arch-style": "single",
         "blazor-flavor": "none",
         "ai-capability": "yes",
         "deploy-topology": "single-container"
       },
       "root": {
         "extra-sections": [
-          "## 技术栈总览（速查）\n\n| 层次 | 选择 | 第一版作用 |\n| --- | --- | --- |\n| 后端框架 | .NET + ASP.NET Core | 暴露 Agent 与业务接口 |\n| 后端架构 | 单项目整洁架构（1 个 .csproj，文件夹按依赖方向分层） | 少仪式、快试错，可演进为多工程 |\n| 模型调用 | `Microsoft.Extensions.AI`（`IChatClient`）+ `Microsoft.Extensions.AI.OpenAI`（OpenAI 兼容） | 统一模型调用，便于替换 / mock |\n| Agent | Microsoft Agent Framework（包 `Microsoft.Agents.AI.*`，`AIAgent` / `ChatClientAgent`） | 组织工具、Skills、运行时（核心） |\n| ORM | EF Core | 数据访问 |\n| 数据库 | SQLite 默认，PostgreSQL 可选 | 零依赖起步，按需升级 |\n| 缓存 | 无（Redis 可选，非默认） | MVP 不强加基础设施 |\n| 前端 | React + TypeScript + Vite | 承接交互与状态展示 |\n| UI | Tailwind CSS 4 + shadcn/ui | 快速形成统一视觉与组件 |\n| 图标 / 图表 | lucide-react / recharts（图表仅实际需要时引入） | 统一基础视觉 |\n| 部署 | Docker（仓库级单 Dockerfile，前端产物并入后端镜像） | 合并单容器交付 |\n\n> 各层细节与规则见对应子规则文件；AI 相关全部以 `ai-AGENTS.md` 为准。",
-          "## AI 产品选型理念（贯穿全规则）\n\n- 选最稳的起点：第一版优先降低不确定性，不堆 K8s / 微服务 / 向量库 / 复杂权限等基础设施。\n- 核心先闭环：`IChatClient` + 最小 Agent 跑通\"输入 → 运行 → 展示 → 确认\"，向量库、记忆、多 Agent、MCP 等一律按需引入；核心 vs 可选清单见 `ai-AGENTS.md`。\n- AI Coding 友好且可演进：结构边界清晰、反馈循环短、抽象不过度；SQLite 可迁 PostgreSQL、单 Agent 可拆多 Agent、单项目可拆多工程。"
+          "## 技术栈总览（速查）\n\n| 层次 | 选择 | 第一版作用 |\n| --- | --- | --- |\n| 后端框架 | .NET + ASP.NET Core | 暴露 Agent 与业务接口 |\n| 后端架构 | {{slot:wdnai-architecture}} | 遵循 `backend-AGENTS.md` 的依赖方向 |\n| 模型调用 | `Microsoft.Extensions.AI`（`IChatClient`）+ `Microsoft.Extensions.AI.OpenAI`（OpenAI 兼容） | 统一模型调用，便于替换 / mock |\n| Agent | Microsoft Agent Framework（包 `Microsoft.Agents.AI.*`，`AIAgent` / `ChatClientAgent`） | 组织工具、Skills、运行时（核心） |\n| ORM | EF Core | 数据访问 |\n| 数据库 | SQLite 默认，PostgreSQL 可选 | 零依赖起步，按需升级 |\n| 缓存 | 无（Redis 可选，非默认） | MVP 不强加基础设施 |\n| 前端 | React + TypeScript + Vite | 承接交互与状态展示 |\n| UI | Tailwind CSS 4 + shadcn/ui | 快速形成统一视觉与组件 |\n| 图标 / 图表 | lucide-react / recharts（图表仅实际需要时引入） | 统一基础视觉 |\n| 部署 | Docker（仓库级单 Dockerfile，前端产物并入后端镜像） | 合并单容器交付 |\n\n> 各层细节与规则见对应子规则文件；AI 相关全部以 `ai-AGENTS.md` 为准。",
+          "## AI 产品选型理念（贯穿全规则）\n\n- 选最稳的起点：第一版优先降低不确定性，不堆 K8s / 微服务 / 向量库 / 复杂权限等基础设施。\n- 核心先闭环：`IChatClient` + 最小 Agent 跑通\"输入 → 运行 → 展示 → 确认\"，向量库、记忆、多 Agent、MCP 等一律按需引入；核心 vs 可选清单见 `ai-AGENTS.md`。\n- AI Coding 友好且可演进：结构边界清晰、反馈循环短、抽象不过度；SQLite 可迁 PostgreSQL、单 Agent 可拆多 Agent。"
         ]
       },
       "files": [
@@ -4464,15 +4461,14 @@
         "backend": "dotnet",
         "frontend": "react",
         "shell": "none",
-        "arch-style": "single",
         "blazor-flavor": "none",
         "ai-capability": "yes",
         "deploy-topology": "none"
       },
       "root": {
         "extra-sections": [
-          "## 技术栈总览（速查）\n\n| 层次 | 选择 | 第一版作用 |\n| --- | --- | --- |\n| 后端框架 | .NET + ASP.NET Core | 暴露 Agent 与业务接口 |\n| 后端架构 | 单项目整洁架构（1 个 .csproj，文件夹按依赖方向分层） | 少仪式、快试错，可演进为多工程 |\n| 模型调用 | `Microsoft.Extensions.AI`（`IChatClient`）+ `Microsoft.Extensions.AI.OpenAI`（OpenAI 兼容） | 统一模型调用，便于替换 / mock |\n| Agent | Microsoft Agent Framework（包 `Microsoft.Agents.AI.*`，`AIAgent` / `ChatClientAgent`） | 组织工具、Skills、运行时（核心） |\n| ORM | EF Core | 数据访问 |\n| 数据库 | SQLite 默认，PostgreSQL 可选 | 零依赖起步，按需升级 |\n| 缓存 | 无（Redis 可选，非默认） | MVP 不强加基础设施 |\n| 前端 | React + TypeScript + Vite | 承接交互与状态展示 |\n| UI | Tailwind CSS 4 + shadcn/ui | 快速形成统一视觉与组件 |\n| 图标 / 图表 | lucide-react / recharts（图表仅实际需要时引入） | 统一基础视觉 |\n| 部署 | dotnet publish（非容器化） | 本机 / 服务器进程交付 |\n\n> 各层细节与规则见对应子规则文件；AI 相关全部以 `ai-AGENTS.md` 为准。",
-          "## AI 产品选型理念（贯穿全规则）\n\n- 选最稳的起点：第一版优先降低不确定性，不堆 K8s / 微服务 / 向量库 / 复杂权限等基础设施。\n- 核心先闭环：`IChatClient` + 最小 Agent 跑通\"输入 → 运行 → 展示 → 确认\"，向量库、记忆、多 Agent、MCP 等一律按需引入；核心 vs 可选清单见 `ai-AGENTS.md`。\n- AI Coding 友好且可演进：结构边界清晰、反馈循环短、抽象不过度；SQLite 可迁 PostgreSQL、单 Agent 可拆多 Agent、单项目可拆多工程。"
+          "## 技术栈总览（速查）\n\n| 层次 | 选择 | 第一版作用 |\n| --- | --- | --- |\n| 后端框架 | .NET + ASP.NET Core | 暴露 Agent 与业务接口 |\n| 后端架构 | {{slot:wdnai-architecture}} | 遵循 `backend-AGENTS.md` 的依赖方向 |\n| 模型调用 | `Microsoft.Extensions.AI`（`IChatClient`）+ `Microsoft.Extensions.AI.OpenAI`（OpenAI 兼容） | 统一模型调用，便于替换 / mock |\n| Agent | Microsoft Agent Framework（包 `Microsoft.Agents.AI.*`，`AIAgent` / `ChatClientAgent`） | 组织工具、Skills、运行时（核心） |\n| ORM | EF Core | 数据访问 |\n| 数据库 | SQLite 默认，PostgreSQL 可选 | 零依赖起步，按需升级 |\n| 缓存 | 无（Redis 可选，非默认） | MVP 不强加基础设施 |\n| 前端 | React + TypeScript + Vite | 承接交互与状态展示 |\n| UI | Tailwind CSS 4 + shadcn/ui | 快速形成统一视觉与组件 |\n| 图标 / 图表 | lucide-react / recharts（图表仅实际需要时引入） | 统一基础视觉 |\n| 部署 | dotnet publish（非容器化） | 本机 / 服务器进程交付 |\n\n> 各层细节与规则见对应子规则文件；AI 相关全部以 `ai-AGENTS.md` 为准。",
+          "## AI 产品选型理念（贯穿全规则）\n\n- 选最稳的起点：第一版优先降低不确定性，不堆 K8s / 微服务 / 向量库 / 复杂权限等基础设施。\n- 核心先闭环：`IChatClient` + 最小 Agent 跑通\"输入 → 运行 → 展示 → 确认\"，向量库、记忆、多 Agent、MCP 等一律按需引入；核心 vs 可选清单见 `ai-AGENTS.md`。\n- AI Coding 友好且可演进：结构边界清晰、反馈循环短、抽象不过度；SQLite 可迁 PostgreSQL、单 Agent 可拆多 Agent。"
         ]
       },
       "files": [
@@ -4499,11 +4495,52 @@
         "deploy-topology": "multi-container"
       },
       "slots": {
-        "wdnai-search-nouns": "页面、组件、端点、Service、Repository、Agent、工具、DTO / 类型定义和测试实现"
+        "wdnai-search-nouns": "页面、组件、端点、Service、Repository、Agent、工具、DTO / 类型定义和测试实现",
+        "wdnai-architecture": "单项目整洁架构（1 个 .csproj）"
       },
       "files": [
         {
           "source": "arch/reactLinkdotNet-ai/backend-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/reactLinkdotNet-ai/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "arch/reactLinkdotNet-ai/infra-head.md",
+            "arch/reactLinkdotNet-ai/infra-ports.md",
+            "arch/reactLinkdotNet-ai/infra-tail.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-backend-react-layered-ai",
+      "kind": "backend",
+      "label": ".NET 多项目 AI 后端",
+      "desc": "React + .NET + AI 组合的多项目整洁架构后端输出",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "layered",
+        "blazor-flavor": "none",
+        "ai-capability": "yes",
+        "deploy-topology": "multi-container"
+      },
+      "slots": {
+        "wdnai-search-nouns": "页面、组件、端点、Service、Repository、Agent、工具、DTO / 类型定义和测试实现",
+        "wdnai-architecture": "多项目整洁架构（按工程引用分层）"
+      },
+      "files": [
+        {
+          "source": "arch/reactLinkdotNet-ai/backend-layered.md",
           "output": "backend-AGENTS.md"
         },
         {
@@ -4538,11 +4575,52 @@
         "deploy-topology": "single-container"
       },
       "slots": {
-        "wdnai-search-nouns": "页面、组件、端点、Service、Repository、Agent、工具、DTO / 类型定义和测试实现"
+        "wdnai-search-nouns": "页面、组件、端点、Service、Repository、Agent、工具、DTO / 类型定义和测试实现",
+        "wdnai-architecture": "单项目整洁架构（1 个 .csproj）"
       },
       "files": [
         {
           "source": "arch/reactLinkdotNet-ai/backend-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/reactLinkdotNet-ai/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "arch/reactLinkdotNet-ai/infra-head.md",
+            "arch/reactLinkdotNet-ai/infra-ports-single-container.md",
+            "arch/reactLinkdotNet-ai/infra-tail-single-container.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-backend-react-layered-ai-single-container",
+      "kind": "backend",
+      "label": ".NET 多项目 AI 后端（合并单容器）",
+      "desc": "React + .NET + AI 组合的多项目整洁架构后端输出（合并单容器部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "layered",
+        "blazor-flavor": "none",
+        "ai-capability": "yes",
+        "deploy-topology": "single-container"
+      },
+      "slots": {
+        "wdnai-search-nouns": "页面、组件、端点、Service、Repository、Agent、工具、DTO / 类型定义和测试实现",
+        "wdnai-architecture": "多项目整洁架构（按工程引用分层）"
+      },
+      "files": [
+        {
+          "source": "arch/reactLinkdotNet-ai/backend-layered.md",
           "output": "backend-AGENTS.md"
         },
         {
@@ -4577,11 +4655,52 @@
         "deploy-topology": "none"
       },
       "slots": {
-        "wdnai-search-nouns": "页面、组件、端点、Service、Repository、Agent、工具、DTO / 类型定义和测试实现"
+        "wdnai-search-nouns": "页面、组件、端点、Service、Repository、Agent、工具、DTO / 类型定义和测试实现",
+        "wdnai-architecture": "单项目整洁架构（1 个 .csproj）"
       },
       "files": [
         {
           "source": "arch/reactLinkdotNet-ai/backend-AGENTS.md",
+          "output": "backend-AGENTS.md"
+        },
+        {
+          "source": "arch/reactLinkdotNet-ai/doc-AGENTS.md",
+          "output": "doc-AGENTS.md",
+          "feature": "doc"
+        },
+        {
+          "output": "infra-AGENTS.md",
+          "feature": "infra",
+          "sources": [
+            "arch/reactLinkdotNet-ai/infra-head-none.md",
+            "arch/reactLinkdotNet-ai/infra-ports-none.md",
+            "arch/reactLinkdotNet-ai/infra-tail-none.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-backend-react-layered-ai-none",
+      "kind": "backend",
+      "label": ".NET 多项目 AI 后端（非容器化）",
+      "desc": "React + .NET + AI 组合的多项目整洁架构后端输出（非容器化部署）",
+      "when": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "layered",
+        "blazor-flavor": "none",
+        "ai-capability": "yes",
+        "deploy-topology": "none"
+      },
+      "slots": {
+        "wdnai-search-nouns": "页面、组件、端点、Service、Repository、Agent、工具、DTO / 类型定义和测试实现",
+        "wdnai-architecture": "多项目整洁架构（按工程引用分层）"
+      },
+      "files": [
+        {
+          "source": "arch/reactLinkdotNet-ai/backend-layered.md",
           "output": "backend-AGENTS.md"
         },
         {
@@ -6009,6 +6128,22 @@
       }
     },
     {
+      "profile": "reactLinkdotNet-layered-ai",
+      "label": "React + .NET + AI Agent 全栈（多项目后端）",
+      "desc": "多项目整洁架构 + Microsoft.Extensions.AI / Agent Framework + React，AI 产品 MVP",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "layered",
+        "blazor-flavor": "none",
+        "ai-capability": "yes",
+        "deploy-topology": "multi-container"
+      }
+    },
+    {
       "profile": "reactLinkdotNet-ai-single-container",
       "label": "React + .NET + AI 合并单容器",
       "desc": "AI 全栈组合前端产物并入后端镜像，仓库级单 Dockerfile 同进程伺服",
@@ -6025,6 +6160,22 @@
       }
     },
     {
+      "profile": "reactLinkdotNet-layered-ai-single-container",
+      "label": "React + .NET + AI 合并单容器（多项目后端）",
+      "desc": "AI 全栈组合前端产物并入后端镜像，仓库级单 Dockerfile 同进程伺服",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "layered",
+        "blazor-flavor": "none",
+        "ai-capability": "yes",
+        "deploy-topology": "single-container"
+      }
+    },
+    {
       "profile": "reactLinkdotNet-ai-none",
       "label": "React + .NET + AI 非容器化",
       "desc": "AI 全栈组合按 dotnet publish 口径交付",
@@ -6035,6 +6186,22 @@
         "frontend": "react",
         "shell": "none",
         "arch-style": "single",
+        "blazor-flavor": "none",
+        "ai-capability": "yes",
+        "deploy-topology": "none"
+      }
+    },
+    {
+      "profile": "reactLinkdotNet-layered-ai-none",
+      "label": "React + .NET + AI 非容器化（多项目后端）",
+      "desc": "AI 全栈组合按 dotnet publish 口径交付",
+      "family": "web-fullstack",
+      "selection": {
+        "form": "web",
+        "backend": "dotnet",
+        "frontend": "react",
+        "shell": "none",
+        "arch-style": "layered",
         "blazor-flavor": "none",
         "ai-capability": "yes",
         "deploy-topology": "none"
