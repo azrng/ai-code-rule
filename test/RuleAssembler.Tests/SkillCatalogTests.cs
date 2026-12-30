@@ -207,6 +207,21 @@ public sealed class SkillCatalogTests
     }
 
     [Fact]
+    public void 软件项目预选需求探索且实证调研保持按需()
+    {
+        var manifest = LoadManifest();
+        foreach (var sample in manifest.CompatibilityCases)
+        {
+            var form = sample.Selection["form"];
+            var ids = RecommendedIds(manifest, SelectionOf(("form", form)));
+            var software = form is not ("video" or "fiction" or "education" or "wechat" or "xiaohongshu-comic");
+            Assert.Equal(software, ids.Contains("brainstorming"));
+            Assert.Equal(form == "wechat", ids.Contains("writer"));
+            Assert.DoesNotContain("empirical-research", ids);
+        }
+    }
+
+    [Fact]
     public void 通用工具类技能不参与预选()
     {
         // 用户反馈：天气 / 新闻 / 总结等通用技能不该默认勾上——manifest 未登记 when 的技能恒不预选
@@ -242,7 +257,7 @@ public sealed class SkillCatalogTests
         Assert.Equal(apple, ids.Contains("apple-design"));
         Assert.Equal(sleek, ids.Contains("design-mobile-apps"));
         Assert.Equal(form != "game", ids.Contains("grill-me"));
-        Assert.DoesNotContain("ui-ux-pro-max", ids);
+        Assert.DoesNotContain("ui-design-review", ids);
         Assert.DoesNotContain("hallmark", ids);
     }
 

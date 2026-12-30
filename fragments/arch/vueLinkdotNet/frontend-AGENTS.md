@@ -20,8 +20,6 @@ dependencies: [agents-root]
 
 <!-- include: shared/ui/spec-lock.md -->
 
-<!-- include: shared/application/tech-choice.md -->
-
 ---
 
 <!-- include: shared/frontend/advisory.md -->

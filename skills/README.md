@@ -10,16 +10,17 @@
 | 插画与表情 | [chinese-culture-illustration](illustration-skills/chinese-culture-illustration/SKILL.md)、[wechat-sticker-pack](illustration-skills/wechat-sticker-pack/SKILL.md)、[baoyu-article-illustrator](illustration-skills/baoyu-article-illustrator/SKILL.md)、[baoyu-cover-image](illustration-skills/baoyu-cover-image/SKILL.md)、[baoyu-infographic](illustration-skills/baoyu-infographic/SKILL.md) |
 | 教育与个人学习 | [personal-tutor](education-skills/personal-tutor/SKILL.md) |
 | 小说与故事创作 | [fiction-writer](writing-skills/fiction-writer/SKILL.md) |
-| 微信公众号创作 | [wechat-writer](writing-skills/wechat-writer/SKILL.md)、[baoyu-markdown-to-html](writing-skills/baoyu-markdown-to-html/SKILL.md) |
+| 文章写作 | [writer](writing-skills/writer/SKILL.md) |
+| 微信公众号创作 | [baoyu-markdown-to-html](writing-skills/baoyu-markdown-to-html/SKILL.md) |
 | .NET 后端 | [dotnet-best-practices](dotnet-skills/dotnet-best-practices/SKILL.md)、[aspnet-core](dotnet-skills/aspnet-core/SKILL.md)、[console-di](dotnet-skills/console-di/SKILL.md)、[onion-architecture](dotnet-skills/onion-architecture/SKILL.md)、[dotnet-library](dotnet-skills/dotnet-library/SKILL.md)、[azrng-efcore](dotnet-skills/azrng-efcore/SKILL.md)、[maf](dotnet-skills/maf/SKILL.md)、[mudblazor](dotnet-skills/mudblazor/SKILL.md)、[bootstrap-blazor](dotnet-skills/bootstrap-blazor/SKILL.md) |
 | .NET 性能 | [optimizing-ef-core-queries](dotnet-skills/optimizing-ef-core-queries/SKILL.md)、[analyzing-dotnet-performance](dotnet-skills/analyzing-dotnet-performance/SKILL.md) |
 | 数据库 | [supabase-postgres-best-practices](database-skills/supabase-postgres-best-practices/SKILL.md) |
 | AI 应用开发 | [prompt-engineering](ai-skills/prompt-engineering/SKILL.md) |
 | .NET 桌面 | [avalonia](dotnet-skills/avalonia/SKILL.md)、[wpf](dotnet-skills/wpf/SKILL.md)、[winforms-expert](dotnet-skills/winforms-expert/SKILL.md)、[awaui](dotnet-skills/awaui/SKILL.md) |
 | 前端工程 | [vercel-react-best-practices](frontend-skills/vercel-react-best-practices/SKILL.md)、[vue-best-practices](frontend-skills/vue-best-practices/SKILL.md) |
-| 前端 / UI | [frontend-design](ui-skills/frontend-design/SKILL.md)、[design-taste-frontend](ui-skills/design-taste-frontend/SKILL.md)、[ui-ux-pro-max](ui-skills/ui-ux-pro-max/SKILL.md)、[apple-design](ui-skills/apple-design/SKILL.md)、[hallmark](ui-skills/hallmark/SKILL.md)、[design-mobile-apps](ui-skills/design-mobile-apps/SKILL.md) |
+| 前端 / UI | [frontend-design](ui-skills/frontend-design/SKILL.md)、[design-taste-frontend](ui-skills/design-taste-frontend/SKILL.md)、[ui-design-review](ui-skills/ui-design-review/SKILL.md)、[apple-design](ui-skills/apple-design/SKILL.md)、[hallmark](ui-skills/hallmark/SKILL.md)、[design-mobile-apps](ui-skills/design-mobile-apps/SKILL.md) |
 | 游戏开发 | [game-make](game-skills/game-make/SKILL.md)、[game-qa](game-skills/game-qa/SKILL.md)、[sakurai](game-skills/sakurai/SKILL.md)、[pixelfx](game-skills/pixelfx/SKILL.md)、[sprite-stacking](game-skills/sprite-stacking/SKILL.md)、[phaser-core](game-skills/phaser-core/SKILL.md)、[phaser-arcade-physics](game-skills/phaser-arcade-physics/SKILL.md) |
-| 通用工具 | [min-web-search](search/min-web-search/SKILL.md)、[grill-me](grill-me/SKILL.md)、[systematic-debugging](systematic-debugging/SKILL.md)、[brainstorming](brainstorming/SKILL.md)、[skill-creator](skill-creator/SKILL.md)、[smyw](smyw/SKILL.md)、[human-first-kiss-engineering](human-first-kiss-engineering/SKILL.md)、[summarize](summarize/SKILL.md)、[github](github/SKILL.md)、[web-access](search/web-access/SKILL.md)、[tavily-search](search/tavily-search/SKILL.md)、[news-summary](news-summary/SKILL.md)、[wechat-ui-sender](wechat-ui-sender/SKILL.md) |
+| 通用工具 | [min-web-search](search/min-web-search/SKILL.md)、[grill-me](grill-me/SKILL.md)、[systematic-debugging](systematic-debugging/SKILL.md)、[brainstorming](brainstorming/SKILL.md)、[empirical-research](empirical-research/SKILL.md)、[skill-creator](skill-creator/SKILL.md)、[smyw](smyw/SKILL.md)、[human-first-kiss-engineering](human-first-kiss-engineering/SKILL.md)、[summarize](summarize/SKILL.md)、[github](github/SKILL.md)、[web-access](search/web-access/SKILL.md)、[tavily-search](search/tavily-search/SKILL.md)、[news-summary](news-summary/SKILL.md)、[wechat-ui-sender](wechat-ui-sender/SKILL.md) |
 | Flutter | [flutter-implementation](flutter-skills/flutter-implementation/SKILL.md)、[flutter-add-widget-test](flutter-skills/flutter-add-widget-test/SKILL.md)、[flutter-improve-design](flutter-skills/flutter-improve-design/SKILL.md)、[flutter-motion](flutter-skills/flutter-motion/SKILL.md) |
 | 测试 | [run-tests](dotnet-skills/test-skills/run-tests/SKILL.md)、[test-tagging](dotnet-skills/test-skills/test-tagging/SKILL.md)、[test-gap-analysis](dotnet-skills/test-skills/test-gap-analysis/SKILL.md)、[test-anti-patterns](dotnet-skills/test-skills/test-anti-patterns/SKILL.md)、[find-untested-sources](dotnet-skills/test-skills/find-untested-sources/SKILL.md)、[webapp-testing](test-skills/webapp-testing/SKILL.md)、[vue-testing-best-practices](frontend-skills/vue-testing-best-practices/SKILL.md)、[browser-walkthrough](test-skills/browser-walkthrough/SKILL.md) |
 | Python 后端 | [python-backend-howto](python-skills/python-backend-howto/SKILL.md) |
@@ -27,7 +28,7 @@
 
 ## 如何选用
 
-- `grill-me` 保持原有软件项目预选，适用于主动挑战方案假设。方向尚未明确时再用 `brainstorming` 比较方案。澄清和确认按已有项目规则处理。
+- `brainstorming` 用于探索方向和长期取舍，软件项目默认勾选。已有方案需压力测试时用 `grill-me`，需要实测再选 `empirical-research`。三个技能均可独立使用。
 - `run-tests` 自带[平台识别](dotnet-skills/test-skills/run-tests/references/platform-detection.md)和[筛选语法](dotnet-skills/test-skills/run-tests/references/filter-syntax.md)。`test-tagging`、`test-gap-analysis` 和 `test-anti-patterns` 各自导入时都会带上[语言索引及 11 份资料](dotnet-skills/test-skills/_shared/test-analysis.md)。维护源仅保留一份，直接复制源目录时需同时将 `_shared/` 内容放入对应技能的 `references/`。
 - 纯 .NET 类库、Worker 和 MAUI 可按需手选 `aspnet-core` 和 `azrng-efcore`。Web 宿主与数据访问按项目实际依赖判断。
 
@@ -89,9 +90,9 @@ GitHub：https://github.com/nishuzumi/show-me-you-want-skill
 
 GitHub：https://github.com/nutlope/hallmark
 
-#### ui-ux-pro-max
+#### ui-design-review
 
-手选配色、交互、字体和图表等资料，含[已有项目改造清单](ui-skills/ui-ux-pro-max/references/redesign-existing-projects.md)。旧配方中的 `redesign-existing-projects` 自动迁移到此入口。
+手选配色、交互、字体和图表等资料，含[已有项目改造清单](ui-skills/ui-design-review/references/redesign-existing-projects.md)。另有[真实任务走查](ui-skills/ui-design-review/references/task-review.md)。旧配方中的 `ui-ux-pro-max` 和 `redesign-existing-projects` 迁移到此入口。
 
 GitHub：https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 
@@ -175,7 +176,15 @@ GitHub：https://github.com/dotnet/wpf
 
 需求尚未确定时探索方案、比较取舍并明确验收条件。已有明确实施范围时沿用项目流程。
 
-在线安装：`openclaw skills install tlreal/core-brainstorming`
+软件项目默认勾选，可取消。按需用真实的冲突场景确定长期设计原则。没有安装技能时，规则仍要求说明取舍。
+
+#### empirical-research
+
+手动选择。验证关键假设、决定方案是否值得投入时，先查现有数据，再做最小对照。涉及速度、成本或质量时按需查看[数字复核](empirical-research/references/measurement.md)。
+
+#### writer
+
+用于普通中文非虚构写作，也保留公众号工作流。旧配方中的 `wechat-writer` 迁至此入口。按[表达诊断](writing-skills/writer/references/tone.md)复核模板腔。可选脚本 `python scripts/tone.py 原稿.md` 在技能目录中运行，仅用 Python 3 标准库。
 
 ### 游戏开发
 
@@ -265,7 +274,7 @@ GitHub：https://github.com/kociden/sakurai-skill
 
 排版可手选 [baoyu-markdown-to-html](writing-skills/baoyu-markdown-to-html/SKILL.md)，用 Bun 在本地生成 HTML，首次需要安装锁定依赖，不代发文章。
 
-仅预选 [wechat-writer](writing-skills/wechat-writer/SKILL.md)。可从一句想法、生活经历、读书笔记、语音转写或旧稿写起，支持[随笔、观点、科普、教程、评论和复盘等体裁](writing-skills/wechat-writer/references/genres.md)。可单独选题、改稿、拟标题与摘要、[检查模板化表达](writing-skills/wechat-writer/references/edit.md)和[学习作者改动](writing-skills/wechat-writer/references/voice.md)。[拆解优秀文章](writing-skills/wechat-writer/references/article-analysis.md)和[账号运营复盘](writing-skills/wechat-writer/references/operations.md)也从这里进入。写作前可参考项目内已确认的 `文风.md`，不要求先建档。介绍具体项目时再按需读专项参考。独立使用，无需安装 WeWrite CLI 或配置公众号凭证。虚构小说沿用 `fiction-writer`。
+仅预选 [writer](writing-skills/writer/SKILL.md)。可从一句想法、生活经历、读书笔记、语音转写或旧稿写起，支持[随笔、观点、科普、教程、评论和复盘等体裁](writing-skills/writer/references/genres.md)。可单独选题、改稿、拟标题与摘要、[检查模板化表达](writing-skills/writer/references/edit.md)和[学习作者改动](writing-skills/writer/references/voice.md)。[拆解优秀文章](writing-skills/writer/references/article-analysis.md)和[账号运营复盘](writing-skills/writer/references/operations.md)也从这里进入。写作前可参考项目内已确认的 `文风.md`，不要求先建档。介绍具体项目时再按需读专项参考。独立使用，无需安装 WeWrite CLI 或配置公众号凭证。虚构小说沿用 `fiction-writer`。
 
 #### 插画与表情
 

@@ -15,7 +15,7 @@ description: "AwAUI 纯 C# 自绘桌面 UI 开发与验证指南（.NET 10/11 + 
 - 桌面自动化验证：CI / 无人值守下跑真服务冒烟、截 UI 图、注入按键，全程不劫持用户鼠标键盘
 - 排查 `CS0029`（lambda 参数 `_` 遮蔽弃元）、`IsSupported=false` 平台能力缺失
 
-**范围外**：业务分层（ViewModel/Service/Repository 怎么摆）归 onion-architecture skill；Avalonia（XAML 系 .NET 桌面）归 avalonia skill——两者同为 .NET 自绘桌面但形态完全不同（XAML + 绑定 vs 纯 C# + CSS），API 严禁互套；Web 前端归 frontend-design / ui-ux-pro-max。
+**范围外**：业务分层（ViewModel/Service/Repository 怎么摆）归 onion-architecture skill；Avalonia（XAML 系 .NET 桌面）归 avalonia skill——两者同为 .NET 自绘桌面但形态完全不同（XAML + 绑定 vs 纯 C# + CSS），API 严禁互套；Web 前端归 frontend-design / ui-design-review。
 
 ## 工作原则
 

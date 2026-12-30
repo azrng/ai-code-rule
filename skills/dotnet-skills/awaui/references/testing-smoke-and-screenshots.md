@@ -37,7 +37,7 @@ g.ReleaseHdc();
 bmp.Save(outPath, Imaging.ImageFormat.Png);
 ```
 
-4. 读图评审 UI（对照 ui-ux-pro-max / HIG 口径），完事 `Stop-Process` 收掉演示实例。
+4. 读图评审 UI（对照 ui-design-review / HIG 口径），完事 `Stop-Process` 收掉演示实例。
 
 PowerShell 内嵌 C# 注意：脚本文件 UTF-8 保存；`Add-Type @" … "@` 里别用 `@'` 单引号混排；输出中文经控制台会乱码——**把结果写 UTF-8 文件再读**，不要靠 stdout。
 

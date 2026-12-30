@@ -1,6 +1,6 @@
 # Quick Reference §4-§10 (Style / Layout / Typography / Animation / Forms / Navigation / Charts)
 
-> Split from SKILL.md. The CRITICAL §1-§3 stay in SKILL.md. Read the relevant section when selecting styles (§4), building responsive layout (§5), setting type/color tokens (§6), wiring animation (§7), building forms/feedback (§8), designing navigation (§9), or adding charts (§10). Each bullet id is queryable via `--domain ux` / `style` / `typography` / `color` / `chart`.
+> 前三节见[无障碍、交互与性能](quick-reference-1-3.md)。 Read the relevant section when selecting styles (§4), building responsive layout (§5), setting type/color tokens (§6), wiring animation (§7), building forms/feedback (§8), designing navigation (§9), or adding charts (§10). Each bullet id is queryable via `--domain ux` / `style` / `typography` / `color` / `chart`.
 
 ### 4. Style Selection (HIGH)
 

@@ -1,8 +1,8 @@
 {
   "note": "维度组合配方：wizard.steps 定义维度空间，components / constraints / compatibilityCases 是组合事实来源，modules 与 families 提供公共装配。schema_version 是配方结构版本，规则版本见 vars。",
   "vars": {
-    "version": "3.52.1",
-    "last_updated": "2026-12-27"
+    "version": "3.53.0",
+    "last_updated": "2026-12-30"
   },
   "schema_version": 3,
   "line_ending": "LF",
@@ -46,7 +46,7 @@
     { "id": "wechat-sticker-pack", "desc": "制作微信动态表情、检查 GIF 与含义词、准备专辑投稿资料", "group": "插画与表情" },
     { "id": "personal-tutor", "desc": "根据学习记录设计练习、批改作业并核查独立掌握情况", "group": "教育与个人学习", "when": { "form": "education" } },
     { "id": "fiction-writer", "desc": "创作与修订小说，规划长篇分卷，追踪章节、伏笔和日更进度", "group": "小说与故事创作", "when": { "form": ["fiction", "xiaohongshu-comic"] } },
-    { "id": "wechat-writer", "desc": "撰写和审校公众号文章，学习文风、拆解好文并复盘账号运营", "group": "微信公众号创作", "when": { "form": "wechat" } },
+    { "id": "writer", "desc": "写作与审校中文文章，诊断模板腔、学习文风并复盘公众号运营", "group": "文章写作", "when": { "form": "wechat" }, "replaces": ["wechat-writer"] },
     { "id": "baoyu-article-illustrator", "desc": "为定稿选择正文配图位置并设计系列插图", "group": "插画与表情" },
     { "id": "baoyu-cover-image", "desc": "为文章设计封面和缩略图，检查文字和裁切", "group": "插画与表情" },
     { "id": "baoyu-infographic", "desc": "将原始资料整理为有数据依据的独立信息图", "group": "插画与表情" },
@@ -72,7 +72,7 @@
     { "id": "vue-best-practices", "desc": "处理 Vue 3 响应式、组件边界、状态与渲染性能", "group": "前端工程", "when": { "frontend": "vue" } },
     { "id": "frontend-design", "desc": "为新页面和组件设计有辨识度的前端界面", "group": "前端 / UI", "when": { "form": ["web", "desktop"] } },
     { "id": "design-taste-frontend", "desc": "优化官网、落地页的视觉风格、排版和动效", "group": "前端 / UI" },
-    { "id": "ui-ux-pro-max", "desc": "检索配色、字体和交互资料，审查并改造已有界面", "group": "前端 / UI", "replaces": ["redesign-existing-projects"] },
+    { "id": "ui-design-review", "desc": "审查和改造界面，验证异常恢复、文案与无障碍，检索设计资料", "group": "前端 / UI", "replaces": ["ui-ux-pro-max", "redesign-existing-projects"] },
     { "id": "apple-design", "desc": "参考 Apple 设计规范审查前端页面与移动端体验", "group": "前端 / UI", "when": [{ "form": ["web", "static", "mobile"] }, { "form": "desktop", "frontend": ["react", "vue"] }] },
     { "id": "hallmark", "desc": "点名 Hallmark 时为网站制定风格或审查页面", "group": "前端 / UI" },
     { "id": "design-mobile-apps", "desc": "为 React 移动端使用 Sleek 设计或还原界面", "group": "前端 / UI", "when": { "form": "web", "frontend": "react" } },
@@ -90,7 +90,8 @@
     { "id": "flutter-motion", "desc": "设计 Flutter 转场、手势反馈和无障碍动效", "group": "Flutter", "when": { "frontend": "flutter" } },
     { "id": "grill-me", "desc": "通过连续追问检验方案假设，找出遗漏的决策", "group": "通用工具", "when": { "form": ["backend-only", "library", "web", "desktop", "daemon", "mobile", "static", "general"] } },
     { "id": "systematic-debugging", "desc": "系统排查缺陷和测试失败，定位根因后修复", "group": "通用工具" },
-    { "id": "brainstorming", "desc": "探索尚未定型的需求，比较多种方案和取舍", "group": "通用工具" },
+    { "id": "brainstorming", "desc": "探索需求、比较方案，明确项目在目标冲突时的取舍", "group": "通用工具", "when": { "form": ["backend-only", "library", "web", "desktop", "daemon", "mobile", "static", "general", "game"] } },
+    { "id": "empirical-research", "desc": "用最小对照实验验证方案、性能或效果主张，说明依据和局限", "group": "通用工具" },
     { "id": "skill-creator", "desc": "创建或改进技能，组织指令、脚本和参考资料", "group": "通用工具" },
     { "id": "smyw", "desc": "生成可标注的网页原型，预览页面、交互和接口变更", "group": "通用工具" },
     { "id": "human-first-kiss-engineering", "desc": "简化系统设计和代码结构，减少过度工程", "group": "通用工具" },

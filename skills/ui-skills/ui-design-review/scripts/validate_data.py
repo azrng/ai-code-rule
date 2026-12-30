@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Data integrity guardrail for ui-ux-pro-max. Stdlib-only, no pytest dependency,
-so it can run as a standalone pre-publish/CI check:
+界面设计审查数据完整性检查，只依赖标准库，可独立运行。
 
     python validate_data.py
 

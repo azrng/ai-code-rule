@@ -65,4 +65,4 @@ public sealed class MyApplication : Application
 
 - 桌面宿主：`AwAUI.Desktop.App`（含 Windows/macOS/Linux 三后端，构建按 RID 只留目标平台）。
 - 按需扩展：`AwAUI.Controls.DataGrid`、`AwAUI.Charts`、`AwAUI.Icons.Lucide`（图标）、`AwAUI.Extensions.Hosting`（宿主集成，内含 SynchronizationContext 适配）。
-- 图标纪律：结构性图标用 Lucide 图标库或自绘，不用 emoji 字符当结构图标（文本状态前缀 ☑/✎ 一类可接受，评审时按 ui-ux-pro-max 口径）。
+- 图标纪律：结构性图标用 Lucide 图标库或自绘，不用 emoji 字符当结构图标（文本状态前缀 ☑/✎ 一类可接受，评审时按 ui-design-review 口径）。

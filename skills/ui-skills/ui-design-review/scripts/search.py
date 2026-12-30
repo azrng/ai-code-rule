@@ -48,10 +48,10 @@ def format_output(result, full=False):
 
     output = []
     if result.get("stack"):
-        output.append("## UI Pro Max Stack Guidelines")
+        output.append("## UI Design Review Stack Guidelines")
         output.append(f"**Stack:** {result['stack']} | **Query:** {result['query']}")
     else:
-        output.append("## UI Pro Max Search Results")
+        output.append("## UI Design Review Search Results")
         domain_note = result['domain']
         if result.get("auto_detected"):
             domain_note += " (auto-detected"
@@ -94,7 +94,7 @@ def format_output(result, full=False):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="UI Pro Max Search")
+    parser = argparse.ArgumentParser(description="UI Design Review Search")
     parser.add_argument("query", help="Search query")
     parser.add_argument("--domain", "-d", choices=list(CSV_CONFIG.keys()), help="Search domain")
     parser.add_argument("--stack", "-s", choices=AVAILABLE_STACKS, help=f"Stack-specific search. Available: {', '.join(AVAILABLE_STACKS)}")

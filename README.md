@@ -39,7 +39,7 @@
 | 视频创作 | `video-AGENTS.md` | `anime-video-director` |
 | 教育与个人学习 | `education-AGENTS.md` | `personal-tutor` |
 | 小说与故事创作 | `fiction-AGENTS.md` | `fiction-writer` |
-| 微信公众号创作 | `wechat-AGENTS.md` | `wechat-writer` |
+| 微信公众号创作 | `wechat-AGENTS.md` | `writer` |
 
 选择「小红书创作」后，写笔记可直接交稿，写小说读小说子规则，制作漫画才读漫画子规则。保留原有的 `xiaohongshu-comic` 配方标识。已有项目可在「管理 Skills」中补选 `fiction-writer` 和 `cross-platform-rewrite`。
 
@@ -47,7 +47,9 @@
 
 旧配方中单独勾选的科普和喜剧技能在升级或重放时合并到 `comic-story-master`。交互升级会列出可清理的旧目录，确认没有需要保留的本地修改后再勾选。命令行不会删除这些目录。
 
-选择「微信公众号创作」后，可以直接给 [wechat-writer](skills/writing-skills/wechat-writer/SKILL.md) 一句话、随手记的素材或一份旧稿。例如“围绕为什么越忙越想整理书桌写一篇轻松的公众号随笔”，或“把这段语音转写整理成读书分享，保留我不认同作者的那部分”。也可以在已有项目中单独导入该技能。
+选择「微信公众号创作」后，可以直接给 [writer](skills/writing-skills/writer/SKILL.md) 一句话、随手记的素材或一份旧稿。例如“围绕为什么越忙越想整理书桌写一篇轻松的公众号随笔”，或“把这段语音转写整理成读书分享，保留我不认同作者的那部分”。也可以在已有项目中单独导入该技能，处理普通文章和去 AI 味审稿。
+
+软件项目默认勾选 `brainstorming`，可取消。需要对照验证再选 `empirical-research`，界面审查与设计资料检索选 `ui-design-review`。从旧版升级时，配方记录的 `wechat-writer`、`ui-ux-pro-max` 分别迁至 `writer`、`ui-design-review`。旧目录按残留清单核对，本地修改或自行安装的第三方版本请保留。
 
 选择「教育与个人学习」后可以直接要求“根据最近的错题安排一节 15 分钟的短课，学生题与家长答案分开”。选择「小说与故事创作」后可以要求“读完前两章，只修正第三章提前泄露的线索，其他场景保持原样”。学习档案和章节按实际任务建立，生成规则时不会预填个人资料或故事内容。
 

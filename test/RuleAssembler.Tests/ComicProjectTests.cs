@@ -83,7 +83,7 @@ public sealed class ComicProjectTests
             ["video"] = ["anime-video-director"],
             ["education"] = ["personal-tutor"],
             ["fiction"] = ["fiction-writer"],
-            ["wechat"] = ["wechat-writer"]
+            ["wechat"] = ["writer"]
         };
 
         foreach (var (form, ids) in expected)
@@ -140,8 +140,8 @@ public sealed class ComicProjectTests
     }
 
     [Theory]
-    [InlineData("wechat-writer", "references/operations.md")]
-    [InlineData("wechat-writer", "references/article-analysis.md")]
+    [InlineData("writer", "references/operations.md")]
+    [InlineData("writer", "references/article-analysis.md")]
     [InlineData("xiaohongshu-content", "references/search-intent.md")]
     public void 平台专项参考随原写作技能导入(string id, string reference)
     {
