@@ -53,9 +53,7 @@ project-root/
 │   ├── package.json
 │   ├── vite.config.ts
 │   └── tsconfig.json
-├── doc/
-│   ├── design/
-│   └── requirement.md
+├── doc/                 # 从 doc/index.md 导航需求与设计 <!-- if-feature: doc -->
 ├── build/                     # Wails 构建配置
 │   └── windows/               # Windows 图标等资源
 ├── wails.json                 # Wails 项目配置

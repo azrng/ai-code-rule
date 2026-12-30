@@ -91,9 +91,7 @@ project-root/
 ├── assets/
 │   ├── images/              # 图片资源
 │   └── favicon.ico          # 应用图标
-├── doc/
-│   ├── design/
-│   └── requirement.md
+├── doc/                 # 从 doc/index.md 导航需求与设计 <!-- if-feature: doc -->
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── GEMINI.md

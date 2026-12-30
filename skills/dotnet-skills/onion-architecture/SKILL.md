@@ -80,7 +80,7 @@ description: "用于多项目 .NET 洋葱架构，确定 Azrng 各层职责、�
 5. **Application/ProductManager/ProductAppService.cs** — 实现类加 `IScopedDependency`（自动注册），注入 `IBaseRepository<Product>`，写查询/校验/CRUD；成功 `return dto`，业务失败 `throw new ParameterException(msg)`，资源不存在 `if (entity is null) throw new NotFoundException(msg)`；列表用 `WhereIfNotNullOrWhiteSpace` + `ToPageListAsync` + `GetQueryPageResult<T>`。`is null` 检查会被编译器原生流分析收窄，后续代码直接使用实体；不要写 `entity = entity!` 自赋值（CS1717）和 `var required = entity!` 中间变量（侵入方法体、可读性差），也不要依赖 `NotFoundException.ThrowIfNull`（包未标注 `[NotNull]`，不产生流分析收窄；若坚持使用，只能在成员访问处补 `entity!.Xxx` 断言）。
 6. **Service/Controllers/ProductController.cs** — 注入 `IProductAppService`，每个 action 一行转发（块体 + `return`，不用表达式体）。无需手写 `AddScoped`（扫描注册自动完成）。
 
-> 配置类由 DbContext 的 `ApplyConfigurationsFromAssembly(当前程序集)` 自动扫描应用；新增实体只需在 DbContext 加 `DbSet` + 写一个 `{Entity}Etc.cs` 配置类。如用 SQL 脚本迁移，在 `Service/wwwroot/MigrationSql/` 增版本脚本（详见 azrng-efcore skill）。
+> 配置类由 DbContext 的 `ApplyConfigurationsFromAssembly(当前程序集)` 自动扫描应用；新增实体只需在 DbContext 加 `DbSet` + 写一个 `{Entity}Etc.cs` 配置类。如用 SQL 脚本迁移，在 `Service/MigrationSql/` 增版本脚本（详见 azrng-efcore skill）。
 
 ## 命名约定
 
@@ -140,7 +140,7 @@ description: "用于多项目 .NET 洋葱架构，确定 Azrng 各层职责、�
 骨架阶段就位、不依赖业务实体是否已存在的能力，核对时不要以「还没有业务代码」为由延后：
 
 1. **Core.csproj 显式引用 `Azrng.Core`**：Core 项目直接声明架构允许且实际使用的基础包，不依赖 `IDomain → Common.EFCore → Azrng.Core` 的传递引用（传递可达是 Application 层的口径，见 layer-responsibilities.md）；包版本以当前解决方案还原结果为准。
-2. **SQL 迁移骨架（含迁移锁）**：Service 引用 `Azrng.SqlMigration`、建 `wwwroot/MigrationSql/` 目录、`RegisterServices` 内完成 `AddSqlMigrationService(...).AddAutoMigration()` 装配（模板见 `references/layer-responsibilities.md → Program.cs 与 Startup.cs 分工`）——迁移框架属数据层骨架能力，无业务 SQL 也要接好。多副本部署默认挂迁移锁（已用 Redis 则 `AddRedisLockProvider`，无则 `AddDbLockProvider(同库连接串)`；`LockAsync` 返回 null 须 `?? throw`，等待超时显式传长如 5 分钟；用户明确单实例且不扩副本可省——细则见 azrng-efcore skill「SQL 脚本迁移」）。
+2. **SQL 迁移骨架（含迁移锁）**：Service 引用 `Azrng.SqlMigration`、建 `MigrationSql/` 目录、`RegisterServices` 内完成 `AddSqlMigrationService(...).AddAutoMigration()` 装配（模板见 `references/layer-responsibilities.md → Program.cs 与 Startup.cs 分工`）——迁移框架属数据层骨架能力，无业务 SQL 也要接好。多副本部署默认挂迁移锁（已用 Redis 则 `AddRedisLockProvider`，无则 `AddDbLockProvider(同库连接串)`；`LockAsync` 返回 null 须 `?? throw`，等待超时显式传长如 5 分钟；用户明确单实例且不扩副本可省——细则见 azrng-efcore skill「SQL 脚本迁移」）。
 3. **Startup 显式构造函数**：`Startup` 不用主构造函数，按模板写显式构造函数（与生成规则的主构造函数禁令一致，Startup 不豁免）。
 4. **`showJwtToken` 默认关闭**：未配置认证时不开启（见上方 Swagger 小节）。
 5. **涉及登录 / 认证时按「认证与授权（JWT）」节装配**：包选型 `Azrng.AspNetCore.Authentication.JwtBearer`、`IBearerAuthService` 发 token、`FallbackPolicy` 全局兜底授权（无认证需求的项目跳过，授权兜底策略也可先行装配——匿名端点显式 `[AllowAnonymous]` 即可）。

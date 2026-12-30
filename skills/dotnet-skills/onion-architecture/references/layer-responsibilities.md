@@ -478,7 +478,7 @@ public class AppDbContext : DbContext
 ```
 
 ### Service（入口/组装层）
-**放**：`Controllers`、`HostedServices/`（BackgroundService 后台任务，仅调度）、`Program.cs`（宿主生命周期）、`Startup.cs`（DI 装配 + 中间件管道）、`appsettings`、`wwwroot/index.html`、`wwwroot/MigrationSql/`、安全/过滤器。
+**放**：`Controllers`、`HostedServices/`（BackgroundService 后台任务，仅调度）、`Program.cs`（宿主生命周期）、`Startup.cs`（DI 装配 + 中间件管道）、`appsettings`、`wwwroot/index.html`、`MigrationSql/`、安全/过滤器。
 **不放**：EF 查询、业务校验、`IBaseRepository` 注入。
 **依赖**：Application、EntityFramework、Storage。Service 是组合根，负责注册存储实现、数据库、迁移、Swagger 和中间件。
 
@@ -683,12 +683,11 @@ public sealed class Startup
         // CORS：默认放开任意来源（仅开发联调，开箱即用）；生产按需改 AddCorsByOrigins 读配置白名单
         services.AddAnyCors();
 
-        // 迁移锁：多副本部署默认装配（单实例且不扩副本可省）；无 Redis 用同库 PG 锁
+        // 迁移锁：多副本部署默认装配（用户明确单实例且不扩副本可省）；无 Redis 用同库 PG 锁
         services.AddDbLockProvider(_configuration.GetConnectionString("DefaultConnection")!);
 
         var migrationSqlPath = Path.Combine(
             _environment.ContentRootPath,
-            "wwwroot",
             "MigrationSql");
         services.AddSqlMigrationService("default", options =>
         {
@@ -725,7 +724,7 @@ public sealed class Startup
 
 > 控制器直接转发 AppService 返回的 `Task<T>`，无需 `Ok()` 包装——`CustomResultPackFilter` 自动把 `Task<T>` 的结果包成 `ResultModel<T>`（含 isSuccess/isFailure/code/message/data/errors）。错误路径在 AppService 里 `throw new ParameterException(msg)`，由 `app.UseGlobalException()` 兜底。
 
-Service 中如需提供 `wwwroot/index.html` 联调页，在 `MapControllers()` 前调用 `app.UseDefaultFiles()` 和 `app.UseStaticFiles()`。SQL 迁移脚本放在 `Service/wwwroot/MigrationSql/`，代码通过 `ContentRootPath` 组合出绝对路径。
+Service 中如需提供 `wwwroot/index.html` 联调页，在 `MapControllers()` 前调用 `app.UseDefaultFiles()` 和 `app.UseStaticFiles()`。SQL 迁移脚本放在 `Service/MigrationSql/`，不得映射到静态根。`Service.csproj` 显式声明 `<Content Include="MigrationSql/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />`，运行时从 `ContentRootPath` 解析。
 
 ### Swagger 与静态文件装配
 
@@ -840,4 +839,4 @@ Storage           → Core, EntityFramework                 ← 可选（文件/
 | 6 | `Service/Controllers/OrderController.cs` | Service | 瘦控制器，一行转发 `Task<T>`（块体 + return，不写 `Ok()`） |
 | 7 | `Service/Program.cs` + `Service/Startup.cs` | Service | `Program.cs` 只保留宿主生命周期；`Startup.RegisterServices` 放 `RegisterBusinessServices`、结果过滤器等 DI 注册，`Startup.SetupMiddlewares` 放 `app.UseGlobalException()` 等管道配置 |
 
-新增实体在 DbContext 加 `DbSet` + 写 `{Entity}Etc.cs` 配置类，`ApplyConfigurationsFromAssembly` 自动扫描。若用 SQL 脚本迁移，装 `Azrng.SqlMigration` 包 + 加 `Service/wwwroot/MigrationSql/x.x.x.sql`（详见 azrng-efcore「SQL 脚本迁移」）。
+新增实体在 DbContext 加 `DbSet` + 写 `{Entity}Etc.cs` 配置类，`ApplyConfigurationsFromAssembly` 自动扫描。若用 SQL 脚本迁移，装 `Azrng.SqlMigration` 包 + 加 `Service/MigrationSql/x.x.x.sql`（详见 azrng-efcore「SQL 脚本迁移」）。

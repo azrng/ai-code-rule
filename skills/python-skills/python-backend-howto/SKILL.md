@@ -7,6 +7,65 @@ description: "Python 后端（FastAPI + SQLAlchemy + uv）操作手册：uv 包�
 
 分层约束与选型基线（职责边界、依赖方向、命名、异常体系表）由项目 `backend-AGENTS.md` 约束；本技能提供具体代码模板与命令序列，按需取用。
 
+## FastAPI 后端目录示例
+
+以下仅展开源码、迁移与测试目录。全栈组合按项目规则放在后端根下，无数据库时省略数据库相关文件和迁移目录。文档和部署资产按项目启用的规则维护。
+
+```
+project/
+├── app/
+│   ├── __init__.py
+│   ├── main.py                 # FastAPI 应用入口
+│   ├── config.py               # 配置管理（pydantic-settings）
+│   ├── database.py             # 数据库引擎和会话管理（可选，无数据库时移除）
+│   ├── dependencies.py         # 全局依赖注入
+│   ├── exceptions.py           # 自定义异常类
+│   ├── middleware/              # 中间件
+│   │   ├── __init__.py
+│   │   ├── error_handler.py    # 全局异常处理
+│   │   └── logging.py          # 请求日志中间件
+│   ├── api/                    # API 路由
+│   │   ├── __init__.py
+│   │   ├── v1/
+│   │   │   ├── __init__.py
+│   │   │   └── router.py       # v1 路由注册
+│   │   └── deps.py             # API 层公共依赖
+│   ├── services/               # 业务逻辑层
+│   │   ├── __init__.py
+│   │   └── interfaces/         # 服务接口（Protocol）
+│   │       └── __init__.py
+│   ├── models/                 # SQLAlchemy 数据模型（可选，无数据库时移除）
+│   │   ├── __init__.py
+│   │   ├── base.py             # 模型基类
+│   │   └── entities/           # 数据库实体
+│   │       └── __init__.py
+│   ├── schemas/                # Pydantic 模型（DTO）
+│   │   ├── __init__.py
+│   │   ├── base.py             # 基础 Schema
+│   │   ├── requests/           # 请求模型
+│   │   │   └── __init__.py
+│   │   └── responses/          # 响应模型
+│   │       └── __init__.py
+│   ├── repositories/           # 数据访问层（可选，无数据库时移除）
+│   │   ├── __init__.py
+│   │   └── base.py             # 通用 Repository
+│   ├── cache/                  # 缓存层
+│   │   ├── __init__.py
+│   │   └── redis.py            # Redis 缓存实现
+│   └── utils/                  # 工具函数
+│       ├── __init__.py
+│       └── helpers.py
+├── migrations/                 # Alembic 迁移文件（可选，无数据库时移除）
+│   ├── env.py
+│   ├── alembic.ini
+│   └── versions/
+└── tests/                      # 测试目录
+    ├── conftest.py             # 测试 fixtures
+    ├── unit/
+    ├── integration/
+    └── e2e/
+```
+
 ## uv 包管理
 
 ```bash

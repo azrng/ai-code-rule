@@ -1,0 +1,5 @@
+- `Azrng.SqlMigration` 脚本置于宿主 `MigrationSql/`，不得放在 `wwwroot/` 或任何静态服务根下。`wwwroot` 仅放前端静态资源。
+- 宿主 csproj 必须显式声明 `<Content Include="MigrationSql/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />`（按实际相对路径调整），不依赖 `None` 或隐式复制。运行时从 `ContentRootPath` 解析脚本根。
+- 仅用点分数字版本名（不含描述） `版本号.sql` 或 `版本号.txt`（如 `1.0.0.sql`，`VersionPrefix = string.Empty`）。`AddSqlMigrationService(...).AddAutoMigration()` 启动时按版本顺序只跑未应用脚本，包自动记版本日志。已应用脚本不可改，变更新增更高版本。
+- 空库引导必须用全新空库真实启动 smoke 验收。创建版本日志表前必须备齐所需 schema（含日志表所在 schema）。启动即建日志表时由部署初始化创建，不可依赖首个迁移。首个或基线脚本建基表，增量脚本只做增量。
+- 涉及数据的高风险结构变更建议备回滚脚本并记录恢复方式。

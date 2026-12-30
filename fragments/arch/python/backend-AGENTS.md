@@ -22,27 +22,13 @@ dependencies: [agents-root]
 
 ### 核心框架
 
-- **Python 3.12+**，使用类型注解（type hints）
-- **FastAPI** 作为 Web 框架，基于 ASGI（推荐 Uvicorn 作为服务器）
-- **Pydantic V2** 用于数据验证和序列化
-- **SQLAlchemy 2.0+**（异步模式）作为 ORM，配合 Alembic 进行数据库迁移（**可选**，无数据库需求的项目不使用）
+- Python 3.12+ 配类型注解。FastAPI（`fastapi`）运行于 ASGI，推荐 `uvicorn[standard]`。Pydantic V2（`pydantic`）做校验与序列化。
+- 仅需数据库时用异步 SQLAlchemy 2.0+（`sqlalchemy[asyncio]`）和 Alembic（`alembic`）。
 
 ### 常用库
 
-| 用途 | 库 | 说明 |
-|------|----|------|
-| Web 框架 | `fastapi` | 异步高性能 API 框架 |
-| ASGI 服务器 | `uvicorn[standard]` | 生产级 ASGI 服务器 |
-| ORM | `sqlalchemy[asyncio]`（可选） | 异步 ORM |
-| 数据库迁移 | `alembic`（可选） | 数据库版本管理 |
-| 数据验证 | `pydantic` | 请求/响应模型验证 |
-| Redis | `redis[hiredis]`（可选） | 缓存与消息队列 |
-| HTTP 客户端 | `httpx` | 异步 HTTP 客户端 |
-| 任务队列 | `celery[redis]`（可选） | 异步任务处理 |
-| 日志 | `loguru` | 结构化日志 |
-| 配置管理 | `pydantic-settings` | 环境变量与配置管理 |
-| 测试 | `pytest` + `pytest-asyncio` + `httpx` | 异步测试支持 |
-| 代码质量 | `ruff` | Linter + Formatter（替代 flake8、isort、black） |
+- 异步 HTTP 用 `httpx`，结构化日志用 `loguru`，环境与配置用 `pydantic-settings`。按需用 `redis[hiredis]` 做缓存与消息队列、`celery[redis]` 做异步任务。
+- 测试用 `pytest`、`pytest-asyncio` 和 `httpx`。检查和格式化用 `ruff` 取代 flake8、isort、black。
 
 ### 包管理
 
@@ -69,73 +55,13 @@ asyncpg 时间语义约定：
 
 ## 项目结构
 
-```
-project/
-├── app/
-│   ├── __init__.py
-│   ├── main.py                 # FastAPI 应用入口
-│   ├── config.py               # 配置管理（pydantic-settings）
-│   ├── database.py             # 数据库引擎和会话管理（可选，无数据库时移除）
-│   ├── dependencies.py         # 全局依赖注入
-│   ├── exceptions.py           # 自定义异常类
-│   ├── middleware/              # 中间件
-│   │   ├── __init__.py
-│   │   ├── error_handler.py    # 全局异常处理
-│   │   └── logging.py          # 请求日志中间件
-│   ├── api/                    # API 路由
-│   │   ├── __init__.py
-│   │   ├── v1/
-│   │   │   ├── __init__.py
-│   │   │   └── router.py       # v1 路由注册
-│   │   └── deps.py             # API 层公共依赖
-│   ├── services/               # 业务逻辑层
-│   │   ├── __init__.py
-│   │   └── interfaces/         # 服务接口（Protocol）
-│   │       └── __init__.py
-│   ├── models/                 # SQLAlchemy 数据模型（可选，无数据库时移除）
-│   │   ├── __init__.py
-│   │   ├── base.py             # 模型基类
-│   │   └── entities/           # 数据库实体
-│   │       └── __init__.py
-│   ├── schemas/                # Pydantic 模型（DTO）
-│   │   ├── __init__.py
-│   │   ├── base.py             # 基础 Schema
-│   │   ├── requests/           # 请求模型
-│   │   │   └── __init__.py
-│   │   └── responses/          # 响应模型
-│   │       └── __init__.py
-│   ├── repositories/           # 数据访问层（可选，无数据库时移除）
-│   │   ├── __init__.py
-│   │   └── base.py             # 通用 Repository
-│   ├── cache/                  # 缓存层
-│   │   ├── __init__.py
-│   │   └── redis.py            # Redis 缓存实现
-│   └── utils/                  # 工具函数
-│       ├── __init__.py
-│       └── helpers.py
-├── migrations/                 # Alembic 迁移文件（可选，无数据库时移除）
-│   ├── env.py
-│   ├── alembic.ini
-│   └── versions/
-├── tests/                      # 测试目录
-│   ├── conftest.py             # 测试 fixtures
-│   ├── unit/
-│   ├── integration/
-│   └── e2e/
-├── doc/                        # 文档目录
-│   ├── requirement.md          # 需求文档
-│   └── design/                 # 设计文档
-│       └── 设计文档.md
-├── .env.example                # 环境变量示例
-├── pyproject.toml              # 项目配置（PEP 621）
-├── uv.lock                    # uv 锁文件（自动生成）
-├── 部署文件                    # 按 infra-AGENTS.md 部署拓扑生成 <!-- if-feature: infra -->
-├── AGENTS.md                   # AI 代理规则
-├── CLAUDE.md                   # Claude 指针
-├── GEMINI.md                   # Gemini 指针
-├── GROK.md                     # Grok 指针
-└── TASK.md                     # 当前任务记录
-```
+- 后端根放 `.env.example`、`pyproject.toml`（PEP 621）、自动生成的 `uv.lock` 和 `tests/`（`conftest.py`、`unit/`、`integration/`、`e2e/`）。完整目录树见 python-backend-howto。
+- `app/` 及其子包保留 `__init__.py`。入口 `main.py`、配置 `config.py`、全局依赖 `dependencies.py`、异常 `exceptions.py`，中间件在 `middleware/`（`error_handler.py`、`logging.py`）。
+- `app/` 内路由注册用 `api/v1/router.py`，公共依赖用 `api/deps.py`。业务在 `services/`，接口在其 `interfaces/`。DTO 基类在 `schemas/base.py`，缓存和工具用 `cache/redis.py`、`utils/helpers.py`。
+- 仅有数据库时保留 `app/database.py`（引擎与会话）、`app/models/`（`base.py`、`entities/`）、`app/repositories/base.py` 与根下 `migrations/`（`env.py`、`alembic.ini`、`versions/`）。
+- 项目根保留 `AGENTS.md`、`CLAUDE.md`、`GEMINI.md`、`GROK.md` 和 `TASK.md`。
+- 文档从 `doc/index.md` 导航需求与设计。 <!-- if-feature: doc -->
+- 部署文件按 `infra-AGENTS.md` 拓扑生成。 <!-- if-feature: infra -->
 
 ---
 
@@ -163,46 +89,29 @@ project/
 
 ### API 路由层（Controller）
 
-- **职责**：仅处理 HTTP 请求/响应，不包含业务逻辑
-- 使用 `APIRouter` 组织路由，按版本隔离（`api/v1/`）
-- 路由函数使用 `async def`
-- 所有响应使用统一响应模型 `ResultResponse[T]`
-- 通过 `Depends` 注入服务层
-- 使用 Pydantic 模型进行请求体验证
+- 路由只处理 HTTP，不写业务。用 `APIRouter` 按版本隔离（`api/v1/`），用 `async def`、Pydantic 请求体验证与 `Depends` 服务注入。
 
 ### 服务层（Service）
 
-- **职责**：承载核心业务逻辑
-- 使用 `Protocol` 定义服务接口（Python 的结构化子类型）
-- 所有方法必须为 `async`
-- 数据传输使用 Pydantic Schema（DTO），不直接暴露 ORM 模型
-- 各层代码模板（路由 / Protocol / ORM / Schema / Repository / ResultResponse / 异常 handler / RedisProvider）见 python-backend-howto 技能；未导入技能时按上述约束与 FastAPI / SQLAlchemy 官方文档实现
+- 核心业务用 `Protocol` 定义服务接口，方法一律 `async`。传输用 Pydantic Schema（DTO），禁止直接暴露 ORM 模型。
+- 各层代码模板见 python-backend-howto，未导入时按本规则和 FastAPI / SQLAlchemy 官方文档实现。
 
 ### 数据模型（Model）
 
 #### ORM 模型（SQLAlchemy，可选）
 
-- 继承统一的 `Base` 类，包含 `id`、`created_at`、`updated_at`、`is_deleted` 字段
-- 使用声明式映射（Declarative Base）
-- 使用 `Mapped` 类型注解
-- 表名使用 snake_case
+- 声明式映射配 `Mapped`，继承含 `id`、`created_at`、`updated_at`、`is_deleted` 的统一 `Base`。
 
 #### Pydantic Schema（DTO）
 
-按用途分离 Schema：
-- `*Request` — 请求模型（创建/更新/查询参数）
-- `*Response` — 响应模型（返回给前端的数据）
-- `*Filter` — 查询过滤条件
+- 按用途拆分 `*Request`（创建、更新、查询参数）、`*Response`（返回数据）、`*Filter`（查询过滤）。
 
 ### 数据访问层（Repository，可选）
 
-- 使用 SQLAlchemy 2.0 异步查询风格（`select` / `execute`）
-- 通过 `AsyncSession` 进行数据库操作
-- 支持软删除（`is_deleted` 字段 + 查询过滤）
-- 通用 Repository 封装基础 CRUD，特定 Repository 继承扩展
+- SQLAlchemy 2.0 用 `AsyncSession` 异步执行 `select` / `execute`，按 `is_deleted` 过滤软删除。通用 Repository 封装 CRUD，专用仓储继承扩展。
 
 ### 统一响应格式
-- 所有响应统一 `ResultResponse[T]`（code / message / data），成功失败均经同一模型返回；实现模板见 python-backend-howto 技能
+- 所有路由无论成功失败均用 `ResultResponse[T]`（code / message / data）。
 
 ### 异常处理
 
@@ -238,18 +147,7 @@ FastAPI 自带 Swagger UI 和 ReDoc，确保：
 - 按 `tags` 分组管理接口
 
 ### 命名规范
-
-| 场景 | 规范 | 示例 |
-|------|------|------|
-| 文件名 | snake_case | `user_service.py` |
-| 类名 | PascalCase | `UserService` |
-| 函数/方法 | snake_case | `get_user_by_id` |
-| 变量 | snake_case | `user_count` |
-| 常量 | UPPER_SNAKE_CASE | `MAX_RETRY_COUNT` |
-| 数据库表名 | snake_case（复数） | `users`, `user_roles` |
-| 数据库列名 | snake_case | `created_at`, `is_deleted` |
-| API 路径 | kebab-case（小写复数） | `/api/v1/user-roles` |
-| 环境变量 | UPPER_SNAKE_CASE | `DATABASE_URL` |
+- 文件、函数、方法、变量、数据库表和列用 snake_case，表名用复数。类用 PascalCase，常量和环境变量用 UPPER_SNAKE_CASE。API 路径用小写复数 kebab-case（`/api/v1/user-roles`）。
 
 ### 代码组织规范
 - 一个文件只放一个主对象：路由处理、Service、Repository、ORM Model、Pydantic Schema、配置类各自独立文件，文件名与主对象一致。

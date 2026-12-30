@@ -88,9 +88,7 @@ project-root/
 │   │   ├── Program.cs                # 应用入口（主题、DI、消息循环）
 │   │   └── AssemblyInfo.cs           # 程序集信息
 │   └── AppName.sln
-├── doc/
-│   ├── design/
-│   └── requirement.md
+├── doc/                 # 从 doc/index.md 导航需求与设计 <!-- if-feature: doc -->
 ├── .gitignore
 ├── AGENTS.md
 ├── CLAUDE.md

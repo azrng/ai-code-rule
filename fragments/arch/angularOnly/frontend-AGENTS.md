@@ -91,9 +91,7 @@ project-root/
 ├── angular.json
 ├── package.json
 ├── tsconfig.json
-├── doc/
-│   ├── design/
-│   └── requirement.md
+├── doc/                 # 从 doc/index.md 导航需求与设计 <!-- if-feature: doc -->
 ├── .gitignore
 ├── AGENTS.md
 ├── CLAUDE.md

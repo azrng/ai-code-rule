@@ -88,9 +88,7 @@ project-root/
 │   │   ├── Helpers/                    # 工具类、扩展方法
 │   │   └── Program.cs                  # 应用入口（组合根、DI、主题入口）
 │   └── AppName.sln
-├── doc/
-│   ├── design/
-│   └── requirement.md
+├── doc/                 # 从 doc/index.md 导航需求与设计 <!-- if-feature: doc -->
 ├── .gitignore
 ├── AGENTS.md
 ├── CLAUDE.md

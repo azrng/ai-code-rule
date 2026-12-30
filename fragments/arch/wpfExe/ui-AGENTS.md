@@ -95,9 +95,7 @@ project-root/
 │   │   ├── App.xaml.cs               # 应用入口代码
 │   │   └── AssemblyInfo.cs           # 程序集信息
 │   └── AppName.sln
-├── doc/
-│   ├── design/
-│   └── requirement.md
+├── doc/                 # 从 doc/index.md 导航需求与设计 <!-- if-feature: doc -->
 ├── .gitignore
 ├── AGENTS.md
 ├── CLAUDE.md

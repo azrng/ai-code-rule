@@ -1,8 +1,5 @@
 ### Swagger 规范
-- 使用 `Azrng.Swashbuckle` 包，禁止直接引用 `Swashbuckle.AspNetCore`。
-- 服务注册：`services.AddDefaultSwaggerGen(title: "项目名称", showJwtToken: ...)`——`showJwtToken` 仅在认证方案就绪（已注册 JWT 认证并配置授权策略）后才传 `true`，无认证服务保持默认 `false`。`AddDefaultSwaggerGen` / `UseDefaultSwagger` 签名查包文档站分包页 <https://azrng.github.io/nuget-packages/packages/Azrng.Swashbuckle.md>（含全部重载、默认行为速查表与版本更新记录），新增包取最新稳定版即可照抄，存量锁旧版与分包页版本不同时回退该版本解包 / 源码核实
-- 中间件启用：`app.UseDefaultSwagger(onlyDevelopmentEnabled: true)`。
-- 项目必须启用 XML 文档生成：`<GenerateDocumentationFile>true</GenerateDocumentationFile>`。
-- Controller 和公开方法必须添加 XML 注释，Swagger 会自动展示；XML 注释内容统一使用中文。
-- AppService / DomainService 的方法 XML 注释按 `代码注释规范` 处理（不依赖 Swagger 自动展示，但需保证可读与可维护）。
-- 接口需通过 Swagger UI 独立验证，确保请求 / 响应结构正确。
+- 用 `Azrng.Swashbuckle`，禁止直接引用 `Swashbuckle.AspNetCore`。新增取最新稳定版，注册和中间件签名查[分包页](https://azrng.github.io/nuget-packages/packages/Azrng.Swashbuckle.md)，锁定版本不符时查该版包或源码。
+- `services.AddDefaultSwaggerGen(title: "项目名称", showJwtToken: ...)` 默认 false，仅注册 JWT 认证并配置授权策略后才可传 true。启用 `app.UseDefaultSwagger(onlyDevelopmentEnabled: true)`。
+- 必须设 `<GenerateDocumentationFile>true</GenerateDocumentationFile>`，Controller 和公开方法加中文 XML 注释供 Swagger 展示，AppService / DomainService 方法按代码注释规范执行。
+- 须通过 Swagger UI 独立验证接口请求与响应结构。

@@ -47,9 +47,7 @@ project-root/
 │       └── YourProject.csproj
 ├── tests/
 │   └── YourProject.Tests/               # 测试项目
-├── doc/
-│   ├── design/
-│   └── requirement.md
+├── doc/                 # 从 doc/index.md 导航需求与设计 <!-- if-feature: doc -->
 ├── .gitignore
 ├── AGENTS.md
 ├── CLAUDE.md
