@@ -1,3 +1,4 @@
-- 端口与 API 基址的唯一事实来源是 `design-system.yaml`（`default_ports` / `api_base_url`）：上表数值是基线默认值，与该文件不一致时以该文件为准并同步修正本文件与部署配置，不得按本文件把已定制的取值改回基线值；项目未启用设计系统时按本文件基线值执行 <!-- if-feature: design-system -->
-- 端口与 API 基址以现有部署配置与环境变量为准；新项目采用本节默认值，并保持监听、映射与前端配置一致。 <!-- unless-feature: design-system -->
-- 事实来源资格有失效条件：`meta.tech_stack` 与项目实际栈不符（栈更换后未同步）时，该文件视为过期基线、丧失唯一事实来源资格，禁止把部署配置反向同步回其取值；先按界面子规则「设计系统基线与定制」重建或修正（含 `default_ports` 键名、框架专属章节、`usage.read_order`）后再按本条执行。端口取值落地前与 Dockerfile `EXPOSE`、Compose / chart 映射实测值交叉核对，不一致时先判定哪侧失真再定向同步，不单方向盲改
+- 端口与 API 基址以栈匹配的 `design-system.yaml`（`default_ports` / `api_base_url`）为唯一事实来源。表中仅为默认值，须同步本文件和部署配置，禁止覆盖定制值。 <!-- if-feature: design-system -->
+- `meta.tech_stack` 与实际栈不符时该文件失效，禁止据此改部署。先按「设计系统基线与定制」修正或重建，含 `default_ports` 键名、框架章节和 `usage.read_order`。 <!-- if-feature: design-system -->
+- 端口与 API 基址沿用部署配置和环境变量，新项目按本节默认值，监听、映射与前端配置保持一致。 <!-- unless-feature: design-system -->
+- 落地前实测监听端口并核对部署配置。冲突时先判明失真一侧，再定向同步。

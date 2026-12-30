@@ -64,7 +64,6 @@ dependencies: [agents-root]
 
 <!-- include: shared/common/general-requirements.md -->
 
-### 基础设施测试
 <!-- include: shared/desktop/repository-regression.md -->
 - 配置绑定、迁移执行、连接初始化等关键基础设施逻辑发生变化时，应补充验证
 - 若无法做自动化测试，至少补充一次可复现的手工验证步骤

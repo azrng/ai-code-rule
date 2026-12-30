@@ -1,6 +1,6 @@
 ---
 name: python-backend-howto
-description: "Python 后端（FastAPI + SQLAlchemy + uv）操作手册：uv 包管理命令、分层代码模板（路由 / Protocol 服务 / ORM / Pydantic Schema / Repository / ResultResponse / 异常 handler / RedisProvider）、Alembic 迁移命令、pytest fixture 示例。Keywords: FastAPI, uv, SQLAlchemy, Pydantic, Alembic, pytest, ResultResponse, Protocol."
+description: "Python 后端（FastAPI + SQLAlchemy + uv）操作手册：uv 包管理命令、分层代码模板（路由 / Protocol 服务 / ORM / Pydantic Schema / Repository / ResultResponse / 异常 handler / RedisProvider）、Alembic 迁移命令、Docker 多阶段构建、pytest fixture 示例。Keywords: FastAPI, uv, SQLAlchemy, Pydantic, Alembic, pytest, ResultResponse, Protocol."
 ---
 
 # Python 后端操作手册
@@ -64,6 +64,30 @@ project/
     ├── unit/
     ├── integration/
     └── e2e/
+```
+
+## Docker 多阶段构建示例
+
+以下示例用于独立 FastAPI 服务。先按项目 `pyproject.toml` 选择 Python 版本，两个阶段用相同版本。按仓库约定选择 uv 镜像，用 uv 的 `--no-cache` 禁用缓存。没有数据库时移除迁移目录复制行。打包前检查构建上下文不含敏感配置。
+
+```dockerfile
+FROM python:3.12-slim AS builder
+WORKDIR /app
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+COPY pyproject.toml uv.lock ./
+RUN uv sync --no-cache --frozen --no-install-project --no-dev
+
+FROM python:3.12-slim
+WORKDIR /app
+COPY --from=builder /app/.venv /app/.venv
+ENV PATH="/app/.venv/bin:$PATH"
+COPY app/ ./app/
+# migrations 为可选目录：无数据库项目删除下一行
+COPY migrations/ ./migrations/
+RUN useradd -m appuser
+USER appuser
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
 ## uv 包管理

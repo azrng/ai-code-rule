@@ -46,6 +46,14 @@ These are the most common agent mistakes. Internalize before proceeding:
 | **Do NOT use `--blame`** for MTP projects | MTP uses `--blame-crash` and `--blame-hang-timeout` separately (each requires its extension package) |
 | **Do NOT use `--collect "Code Coverage"`** for MTP | MTP uses `--coverage` (requires the CodeCoverage extension package) |
 
+## 隔离构建排查
+
+项目要求并行隔离时，沿用后端或应用层规则中的输出目录。排查前先停下重复构建，保留现场。
+
+- 产物异常膨胀时，按目录和文件大小定位增长来源。检查是否自包含发布复制了完整运行时、不同 RID 产物是否混放、还原缓存或日志是否误指向输出目录。不要靠新开目录或删除别人的输出绕过问题。
+- 遇到重复生成代码，先检查是否自定义了 `BaseIntermediateOutputPath`，保留默认 `obj`。运行实例锁住 `bin` 时，`publish -o` 不能代替构建输出隔离。
+- 冒烟读到错误配置时，先核对当前工作目录和 `ContentRoot`。Windows 的 Known Folder 路径不会随临时修改 `APPDATA` 可靠切换，不能据此认定用户配置已隔离。
+
 ## Workflow
 
 ### Quick Reference
