@@ -111,6 +111,21 @@ public sealed class DeliveryRuleTests
         Assert.DoesNotContain("## 单容器装配规则", infra);
     }
 
+    [Theory]
+    [InlineData("reactLinkdotNet-layered-ai-single-container")]
+    [InlineData("vueLinkPython-none")]
+    [InlineData("nextFullstack")]
+    [InlineData("dotnet-layered")]
+    public void 关键验证在不同后端和部署方式下均可执行(string profile)
+    {
+        var files = Render(profile, "design-system");
+        var backend = files["backend-AGENTS.md"];
+        Assert.Contains("真实请求管道", backend);
+        Assert.Contains("无意外写入", backend);
+        Assert.Contains("并发执行并核对最终状态", backend);
+        Assert.Contains("不能只测健康检查", files["infra-AGENTS.md"]);
+    }
+
     [Fact]
     public void 后端仍需隔离输出和对照失败基线()
     {

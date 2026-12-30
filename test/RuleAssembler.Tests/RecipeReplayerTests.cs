@@ -41,6 +41,23 @@ public sealed class RecipeReplayerTests : IDisposable
         Assert.DoesNotContain(again.Notes, note => note.Contains("重新选择技术栈"));
     }
 
+    [Theory]
+    [InlineData("reactLinkdotNet-ai-single-container")]
+    [InlineData("reactLinkdotNet-layered-ai-single-container")]
+    public void 升级入口规则不改变技能同步范围和技术栈(string profile)
+    {
+        var (recipe, _) = BuildRecipe(profile);
+        var old = RecipeRecorder.WithSkills(recipe with { ManifestVersion = "3.57.0" },
+            ["webapp-testing", "onion-architecture"], ["claude", "codex"], ["claude/webapp-testing"]);
+        var result = _replayer.PlanUpgrade(JsonSerializer.Serialize(old), _tempDir).Record;
+        Assert.Equal(old.Selection, result.Selection);
+        Assert.Equal(old.ComponentIds, result.ComponentIds);
+        Assert.Equal(old.Features, result.Features);
+        Assert.Equal(old.Skills, result.Skills);
+        Assert.Equal(old.SkillTargets, result.SkillTargets);
+        Assert.Equal(old.SkillExclusions, result.SkillExclusions);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_tempDir))

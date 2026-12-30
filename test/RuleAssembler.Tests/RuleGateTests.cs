@@ -25,6 +25,13 @@ public sealed class RuleGateTests
                 if (!design) features.Remove("design-system");
                 var files = renderer.Plan(manifest, plan, features);
                 var collaboration = Assert.Single(files, f => f.Output == "collaboration-AGENTS.md").Content;
+                var root = Assert.Single(files, f => f.Output == "AGENTS.md").Content;
+                Assert.Contains("先读 `collaboration-AGENTS.md`「任务管理」", root);
+                Assert.Contains("在 `TASK.md` 登记或更新本任务", root);
+                Assert.Contains("无匹配按规则执行", root);
+                Assert.Contains("即使不提交也要检查", root);
+                Assert.Contains("收尾时不得倒补", collaboration);
+                Assert.Contains("区分模拟与真实环境", collaboration);
                 Assert.Equal(features.Contains("doc"), collaboration.Contains("doc-AGENTS.md"));
                 Assert.Contains("等待用户明确确认", collaboration);
                 Assert.Contains("未获修复指令不落盘", collaboration);
@@ -37,11 +44,13 @@ public sealed class RuleGateTests
                     continue;
 
                 var ui = Assert.Single(files, f => f.Output is "frontend-AGENTS.md" or "ui-AGENTS.md").Content;
+                Assert.Equal(features.Contains("design-system"), ui.Contains("验收时核实资源路径存在"));
                 var start = ui.IndexOf("### 原型设计与确认", StringComparison.Ordinal);
                 Assert.True(start >= 0, sample.Profile);
                 var prototype = ui[start..];
                 Assert.Contains("确认前禁止实现本功能真实接入", prototype);
                 Assert.Contains("用户本人明确回复确认", prototype);
+                Assert.Contains("除用户明确授权自主评审外", prototype);
                 Assert.Contains("经用户明确确认废弃", prototype);
                 Assert.Contains(features.Contains("design-system") ? "视觉取值用 `design-system.yaml`" : "视觉取值用项目主题", prototype);
 
