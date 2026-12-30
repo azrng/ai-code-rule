@@ -121,8 +121,6 @@ dotnet run --project app/RuleAssembler -- --audit  # 规则源体检：不可达
 
 ## 相关文档
 
-- [Companion 三会话对照测试](test/companion-abc/README.md)用于比较规则版本、推荐技能、遵循率和 Token 消耗。
-
 - `AGENTS.md` — 本仓库维护规则与约束
 - `app/RuleAssembler/README.md` — 生成器架构与维护说明
 - `fragments/manifest.json` — 维度组合内核（组件 / 约束 / 兼容样例 / 技能登记）
